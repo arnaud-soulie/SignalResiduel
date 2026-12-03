@@ -1,0 +1,30 @@
+{
+  "name": "signal-residuel",
+  "private": true,
+  "description": "Signal Résiduel : jeu narratif (histoire Ink, page web).",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "construire": "node outils/construire.js",
+    "dev": "node outils/serveur.js",
+    "simuler": "node outils/simuler.js",
+    "test": "node --test \"tests/*.test.js\"",
+    "test:navigateur": "node --test \"tests/navigateur/*.test.js\"",
+    "lint": "eslint .",
+    "format": "prettier --write src outils tests eslint.config.js",
+    "format:verifier": "prettier --check src outils tests eslint.config.js",
+    "verifier": "npm run lint && npm run format:verifier && npm test"
+  },
+  "dependencies": {
+    "inkjs": "2.4.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^9.39.0",
+    "globals": "^16.5.0",
+    "prettier": "^3.6.2"
+  }
+}

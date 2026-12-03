@@ -7,6 +7,7 @@ Pour l'histoire actuelle, « Le témoin ». Mis à jour le 3 décembre 2026.
 - **Tout le texte du jeu est dans un seul fichier : `histoire/signal-residuel.ink`.** Répliques de MNÉMÉ, narration, mots, phrases du rapport, légendes et fins. Le reste du dépôt est du code : on n'a pas besoin d'y toucher pour écrire.
 - **On l'ouvre avec Inky**, l'éditeur gratuit fait pour ce format ([télécharger Inky](https://github.com/inkle/inky/releases)). On peut aussi utiliser n'importe quel éditeur de texte. Inky a deux avantages : il souligne les erreurs en rouge, et il permet de lire l'histoire dans la colonne de droite au fil de la frappe.
 - **Pour voir le résultat dans le vrai jeu**, ouvre `jeu/index.html` dans un navigateur, clique « Charger une autre histoire » sur l'écran titre et choisis ton fichier. Si quelque chose ne va pas, le jeu affiche le numéro de la ligne fautive.
+- **Pour que le jeu garde ta nouvelle version**, il faut le refabriquer (voir l'annexe, ou demande-le à Claude) : `jeu/index.html` contient une copie de l'histoire, qui ne se met pas à jour toute seule.
 
 Pour comprendre l'histoire elle-même (les faits, les personnages, les chiffres), lis plutôt `histoire/bible.md` et `histoire/choix.md`. Ce guide ne parle que de la façon de modifier le texte.
 
@@ -184,13 +185,17 @@ Certains noms du fichier datent des premières versions. Voici ce qu'ils désign
 
 ## Annexe : pour qui code
 
-**Les outils** (Node.js requis, une fois `cd outils && npm install`) :
+**Les outils** (Node.js requis, une fois `npm install` à la racine du dépôt) :
 
-- `node outils/simuler.js` : 2 000 parties au hasard, la répartition des fins et les erreurs repérées (mot entre crochets hors de la liste, `# ajoute` d'un mot inconnu, erreur Ink).
-- `node outils/simuler.js --lire` : une partie au hasard, en transcription complète.
-- `node outils/simuler.js --plan "sas,MNÉMÉ|Iakov,cuve|attends,MNÉMÉ|somnifère|MNÉMÉ,attends"` : une partie avec ces mots, cycle par cycle.
-- `node outils/simuler.js --fichier autre.ink` : simule un autre fichier.
-- `node outils/integrer-histoire.js` : vérifie l'histoire et la recopie dans `jeu/index.html`, qui fonctionne alors seul, sans serveur. Servi depuis la racine du dépôt (par exemple `npx serve .`), le jeu lit directement `histoire/signal-residuel.ink`.
+- `npm run simuler` : 2 000 parties au hasard, la répartition des fins et les erreurs repérées (mot entre crochets hors de la liste, `# ajoute` d'un mot inconnu, erreur Ink).
+- `npm run simuler -- --lire` : une partie au hasard, en transcription complète.
+- `npm run simuler -- --plan "sas,MNÉMÉ|Iakov,cuve|attends,MNÉMÉ|somnifère|MNÉMÉ,attends"` : une partie avec ces mots, cycle par cycle.
+- `npm run simuler -- --fichier autre.ink` : simule un autre fichier.
+- `npm run construire` : vérifie l'histoire et refabrique `jeu/index.html`, qui fonctionne alors seul, sans serveur.
+- `npm run dev` : ouvre le jeu sur `http://localhost:8000/src/` ; il lit directement `histoire/signal-residuel.ink`, il suffit de recharger la page après chaque modification.
+- `npm test` : vérifie que l'histoire compile et que les quatre fins restent atteignables.
+
+Le détail technique de ce que le jeu attend du fichier (fonctions, variables, tags) est dans `docs/contrat-ink.md`.
 
 **Tous les tags reconnus par le moteur** :
 

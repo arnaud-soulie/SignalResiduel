@@ -1,0 +1,201 @@
+// Le déroulé d'une partie : lit l'histoire Ink ligne à ligne et réagit à ses tags et à ses choix.
+// C'est le chef d'orchestre : il appelle l'interface, le visuel et le son, mais ne dessine rien lui-même.
+//
+// Tags reconnus (détail dans docs/contrat-ink.md) :
+//   narration, terre, ajoute: a, b, relu: a, b, decode: N, horloge: 05:20|pic|calme, tempete: 0.5, energie: 0.4,
+//   consigne: texte, faisceaux, faisceau: a, b (un par faisceau), fin: Titre, resume: texte,
+//   recap_titre: … et recap: … (blocs de l'écran final ; @message = le bandeau avec ses trous)
+// Choix réservés : « tampon » (le joueur relit des mots) et « corrosion » (les mots non relus s'abîment).
+import { $, attendre } from '../utilitaires.js';
+import { ambiance, etat } from '../etat.js';
+import { creerMemoire } from '../moteur/memoire.js';
+import { signalerFaibles } from '../moteur/histoire.js';
+import { decouperListe, lireTags, normaliser } from '../moteur/texte.js';
+import { afficherFin, montrerErreur, reglerHorloge } from '../interface/ecrans.js';
+import {
+  ajouterMot,
+  attendreRelecture,
+  estomperNuage,
+  montrerEnvoi,
+  montrerRelus,
+  peindreTout,
+  reinitialiserLexique,
+  tuerMot,
+} from '../interface/lexique.js';
+import { construireMessage, decoder, messageAvecTrous } from '../interface/message.js';
+import { attendreToucher, choisir, taper } from '../interface/parole.js';
+import { grondement, ton } from '../son/son.js';
+import { lancerFaisceaux, reinitialiserVisuel } from '../visuel/effets.js';
+
+/** Une nouvelle story Ink, dont les erreurs s'affichent à l'écran. */
+export function nouvelleStory() {
+  const s = new globalThis.inkjs.Story(etat.histoire.json);
+  s.onError = (m, type) => {
+    if (type === 2) montrerErreur('Erreur pendant la partie', [m]);
+    else console.warn(m);
+  };
+  return s;
+}
+
+/** Remet tout à zéro pour une nouvelle partie (ou après le chargement d'une histoire). */
+export function reinitialiser() {
+  const h = etat.histoire;
+  etat.memoire = creerMemoire({
+    lexique: h.lexique,
+    permanents: h.permanents,
+    vieInitiale: h.vieInitiale,
+    vieRelu: h.vieRelu,
+  });
+  etat.selection = [];
+  etat.picMaintenant = false;
+  etat.consigne = '';
+  ambiance.energie = 1;
+  ambiance.tempete = ambiance.decor === 'glace' ? 0 : 0.1;
+  ambiance.soi = 1;
+  reinitialiserVisuel();
+  $('#you').textContent = '';
+  $('#speech').textContent = '';
+  $('#choices').innerHTML = '';
+  reinitialiserLexique();
+  construireMessage();
+  reglerHorloge('06:00');
+}
+
+/** Joue une partie, du début à l'écran de fin. */
+export async function jouer() {
+  reinitialiser();
+  const story = (etat.story = nouvelleStory());
+  const lexique = etat.histoire.lexique;
+  let fin = '';
+  let resume = '';
+  let derniersRelus = [];
+  const recap = [];
+
+  while (true) {
+    while (story.canContinue) {
+      const texte = normaliser(story.Continue());
+      const T = lireTags(story.currentTags);
+      const a = (k) => T.some((t) => t[0] === k);
+
+      // Tags qui agissent avant la ligne
+      for (const [k, v] of T) {
+        if (k === 'horloge') {
+          reglerHorloge(v);
+          etat.picMaintenant = v === 'pic';
+        } else if (k === 'tempete') {
+          ambiance.tempete = +v || 0;
+          ambiance.eclat = 1;
+          grondement(ambiance.tempete);
+        } else if (k === 'energie') ambiance.energie = Math.max(0, Math.min(1, +v));
+        else if (k === 'consigne') etat.consigne = v;
+        else if (k === 'fin') fin = v;
+        else if (k === 'resume') resume = v;
+        else if (k === 'recap_titre') recap.push({ t: v, x: '' });
+        else if (k === 'recap') {
+          if (!recap.length || recap[recap.length - 1].x) recap.push({ t: '', x: v });
+          else recap[recap.length - 1].x = v;
+        }
+      }
+
+      if (texte) await taper(texte, a('narration') ? 'narr' : a('terre') ? 'reply' : '');
+
+      // Tags qui agissent après la ligne
+      for (const [k, v] of T) {
+        if (k === 'decode') await decoder((+v || 1) - 1);
+        else if (k === 'ajoute') {
+          decouperListe(v).forEach(ajouterMot);
+          await attendre(300);
+        } else if (k === 'relu') relire(decouperListe(v));
+        else if (k === 'faisceaux') {
+          const vivants = etat.memoire.nuage.filter((o) => o.alive);
+          await faisceaux([
+            vivants.filter((o) => o.t === 'K').map((o) => o.w),
+            vivants.filter((o) => o.t === 'I').map((o) => o.w),
+          ]);
+        }
+      }
+      const listes = T.filter((t) => t[0] === 'faisceau').map((t) => decouperListe(t[1]));
+      if (listes.length) await faisceaux(listes);
+
+      // Pause, sauf juste avant le tour du joueur
+      if (texte && (story.canContinue || !story.currentChoices.some((c) => c.text === 'tampon')))
+        await attendreToucher();
+    }
+
+    const choix = story.currentChoices;
+    if (!choix.length) break;
+    const choixTampon = choix.find((c) => c.text === 'tampon');
+    const choixCorrosion = choix.find((c) => c.text === 'corrosion');
+
+    if (choixTampon) {
+      // Le joueur relit des mots ; Ink les reçoit par moteur_vider puis moteur_envoyer(mot).
+      const relus = await attendreRelecture();
+      derniersRelus = relus;
+      $('#you').textContent = '▸ ' + relus.map((o) => o.w).join(' · ');
+      ton(220, 1.4, 0.05);
+      montrerEnvoi(relus);
+      story.EvaluateFunction('moteur_vider');
+      relus.forEach((o) => story.EvaluateFunction('moteur_envoyer', [o.w]));
+      await attendre(500);
+      story.ChooseChoiceIndex(choixTampon.index);
+    } else if (choixCorrosion) {
+      // Fin du cycle : les mots non relus s'abîment ; Ink apprend les morts par moteur_mort(mot).
+      const morts = await corroder(derniersRelus, etat.picMaintenant);
+      derniersRelus = [];
+      $('#you').textContent = '';
+      morts.forEach((o) => story.EvaluateFunction('moteur_mort', [o.w]));
+      signalerFaibles(story, etat.memoire);
+      if (morts.length) {
+        await taper(
+          `Corrompu${morts.length > 1 ? 's' : ''} : ${morts.map((o) => '« ' + o.w + ' »').join(', ')}.`,
+          'narr',
+        );
+        await attendreToucher();
+      }
+      story.ChooseChoiceIndex(choixCorrosion.index);
+    } else story.ChooseChoiceIndex(await choisir(choix));
+  }
+
+  ambiance.tempete = 0.1;
+  afficherFin(fin, resume, recap, messageAvecTrous());
+
+  /** Tag # relu : ces mots vivants remontent à vie_relu, comme relus, et sortent de « faibles ». */
+  function relire(mots) {
+    const relus = [];
+    for (const w of mots) {
+      const k = lexique.cle(w);
+      if (!k) {
+        console.warn('# relu : mot absent du lexique :', w);
+        continue;
+      }
+      const o = etat.memoire.relire(k);
+      if (o) relus.push(o);
+    }
+    montrerRelus(relus);
+    signalerFaibles(story, etat.memoire);
+    ton(520, 0.5, 0.03);
+  }
+}
+
+/** La corrosion, à l'écran : les mots s'abîment, puis ceux arrivés à zéro meurent un par un. */
+async function corroder(relus, pic) {
+  const mourants = etat.memoire.corroder(relus.map((o) => o.w));
+  peindreTout();
+  if (!mourants.length) return [];
+  ambiance.eclat = 1;
+  await attendre(500);
+  for (const o of mourants) {
+    await tuerMot(o);
+    await attendre(pic ? 250 : 500);
+  }
+  return mourants;
+}
+
+/** Les faisceaux : un par liste de mots, envoyés vers l'Anabasis. */
+async function faisceaux(listes) {
+  lancerFaisceaux(listes);
+  ton(330, 4, 0.05);
+  ton(495, 4, 0.04);
+  ton(660, 4, 0.03);
+  await estomperNuage(4200);
+}

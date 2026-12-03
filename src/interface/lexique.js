@@ -1,0 +1,225 @@
+// Le nuage de mots (lexique de MNÉMÉ) et le tampon blindé où le joueur pose 1 à 3 mots.
+// Les règles de vie et de mort des mots sont dans moteur/memoire.js ; ici, seulement l'affichage et les gestes.
+import { $, attendre, echapper } from '../utilitaires.js';
+import { etat, ambiance } from '../etat.js';
+import { enComposition, evaluer } from '../moteur/histoire.js';
+import { glyphe, motEnGlyphes } from './glyphes.js';
+import { corrompre, lettresDuMot } from './message.js';
+import { indice } from './parole.js';
+import { bip, sonMort, ton } from '../son/son.js';
+import { briserMot, etincelles } from '../visuel/effets.js';
+
+/** clé du mot → son bouton dans le nuage */
+const puces = new Map();
+let quandEnvoye = null;
+let minuterieProvenance = 0;
+
+const OR = '255,207,138';
+const CYAN = '159,231,245';
+
+export function installerLexique() {
+  $('#send').onclick = () => {
+    if (etat.phase !== 'compose' || !etat.selection.length) return;
+    etat.phase = 'busy';
+    const r = quandEnvoye;
+    quandEnvoye = null;
+    r(etat.selection.slice());
+  };
+  // Les mots fragiles grésillent : une lettre au hasard passe en glyphe, puis revient.
+  setInterval(() => {
+    if (!etat.memoire) return;
+    etat.memoire.nuage.forEach((o) => {
+      const el = puces.get(o.w);
+      if (
+        !o.alive ||
+        o.v >= etat.histoire.vieRelu ||
+        !el ||
+        el.classList.contains('sel') ||
+        el.classList.contains('dying')
+      )
+        return;
+      peindre(o, Math.random() < 0.5 ? Math.floor(Math.random() * o.w.length) : -1);
+    });
+  }, 900);
+}
+
+/** Vide le nuage et prépare les cases du tampon (nouvelle partie). */
+export function reinitialiserLexique() {
+  const { tampon, habillage } = etat.histoire;
+  puces.clear();
+  $('#prov').innerHTML = '';
+  $('#ajout').innerHTML = '';
+  $('#cloud').innerHTML = '';
+  $('#slots').innerHTML = Array.from({ length: tampon }, (_, i) => `<button class="slot" data-i="${i}"></button>`).join(
+    '',
+  );
+  document.querySelectorAll('.slot').forEach(
+    (s) =>
+      (s.onclick = () => {
+        const o = etat.selection[+s.dataset.i];
+        if (o) toucherMot(o);
+      }),
+  );
+  $('#buf .lab').textContent =
+    habillage.tampon ||
+    `Tampon blindé · ${tampon > 1 ? 'les mots posés ici sont relus' : 'le mot posé ici est relu'} et réparé${tampon > 1 ? 's' : ''}`;
+  afficherTampon();
+}
+
+/** Dessine un mot selon sa vie : intact, un peu abîmé, très abîmé. extra : une lettre de plus en glyphe (grésillement). */
+export function peindre(o, extra = -1) {
+  const el = puces.get(o.w);
+  if (!el) return;
+  const { vieRelu } = etat.histoire;
+  const v = o.v;
+  const len = o.w.length;
+  const k = v >= vieRelu ? 0 : v >= 2 ? Math.ceil(len * 0.2) : Math.ceil(len * 0.5);
+  let s = len * 31 + v * 7;
+  const abimees = new Set();
+  while (abimees.size < k) {
+    s = (s * 9301 + 49297) % 233280;
+    abimees.add(s % len);
+  }
+  if (extra >= 0) abimees.add(extra);
+  el.innerHTML = [...o.w].map((c, i) => (abimees.has(i) ? glyphe(c) || c : c)).join('');
+  el.dataset.v = v >= vieRelu ? 3 : v <= 1 ? 1 : 2;
+}
+
+/** Repeint tous les mots du nuage (après une corrosion). */
+export function peindreTout() {
+  etat.memoire.nuage.forEach((o) => peindre(o));
+}
+
+/** Un mot arrive dans le nuage (tag # ajoute). */
+export function ajouterMot(w) {
+  const k = etat.histoire.lexique.cle(w);
+  if (!k) {
+    console.warn('# ajoute : mot absent du lexique :', w);
+    return;
+  }
+  const o = etat.memoire.ajouter(k);
+  if (!o) return;
+  const b = document.createElement('button');
+  b.className = 'w new' + (o.t === 'I' ? ' i' : '');
+  b.dataset.w = o.w;
+  if (etat.histoire.permanents.has(o.w)) b.classList.add('perm');
+  b.onclick = () => toucherMot(o);
+  puces.set(o.w, b);
+  peindre(o);
+  $('#cloud').appendChild(b);
+  setTimeout(() => b.classList.remove('new'), 1200);
+  ton(660 + Math.random() * 200, 0.6, 0.03);
+  requestAnimationFrame(() => etincelles(b, 16, OR));
+}
+
+/** Des mots viennent d'être relus (tag # relu) : ils se réparent à l'écran. */
+export function montrerRelus(mots) {
+  mots.forEach((o) => {
+    const el = puces.get(o.w);
+    if (!el) return;
+    peindre(o);
+    etincelles(el, 14, CYAN);
+  });
+}
+
+/** Étincelles sur les mots que le joueur vient d'envoyer. */
+export function montrerEnvoi(mots) {
+  mots.forEach((o) => etincelles(puces.get(o.w), 20, CYAN));
+}
+
+/** Légende d'un mot (fonction Ink provenance), affichée quand on le touche. */
+function montrerProvenance(o) {
+  const t = String(evaluer(etat.story, 'provenance', [o.w], '') || '');
+  $('#prov').innerHTML = t ? `<b>${echapper(o.w)}</b> · ${echapper(t)}` : '';
+  clearTimeout(minuterieProvenance);
+  if (t) minuterieProvenance = setTimeout(() => ($('#prov').innerHTML = ''), 6000);
+}
+
+/** Toucher un mot : montre sa provenance ; pendant la composition, le pose dans le tampon ou l'en retire. */
+function toucherMot(o) {
+  if (!o.alive) return;
+  montrerProvenance(o);
+  if (etat.phase !== 'compose') return;
+  const sel = etat.selection;
+  const i = sel.indexOf(o);
+  if (i >= 0) sel.splice(i, 1);
+  else if (sel.length < etat.histoire.tampon) sel.push(o);
+  else return;
+  bip(i >= 0 ? 330 : 700, 0.05);
+  afficherTampon();
+}
+
+/** Met à jour le tampon, le bouton Relire / Sceller et, pendant le rapport, les phrases sous le bandeau. */
+export function afficherTampon() {
+  const sel = etat.selection;
+  const story = etat.story;
+  const lib = etat.histoire.habillage;
+  document.querySelectorAll('.slot').forEach((s, i) => (s.textContent = sel[i] ? sel[i].w : ''));
+  if (etat.phase === 'compose' && story && enComposition(story)) {
+    $('#ajout').innerHTML = sel
+      .map((o) => {
+        const t = String(evaluer(story, 'phrase_rapport', [o.w], '') || '');
+        return t ? `<p>${echapper(t)}</p>` : '';
+      })
+      .join('');
+    $('#msg').scrollTop = $('#msg').scrollHeight;
+  }
+  if (etat.memoire) etat.memoire.nuage.forEach((o) => puces.get(o.w)?.classList.toggle('sel', sel.includes(o)));
+  $('#send').disabled = !(etat.phase === 'compose' && sel.length);
+  $('#send').textContent = story && enComposition(story) ? lib.sceller || 'Sceller' : lib.relire || 'Relire';
+}
+
+/** Le joueur compose : attend qu'il pose ses mots et appuie sur Relire (ou Sceller). Renvoie les mots choisis. */
+export async function attendreRelecture() {
+  const { tampon, permanents } = etat.histoire;
+  etat.phase = 'compose';
+  $('#cloud').classList.remove('locked');
+  const risque = etat.memoire.nuage.some((o) => o.alive && o.v <= 1 && !permanents.has(o.w));
+  $('#ajout').innerHTML = '';
+  indice(
+    etat.consigne
+      ? etat.consigne
+      : risque
+        ? 'les mots en pointillés mourront à la fin de cette accalmie s’ils ne sont pas relus'
+        : `choisis 1 à ${tampon} mot${tampon > 1 ? 's' : ''}, puis relis`,
+  );
+  afficherTampon();
+  const choisis = await new Promise((r) => (quandEnvoye = r));
+  $('#cloud').classList.add('locked');
+  indice('');
+  etat.consigne = '';
+  etat.selection = [];
+  afficherTampon();
+  if (!enComposition(etat.story)) $('#ajout').innerHTML = '';
+  return choisis;
+}
+
+/** Un mot meurt sous les yeux du joueur : il tremble, passe en glyphes, se brise ; un mot-clé se corrompt dans le message. */
+export async function tuerMot(o) {
+  etat.memoire.tuer(o);
+  const el = puces.get(o.w);
+  el.classList.add('dying');
+  el.innerHTML = motEnGlyphes(o.w);
+  sonMort(o.t === 'I');
+  await attendre(650);
+  const cibles = o.t === 'K' ? lettresDuMot(o.w) : [];
+  briserMot(o.w, el.getBoundingClientRect(), cibles);
+  el.classList.add('gone');
+  setTimeout(() => {
+    el.remove();
+    puces.delete(o.w);
+  }, 600);
+  if (o.t === 'I')
+    ambiance.soi = Math.max(0.25, ambiance.soi - 0.75 / Math.max(1, etat.histoire.lexique.souvenirs.length));
+  if (cibles.length) setTimeout(() => corrompre(cibles), 1300);
+  await attendre(900);
+}
+
+/** Pendant les faisceaux, le nuage s'efface presque. */
+export async function estomperNuage(ms) {
+  const c = $('#cloud');
+  c.style.transition = 'opacity 2s';
+  c.style.opacity = '.15';
+  await attendre(ms);
+  c.style.opacity = '';
+}
