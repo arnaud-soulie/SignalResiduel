@@ -4,32 +4,29 @@
 //  cycles, réponses de MNÉMÉ et fins. Il s’ouvre dans Inky.
 //  Bible : bible.md. Les choix de l’histoire : choix.md (même dossier).
 //
-//  Aide-mémoire (détails dans docs/03-guide-edition-texte.md) :
-//    [mot]            mot du lexique : en or s’il est vivant, en glyphes s’il est mort
-//    [mot/autre]      si le mot est mort, MNÉMÉ dit « autre » à la place
-//    # narration      en fin de ligne : texte de narration (console)
-//    # terre          en fin de ligne : réponse reçue de la Terre
+//  Aide-mémoire (le guide complet, en langage clair : docs/03-guide-edition-texte.md)
+//    Une ligne de texte simple = une réplique de MNÉMÉ.
+//    [Aube]           un des onze mots : en or s’il vit, illisible s’il est éteint
+//    [Aube/une voix]  si le mot est éteint, MNÉMÉ dit « une voix » à la place
+//    # narration      en fin de ligne : narration (petite police)
 //    # ajoute: a, b   en fin de ligne : ces mots apparaissent dans le nuage
-//    # decode: 1      décode la ligne 1 du message terrien (1 à 4)
-//    # horloge: 05:20 / pic / calme
-//    # tempete: 0.45  intensité de 0 à 1 (1.4 au pic)
-//    # faisceau: a, b lance un faisceau qui emporte ces mots (un tag par faisceau)
-//    # fin: Titre     et  # resume: texte   pour l’écran final
-//    # recap_titre: … puis # recap: …   blocs du récapitulatif de l’écran final
-//                     (@message = le bandeau, avec ses mots morts en ▒▒▒)
-//    # energie: 0.6   niveau d’énergie de 0 à 1 (lumière du décor et de MNÉMÉ)
-//    # consigne: …    remplace la consigne sous le nuage pour la prochaine relecture
-//    # relu: a, b     ces mots remontent à vie_relu, comme relus (et sortent de faibles)
-//    -> relire ->     le joueur pose 1 à 3 mots, MNÉMÉ réagit
-//    -> corroder ->   les mots non relus se corrompent, certains meurent
-//    -> deuils ->     MNÉMÉ pleure les mots morts depuis la dernière fois
-//  Tests utiles :  vivants ? Lise   /   envoyes ? (Lise, berceuse)
-//                  morts ? venez    /   LIST_COUNT(vivants ^ LIST_ALL(Cles))
+//    # consigne: …    la consigne sous le nuage, pour le prochain rappel
+//    # relu: a, b     ces mots sont ravivés, comme si le joueur les avait rappelés
+//    # decode: 1      la ligne 1 du rapport (nœud message_terrien) devient lisible
+//    # horloge: 17:14 l’heure affichée (pic = 22 h 02, calme = après)
+//    # energie: 0.7   la lumière du décor, de 1 à 0
+//    # fin: Titre  et  # resume: texte      l’écran final
+//    # recap_titre: … puis # recap: …       les blocs de l’écran final
+//    -> relire ->     le joueur choisit ses mots, MNÉMÉ répond (nœud reponse)
+//    -> corroder ->   fin du cycle : les mots non demandés pâlissent ou s’éteignent
+//    -> deuils ->     MNÉMÉ dit ce qu’il reste des mots perdus
+//  Tests utiles :  vivants ? Mira  (Mira n’est pas éteint)   /   morts ? Mira
+//                  envoyes ? (Iakov, cuve)  (le joueur vient d’envoyer les deux)
+//                  rapport ? cabine  (cabine a été scellé au cycle 5)
 //  Propre à cette histoire :
 //    provenance(nom)      légende affichée quand on touche un mot
-//    phrase_rapport(nom)  phrase qu’un mot ajoute au rapport (tour 5)
-//    faibles              mots tombés à 1 point : leurs répliques perdent en précision
-//    rapport              mots scellés au tour 5 : ils décident de la fin
+//    phrase(m)            phrase qu’un mot scellé ajoute au rapport
+//    faibles              mots pâles (1 point) : leurs répliques deviennent floues
 //    {dater(H1403):14 h 03. }   l’heure ne s’écrit que si le moment change
 //                         dans la réponse en cours (une heure au plus par moment)
 // =====================================================================

@@ -1,5 +1,7 @@
 # Signal Résiduel — Document de conception
 
+> **Document d’origine, gardé pour mémoire.** Il décrit la toute première idée (station en orbite d’une naine brune, message de la Terre). L’histoire actuelle, « Le témoin », est décrite dans `histoire/choix.md` et `histoire/bible.md`. Pour modifier le texte, voir `docs/03-guide-edition-texte.md`.
+
 3 décembre 2026
 
 ## Pitch
