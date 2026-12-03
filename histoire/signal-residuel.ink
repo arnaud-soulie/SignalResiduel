@@ -55,6 +55,7 @@
 # bouton: Se réveiller
 # bouton_relire: Rappeler
 # bouton_sceller: Sceller
+# tampon: Rappel · les mots posés ici sont rappelés et ravivés
 # mention: Environ 10 minutes · avec le son si possible
 # mention_fin: Signal Résiduel · « Le témoin »
 
