@@ -29,6 +29,8 @@ const LEXIQUE = CLES.concat(SOUVENIRS);
 const VIE0 = +s0.variablesState.$('vie_initiale') || 2;
 const VIE1 = +s0.variablesState.$('vie_relu') || 3;
 const TAMPON = +s0.variablesState.$('taille_tampon') || 3;
+let PERM = new Set();
+try { PERM = new Set(decoupe(s0.EvaluateFunction('moteur_permanents'))); } catch (e) {}
 const cle = w => LEXIQUE.find(k => k.toLowerCase() === w.normalize('NFC').trim().toLowerCase());
 
 const problemes = new Set();
@@ -55,7 +57,7 @@ function partie(strategie) {
         const [k, v = ''] = t.split(/:(.*)/).map(x => x.trim());
         if (k === 'ajoute') for (const w of v.split(',').map(x => x.trim()).filter(Boolean)) {
           const kk = cle(w); if (!kk) { problemes.add('# ajoute : mot absent du lexique : ' + w); continue; }
-          if (!morts.has(kk) && !nuage.has(kk)) nuage.set(kk, VIE0);
+          if (!morts.has(kk) && !nuage.has(kk)) nuage.set(kk, PERM.has(kk) ? VIE1 : VIE0);
         }
         if (k === 'fin') fin = v;
         if (k === 'recap_titre') transcription.push('   [récap] ' + v);
@@ -87,7 +89,7 @@ function partie(strategie) {
     } else if (c) {
       const mortsDuTour = [];
       for (const [w, v] of [...nuage]) {
-        const nv = relus.includes(w) ? VIE1 : v - 1;
+        const nv = relus.includes(w) || PERM.has(w) ? VIE1 : v - 1;
         if (nv <= 0) { nuage.delete(w); morts.add(w); mortsDuTour.push(w); s.EvaluateFunction('moteur_mort', [w]); } else nuage.set(w, nv);
       }
       if (mortsDuTour.length) transcription.push('   § Corrompus : ' + mortsDuTour.join(', '));

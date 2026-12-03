@@ -64,6 +64,12 @@ flowchart LR
 
 **L'habillage** (titre, en-tête, étiquette du bandeau, libellés de l'horloge, pitch et règle de l'écran titre, bouton, mentions) se règle par des tags globaux tout en haut du fichier, partie « 0. L'habillage » : `# titre:`, `# lieu:`, `# bandeau:`, `# horloge_avant:`, `# horloge_pic:`, `# horloge_calme:`, `# pitch:` et `# regle:` (répétables, un paragraphe chacun), `# bouton:`, `# mention:`, `# mention_fin:`.
 
+**Décor et énergie** : le tag global `# decor: naine` (naine brune et tempête, par défaut) ou `# decor: glace` (bloc de glace errant en espace profond, sans étoile proche, avec les feux du relais) choisit le fond. Sur une ligne, `# energie: 0.4` (de 0 à 1) baisse progressivement la lumière du décor et de MNÉMÉ ; sous 0.25, l'horloge passe en rouge. `# consigne: …` remplace la consigne affichée sous le nuage pour la prochaine relecture.
+
+**Mots permanents** : `VAR permanents = (MNÉMÉ)` liste les mots que la corrosion ne touche jamais (bordure double dans le nuage).
+
+**Tour de composition** : pendant un tour où `composition` vaut `true` (`~ composition = true` dans l'accalmie), chaque mot posé dans le tampon fait apparaître sous le bandeau la phrase renvoyée par la fonction `phrase_rapport(nom)`. Les phrases restent affichées après l'envoi tant que `composition` est vrai.
+
 **L'écran final** affiche le titre (`# fin:`), le résumé (`# resume:`) puis des blocs de récapitulatif : chaque `# recap_titre: …` suivi d'un `# recap: …` fait un bloc, autant qu'on veut. Dans `# recap:`, `@message` est remplacé par le texte du bandeau avec ses mots morts en ▒▒▒. Les tags acceptent des expressions Ink entre accolades (`# recap_titre: Clés gardées {LIST_COUNT(vivants ^ LIST_ALL(Cles))}`) ; voir le nœud `recapitulatif`.
 
 **Pour la logique, la syntaxe d'Ink suffit** :

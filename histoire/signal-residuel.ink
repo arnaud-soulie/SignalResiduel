@@ -17,6 +17,8 @@
 //    # fin: Titre     et  # resume: texte   pour l’écran final
 //    # recap_titre: … puis # recap: …   blocs du récapitulatif de l’écran final
 //                     (@message = le bandeau, avec ses mots morts en ▒▒▒)
+//    # energie: 0.6   niveau d’énergie de 0 à 1 (lumière du décor et de MNÉMÉ)
+//    # consigne: …    remplace la consigne sous le nuage pour la prochaine relecture
 //    -> relire ->     le joueur pose 1 à 3 mots, MNÉMÉ réagit
 //    -> corroder ->   les mots non relus se corrompent, certains meurent
 //    -> deuils ->     MNÉMÉ pleure les mots morts depuis la dernière fois
@@ -32,6 +34,7 @@
 //  « pitch » et « regle » pour faire plusieurs paragraphes.
 // ---------------------------------------------------------------------
 # titre: Signal Résiduel
+# decor: naine
 # lieu: Thulé · relais de l’Anabasis
 # bandeau: Message de la Terre · émis il y a 40 ans
 # horloge_avant: Pic de la tempête dans
@@ -58,6 +61,8 @@ LIST Souvenirs = MNÉMÉ, Lise, berceuse, pluie, mer, rire
 VAR vie_initiale = 2      // points d’un mot quand il apparaît
 VAR vie_relu = 3          // points d’un mot que le joueur vient de relire
 VAR taille_tampon = 3     // nombre de mots par relecture
+VAR permanents = ()       // mots que la corrosion ne touche jamais, ex. (MNÉMÉ)
+VAR composition = false   // true pendant le tour où le joueur compose le rapport
 
 // État de la partie (mis à jour par le jeu, lisible partout dans le texte)
 VAR vivants = ()          // mots encore vivants
@@ -446,6 +451,17 @@ Puis, très faible, un mot revient de la Terre. # narration
 ~ vivants -= m
 ~ morts += m
 ~ morts_recents += m
+
+=== function moteur_permanents() ===
+~ return noms(permanents)
+
+// Pendant le tour de composition (composition = true), le jeu affiche
+// sous le bandeau la phrase que chaque mot choisi ajoutera au rapport.
+=== function phrase_rapport(nom) ===
+~ temp m = item_de(nom)
+{ m:
+- else: ~ return ""
+}
 
 === function moteur_cles() ===
 ~ return noms(LIST_ALL(Cles))
