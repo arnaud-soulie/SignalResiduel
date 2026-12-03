@@ -59,8 +59,12 @@ flowchart LR
 | `# decode: N` | Décode la ligne N du message terrien (1 à 4) | `Je décode la première ligne. # decode: 1` |
 | `# horloge: 05:20` | L'horloge du pic (`pic` et `calme` sont des valeurs spéciales) | `# horloge: pic` |
 | `# tempete: 0.45` | Intensité de la tempête, de 0 à 1 (1.4 au pic) | `# tempete: 0.7` |
-| `# faisceaux` | Animation des deux transmissions (vaisseau et Terre) | `Je transmets. # faisceaux` |
+| `# faisceau: a, b` | Un faisceau de transmission qui emporte ces mots ; un tag par faisceau, autant qu'on veut | `Je transmets. # faisceau: {noms(vivants ^ LIST_ALL(Cles))}` |
 | `# fin: Titre` et `# resume: …` | Titre et résumé de l'écran final | voir les nœuds `fin_*` |
+
+**L'habillage** (titre, en-tête, étiquette du bandeau, libellés de l'horloge, pitch et règle de l'écran titre, bouton, mentions) se règle par des tags globaux tout en haut du fichier, partie « 0. L'habillage » : `# titre:`, `# lieu:`, `# bandeau:`, `# horloge_avant:`, `# horloge_pic:`, `# horloge_calme:`, `# pitch:` et `# regle:` (répétables, un paragraphe chacun), `# bouton:`, `# mention:`, `# mention_fin:`.
+
+**L'écran final** affiche le titre (`# fin:`), le résumé (`# resume:`) puis des blocs de récapitulatif : chaque `# recap_titre: …` suivi d'un `# recap: …` fait un bloc, autant qu'on veut. Dans `# recap:`, `@message` est remplacé par le texte du bandeau avec ses mots morts en ▒▒▒. Les tags acceptent des expressions Ink entre accolades (`# recap_titre: Clés gardées {LIST_COUNT(vivants ^ LIST_ALL(Cles))}`) ; voir le nœud `recapitulatif`.
 
 **Pour la logique, la syntaxe d'Ink suffit** :
 

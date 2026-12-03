@@ -58,6 +58,9 @@ function partie(strategie) {
           if (!morts.has(kk) && !nuage.has(kk)) nuage.set(kk, VIE0);
         }
         if (k === 'fin') fin = v;
+        if (k === 'recap_titre') transcription.push('   [récap] ' + v);
+        if (k === 'recap') transcription.push('           ' + v);
+        if (k === 'faisceau') transcription.push('   [faisceau] ' + v);
       }
     }
     const choix = s.currentChoices;

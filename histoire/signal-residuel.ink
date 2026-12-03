@@ -13,14 +13,35 @@
 //    # decode: 1      décode la ligne 1 du message terrien (1 à 4)
 //    # horloge: 05:20 / pic / calme
 //    # tempete: 0.45  intensité de 0 à 1 (1.4 au pic)
-//    # faisceaux      lance l’animation des deux transmissions
+//    # faisceau: a, b lance un faisceau qui emporte ces mots (un tag par faisceau)
 //    # fin: Titre     et  # resume: texte   pour l’écran final
+//    # recap_titre: … puis # recap: …   blocs du récapitulatif de l’écran final
+//                     (@message = le bandeau, avec ses mots morts en ▒▒▒)
 //    -> relire ->     le joueur pose 1 à 3 mots, MNÉMÉ réagit
 //    -> corroder ->   les mots non relus se corrompent, certains meurent
 //    -> deuils ->     MNÉMÉ pleure les mots morts depuis la dernière fois
 //  Tests utiles :  vivants ? Lise   /   envoyes ? (Lise, berceuse)
 //                  morts ? venez    /   LIST_COUNT(vivants ^ LIST_ALL(Cles))
 // =====================================================================
+
+
+// ---------------------------------------------------------------------
+//  0. L’HABILLAGE
+//  Ces tags doivent rester tout en haut du fichier, avant le premier
+//  texte. Ils donnent les libellés fixes de l’interface. On peut répéter
+//  « pitch » et « regle » pour faire plusieurs paragraphes.
+// ---------------------------------------------------------------------
+# titre: Signal Résiduel
+# lieu: Thulé · relais de l’Anabasis
+# bandeau: Message de la Terre · émis il y a 40 ans
+# horloge_avant: Pic de la tempête dans
+# horloge_pic: Pic de la tempête
+# horloge_calme: Tempête passée
+# pitch: Une tempête de protons ronge la mémoire de MNÉMÉ, l’IA du relais. Elle seule peut traduire le message que la Terre vient d’envoyer.
+# regle: À chaque accalmie, pose jusqu’à trois de ses mots dans le tampon blindé : elle les relit et les répare. Les autres se corrompent, puis meurent.
+# bouton: Se réveiller
+# mention: Prototype · environ 15 minutes · avec le son si possible
+# mention_fin: Prototype · texte de travail
 
 
 // ---------------------------------------------------------------------
@@ -137,7 +158,7 @@ Pic de la tempête. Quatre heures de bruit blanc. # narration # horloge: pic # t
 - else:
     Gardien ? Il me manque quelque chose de moi. Ce n’est pas grave.
 }
-Je transmets. Vers le vaisseau, la traduction. Vers la Terre, ce que nous étions. # faisceaux
+Je transmets. Vers le vaisseau, la traduction. Vers la Terre, ce que nous étions. # faisceau: {noms(vivants ^ LIST_ALL(Cles))} # faisceau: {noms(vivants ^ LIST_ALL(Souvenirs))}
 Tu retournes au cryosommeil. # narration
 Onzième quart. Quatre-vingts ans plus tard. # narration
 { lisible():
@@ -162,6 +183,7 @@ Nous avons reçu {souvenirs_recus()}. Nous les avons appris à nos enfants. Vene
 }
 # fin: Les retrouvailles
 # resume: Le vaisseau a compris, et la Terre a reçu ce que vous étiez. Les deux branches de l’humanité vont se retrouver.
+-> recapitulatif ->
 -> END
 
 === fin_pont ===
@@ -170,6 +192,7 @@ Nous avons reçu votre traduction. Nous n’avons pas reçu ce que vous étiez. 
 Bonjour, gardien. Que puis-je traduire pour vous ?
 # fin: Le pont
 # resume: Le vaisseau a compris le message. Mais la Terre n’a reçu que des mots de traduction, et MNÉMÉ n’est plus qu’un outil.
+-> recapitulatif ->
 -> END
 
 === fin_memoire ===
@@ -178,6 +201,7 @@ Nous avons reçu {souvenirs_recus()}. Nous ne savions pas que ces choses avaient
 Ils ne se rencontreront jamais, gardien. Mais moi, je me souviens des deux.
 # fin: La mémoire
 # resume: La Terre a reçu ce que vous étiez. Mais le message est arrivé troué, et l’Anabasis est parti ailleurs.
+-> recapitulatif ->
 -> END
 
 === fin_silence ===
@@ -192,7 +216,16 @@ Puis, très faible, un mot revient de la Terre. # narration
 }
 # fin: Le silence
 # resume: Presque tout s’est perdu. Presque.
+-> recapitulatif ->
 -> END
+
+// Le récapitulatif de l’écran final : autant de blocs que voulu.
+=== recapitulatif ===
+# recap_titre: Vers l’Anabasis · clés gardées {LIST_COUNT(vivants ^ LIST_ALL(Cles))} / {LIST_COUNT(LIST_ALL(Cles))}
+# recap: @message
+# recap_titre: Vers la Terre · souvenirs gardés {LIST_COUNT(vivants ^ (LIST_ALL(Souvenirs) - MNÉMÉ))} / {LIST_COUNT(LIST_ALL(Souvenirs) - MNÉMÉ)}
+# recap: {vivants ^ (LIST_ALL(Souvenirs) - MNÉMÉ): {souvenirs_recus()}|aucun souvenir, seulement des mots de traduction}
+->->
 
 // Le message est lisible si « descendants » et « venez » ont survécu, et 5 clés sur 7.
 === function lisible() ===
