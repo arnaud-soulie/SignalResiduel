@@ -19,6 +19,7 @@
 //                     (@message = le bandeau, avec ses mots morts en ▒▒▒)
 //    # energie: 0.6   niveau d’énergie de 0 à 1 (lumière du décor et de MNÉMÉ)
 //    # consigne: …    remplace la consigne sous le nuage pour la prochaine relecture
+//    # relu: a, b     ces mots remontent à vie_relu, comme relus (et sortent de faibles)
 //    -> relire ->     le joueur pose 1 à 3 mots, MNÉMÉ réagit
 //    -> corroder ->   les mots non relus se corrompent, certains meurent
 //    -> deuils ->     MNÉMÉ pleure les mots morts depuis la dernière fois

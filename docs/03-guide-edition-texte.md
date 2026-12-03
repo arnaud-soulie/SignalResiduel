@@ -59,6 +59,7 @@ flowchart LR
 | `# decode: N` | Décode la ligne N du message terrien (1 à 4) | `Je décode la première ligne. # decode: 1` |
 | `# horloge: 05:20` | L'horloge du pic (`pic` et `calme` sont des valeurs spéciales) | `# horloge: pic` |
 | `# tempete: 0.45` | Intensité de la tempête, de 0 à 1 (1.4 au pic) | `# tempete: 0.7` |
+| `# relu: a, b` | Ces mots vivants remontent à `vie_relu` points, comme s'ils venaient d'être relus, et sortent de `faibles` (un rappel fait devant le joueur) | `Attends. Tu m’as dit « attends ». # relu: attends` |
 | `# faisceau: a, b` | Un faisceau de transmission qui emporte ces mots ; un tag par faisceau, autant qu'on veut | `Je transmets. # faisceau: {noms(vivants ^ LIST_ALL(Cles))}` |
 | `# fin: Titre` et `# resume: …` | Titre et résumé de l'écran final | voir les nœuds `fin_*` |
 
@@ -123,6 +124,8 @@ Les listes à connaître : `vivants` (mots en vie), `morts` (tous les morts), `m
 
 - `node outils/simuler.js --lire` : une partie au hasard, en transcription complète, pour relire le texte d'une traite.
 - `node outils/simuler.js --plan "MNÉMÉ|descendants,Lise,berceuse|Ithaque,avant,pluie|venez,changé,oublier"` : une partie avec ces relectures, accalmie par accalmie (ce plan mène aux Retrouvailles).
+
+Ajouter `--fichier chemin/vers/autre.ink` simule un autre fichier que `histoire/signal-residuel.ink`.
 
 Avant la première utilisation : `cd outils && npm install` (Node.js requis).
 

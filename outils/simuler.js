@@ -5,6 +5,7 @@
 //   node outils/simuler.js 500        → 500 parties
 //   node outils/simuler.js --lire     → une partie au hasard, en entier (transcription)
 //   node outils/simuler.js --lire Lise,berceuse  → une partie qui relit ces mots en priorité
+//   node outils/simuler.js --fichier autre.ink   → simule un autre fichier .ink
 //   node outils/simuler.js --plan "MNÉMÉ|descendants,Lise,berceuse|Ithaque,avant,pluie|venez,changé,oublier"
 //                                     → une partie avec exactement ces relectures, accalmie par accalmie
 const { ink, compiler } = require('./commun');
@@ -13,10 +14,13 @@ const args = process.argv.slice(2);
 const iPlan = args.indexOf('--plan');
 const plan = iPlan >= 0 ? (args[iPlan + 1] || '').split('|').map(x => x.split(',').map(w => w.trim()).filter(Boolean)) : null;
 const lire = args.includes('--lire') || !!plan;
-const prefere = (plan ? '' : args.find(a => !a.startsWith('--') && isNaN(+a)) || '').split(',').filter(Boolean);
-const N = lire ? 1 : (+args.find(a => !isNaN(+a)) || 2000);
+const valeurs = new Set(['--plan', '--fichier'].map(o => args[args.indexOf(o) + 1]).filter((v, i) => args.includes(['--plan', '--fichier'][i])));
+const prefere = (plan ? '' : args.find(a => !a.startsWith('--') && isNaN(+a) && !valeurs.has(a)) || '').split(',').filter(Boolean);
+const N = lire ? 1 : (+args.find(a => /^\d+$/.test(a)) || 2000);
 
-const { story: compilee, erreurs, avertissements } = compiler();
+const iFichier = args.indexOf('--fichier');
+const fichier = iFichier >= 0 ? require('path').resolve(args[iFichier + 1]) : undefined;
+const { story: compilee, erreurs, avertissements } = compiler(fichier);
 if (erreurs.length) { console.error('L’histoire ne compile pas :\n  ' + erreurs.join('\n  ')); process.exit(1); }
 const json = compilee.ToJson();
 const nouvelle = () => new ink.Story(json);
@@ -40,7 +44,7 @@ const lignesVues = new Set();
 function partie(strategie) {
   const s = nouvelle();
   s.onError = (m, t) => { if (t === 2) problemes.add('Erreur Ink : ' + m); };
-  const nuage = new Map(); const morts = new Set();
+  const nuage = new Map(); const morts = new Set(); const releves = new Set();
   let fin = '(pas de # fin)', relus = [], tour = 0;
   const transcription = [];
   while (true) {
@@ -57,7 +61,16 @@ function partie(strategie) {
         const [k, v = ''] = t.split(/:(.*)/).map(x => x.trim());
         if (k === 'ajoute') for (const w of v.split(',').map(x => x.trim()).filter(Boolean)) {
           const kk = cle(w); if (!kk) { problemes.add('# ajoute : mot absent du lexique : ' + w); continue; }
-          if (!morts.has(kk) && !nuage.has(kk)) nuage.set(kk, PERM.has(kk) ? VIE1 : VIE0);
+          if (!morts.has(kk) && !nuage.has(kk)) nuage.set(kk, PERM.has(kk) || releves.has(kk) ? VIE1 : VIE0);
+        }
+        if (k === 'relu') {
+          for (const w of v.split(',').map(x => x.trim()).filter(Boolean)) {
+            const kk = cle(w); if (!kk) { problemes.add('# relu : mot absent du lexique : ' + w); continue; }
+            if (morts.has(kk)) continue;
+            if (nuage.has(kk)) nuage.set(kk, Math.max(nuage.get(kk), VIE1)); else releves.add(kk);
+          }
+          try { s.EvaluateFunction('moteur_vider_faibles'); for (const [w, x] of nuage) if (x === 1 && !PERM.has(w)) s.EvaluateFunction('moteur_faible', [w]); } catch (e) {}
+          transcription.push('   [relu] ' + v);
         }
         if (k === 'fin') fin = v;
         if (k === 'recap_titre') transcription.push('   [récap] ' + v);
@@ -117,7 +130,7 @@ for (let i = 0; i < N; i++) {
 if (!lire) {
   console.log(`${N} parties simulées (lexique : ${CLES.length} mots-clés, ${SOUVENIRS.length} souvenirs ; vie ${VIE0}, relu ${VIE1}, tampon ${TAMPON})\n`);
   for (const [f, n] of Object.entries(fins).sort((a, b) => b[1] - a[1])) console.log(`  ${(100 * n / N).toFixed(1).padStart(5)} %  ${f}    ex. survivants : ${exemple[f]}`);
-  const toutes = compiler().source.split("\n").filter(l => !/^\s*\/\//.test(l)).flatMap(l => [...l.matchAll(/#\s*fin:\s*([^#]+)/g)].map(m => m[1].trim()));
+  const toutes = compiler(fichier).source.split("\n").filter(l => !/^\s*\/\//.test(l)).flatMap(l => [...l.matchAll(/#\s*fin:\s*([^#]+)/g)].map(m => m[1].trim()));
   const jamais = toutes.filter(f => !fins[f]);
   if (jamais.length) console.log('\n  Jamais atteintes au hasard : ' + jamais.join(', ') + ' (essayez --plan pour vérifier qu’elles restent possibles)');
   console.log(`\n${lignesVues.size} lignes différentes affichées.`);
