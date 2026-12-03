@@ -1,5 +1,7 @@
 # Signal Résiduel — nouvelle direction narrative
 
+> **Document de la deuxième version, gardé pour mémoire.** Cette direction (tempête de protons, message de la Terre, Lise) a été remplacée par « Le témoin », décrite dans `histoire/choix.md` et `histoire/bible.md`. Pour modifier le texte, voir `docs/03-guide-edition-texte.md`.
+
 3 décembre 2026
 
 ## En bref
