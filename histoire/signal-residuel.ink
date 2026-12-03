@@ -43,6 +43,8 @@
 # pitch: Une tempête de protons ronge la mémoire de MNÉMÉ, l’IA du relais. Elle seule peut traduire le message que la Terre vient d’envoyer.
 # regle: À chaque accalmie, pose jusqu’à trois de ses mots dans le tampon blindé : elle les relit et les répare. Les autres se corrompent, puis meurent.
 # bouton: Se réveiller
+# bouton_relire: Relire
+# bouton_sceller: Sceller
 # mention: Prototype · environ 15 minutes · avec le son si possible
 # mention_fin: Prototype · texte de travail
 
@@ -63,6 +65,7 @@ VAR vie_relu = 3          // points d’un mot que le joueur vient de relire
 VAR taille_tampon = 3     // nombre de mots par relecture
 VAR permanents = ()       // mots que la corrosion ne touche jamais, ex. (MNÉMÉ)
 VAR composition = false   // true pendant le tour où le joueur compose le rapport
+VAR faibles = ()          // mots tombés à 1 point (mis à jour par le jeu après chaque corrosion)
 
 // État de la partie (mis à jour par le jeu, lisible partout dans le texte)
 VAR vivants = ()          // mots encore vivants
@@ -451,6 +454,16 @@ Puis, très faible, un mot revient de la Terre. # narration
 ~ vivants -= m
 ~ morts += m
 ~ morts_recents += m
+
+// Légende affichée quand le joueur touche un mot du nuage ("" = rien).
+=== function provenance(nom) ===
+~ return ""
+
+=== function moteur_vider_faibles() ===
+~ faibles = ()
+
+=== function moteur_faible(nom) ===
+~ faibles += item_de(nom)
 
 === function moteur_permanents() ===
 ~ return noms(permanents)

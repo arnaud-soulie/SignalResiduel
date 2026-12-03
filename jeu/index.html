@@ -48,7 +48,8 @@ button:focus-visible{outline:2px solid var(--cy);outline-offset:3px;border-radiu
 #next{font-size:12px;color:var(--dim);height:18px;margin-top:4px;opacity:0;transition:opacity .3s}
 #next.on{opacity:1;animation:blink 1.6s infinite}#next.hint{opacity:1;color:var(--cy);animation:none}
 #cloud{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:6px 8px;min-height:96px;max-height:30vh;overflow:auto;padding:10px 0}
-#cloud.locked .w{pointer-events:none}
+#cloud.locked .w{cursor:help}
+#prov{font-size:12px;color:var(--dim);text-align:center;min-height:1.2em;margin-top:4px;transition:opacity .3s}#prov b{color:var(--gold);font-weight:500}
 .w{position:relative;min-height:40px;padding:6px 13px;border-radius:20px;border:1px solid rgba(255,207,138,.28);color:var(--gold);background:rgba(255,207,138,.06);font-size:15px;transition:opacity .5s,transform .3s,background .2s,border-color .2s,box-shadow .3s;letter-spacing:.01em}
 .w.i{font:500 18px/1 "Cormorant Garamond",serif;padding:8px 14px 9px}
 .w .gc{color:var(--rust)}
@@ -106,7 +107,7 @@ button:focus-visible{outline:2px solid var(--cy);outline-offset:3px;border-radiu
   <header><span id="lieu">Thulé · relais de l’Anabasis</span><span id="clock">Pic de la tempête dans <b>06:00</b></span><button id="mute" aria-pressed="false">son : oui</button></header>
   <section id="msg"><div class="lab" id="bandeau">Message de la Terre · émis il y a 40 ans</div><div id="lines"></div><div id="ajout"></div></section>
   <section id="core" aria-live="polite"><div id="you"></div><div id="speech"></div><div id="choices"></div><div id="next">toucher pour continuer ▸</div></section>
-  <section id="cloud" class="locked" aria-label="Le lexique de MNÉMÉ"></section>
+  <div id="prov" aria-live="polite"></div><section id="cloud" class="locked" aria-label="Le lexique de MNÉMÉ"></section>
   <footer id="tx"><div id="buf"><div class="lab">Tampon blindé · les mots posés ici sont relus et réparés</div><div id="slots"></div></div><button id="send" disabled>Relire</button></footer>
 </div>
 <div class="ov" id="start"><div>
@@ -170,6 +171,8 @@ button:focus-visible{outline:2px solid var(--cy);outline-offset:3px;border-radiu
 # pitch: Une tempête de protons ronge la mémoire de MNÉMÉ, l’IA du relais. Elle seule peut traduire le message que la Terre vient d’envoyer.
 # regle: À chaque accalmie, pose jusqu’à trois de ses mots dans le tampon blindé : elle les relit et les répare. Les autres se corrompent, puis meurent.
 # bouton: Se réveiller
+# bouton_relire: Relire
+# bouton_sceller: Sceller
 # mention: Prototype · environ 15 minutes · avec le son si possible
 # mention_fin: Prototype · texte de travail
 
@@ -190,6 +193,7 @@ VAR vie_relu = 3          // points d’un mot que le joueur vient de relire
 VAR taille_tampon = 3     // nombre de mots par relecture
 VAR permanents = ()       // mots que la corrosion ne touche jamais, ex. (MNÉMÉ)
 VAR composition = false   // true pendant le tour où le joueur compose le rapport
+VAR faibles = ()          // mots tombés à 1 point (mis à jour par le jeu après chaque corrosion)
 
 // État de la partie (mis à jour par le jeu, lisible partout dans le texte)
 VAR vivants = ()          // mots encore vivants
@@ -579,6 +583,16 @@ Puis, très faible, un mot revient de la Terre. # narration
 ~ morts += m
 ~ morts_recents += m
 
+// Légende affichée quand le joueur touche un mot du nuage ("" = rien).
+=== function provenance(nom) ===
+~ return ""
+
+=== function moteur_vider_faibles() ===
+~ faibles = ()
+
+=== function moteur_faible(nom) ===
+~ faibles += item_de(nom)
+
 === function moteur_permanents() ===
 ~ return noms(permanents)
 
@@ -644,7 +658,7 @@ function loadStory(src,name){storyJson=compileInk(src);const s=newStory();
 // Habillage : tags globaux en tête du fichier Ink (titre, lieu, bandeau, horloge_*, pitch, regle, bouton, mention, mention_fin).
 let LIB={};
 function habiller(tags){const H={};for(const[k,v]of tagsOf(tags))(H[k]=H[k]||[]).push(v);const one=(k,d)=>H[k]?H[k][0]:d;
- decor=(one('decor','naine')||'').toLowerCase();LIB={avant:one('horloge_avant','Pic de la tempête dans'),pic:one('horloge_pic','Pic de la tempête'),calme:one('horloge_calme','Tempête passée')};
+ decor=(one('decor','naine')||'').toLowerCase();LIB={relire:one('bouton_relire','Relire'),sceller:one('bouton_sceller','Sceller'),avant:one('horloge_avant','Pic de la tempête dans'),pic:one('horloge_pic','Pic de la tempête'),calme:one('horloge_calme','Tempête passée')};
  const titre=one('titre','Signal Résiduel');document.title=titre;$('#sT').textContent=titre;
  $('#lieu').textContent=one('lieu','');$('#bandeau').textContent=one('bandeau','');$('#msg').hidden=!MSG.length;
  $('#sP').innerHTML=(H.pitch||[]).concat(H.regle||[]).map(t=>`<p>${esc(t)}</p>`).join('');
@@ -676,7 +690,7 @@ const gword=w=>[...w].map(c=>glyph(c)||c).join('');
 let W={},cloud=[],sel=[],lost=[],phase,energie=1,energieF=1,decor='naine',PERM=new Set(),consigne='',storm=.1,flare=0,selfF=1,selfT=1,muted=false,talk=0,peakNow=false;
 const sp=$('#speech'),nx=$('#next'),cloudEl=$('#cloud'),linesEl=$('#lines');
 function reset(){W={};for(const k of LEXK)W[k]={w:k,t:'K',v:PERM.has(k)?VIE1:VIE0,alive:true,in:false,el:null};for(const k of LEXI)W[k]={w:k,t:'I',v:PERM.has(k)?VIE1:VIE0,alive:true,in:false,el:null};
- cloud=[];sel=[];lost=[];peakNow=false;energie=1;consigne='';$('#ajout').innerHTML='';storm=decor==='glace'?0:.1;selfF=selfT=1;cloudEl.innerHTML='';$('#you').textContent='';sp.textContent='';$('#choices').innerHTML='';
+ cloud=[];sel=[];lost=[];$('#prov').innerHTML='';peakNow=false;energie=1;consigne='';$('#ajout').innerHTML='';storm=decor==='glace'?0:.1;selfF=selfT=1;cloudEl.innerHTML='';$('#you').textContent='';sp.textContent='';$('#choices').innerHTML='';
  $('#slots').innerHTML=Array.from({length:TAMPON},(_,i)=>`<button class="slot" data-i="${i}"></button>`).join('');
  document.querySelectorAll('.slot').forEach(s=>s.onclick=()=>{const o=sel[+s.dataset.i];if(o)pick(o);});
  $('#buf .lab').textContent=`Tampon blindé · ${TAMPON>1?'les mots posés ici sont relus':'le mot posé ici est relu'} et réparé${TAMPON>1?'s':''}`;
@@ -707,10 +721,13 @@ function paintChip(o,extra=-1){const v=o.v,len=o.w.length;let k=v>=VIE1?0:v>=2?M
 function addWord(w){const k=lexKey(w);if(!k){console.warn('# ajoute : mot absent du lexique :',w);return;}const o=W[k];if(o.in||!o.alive)return;o.in=true;cloud.push(o);const b=document.createElement('button');b.className='w new'+(o.t==='I'?' i':'');
  b.dataset.w=o.w;if(PERM.has(o.w))b.classList.add('perm');b.onclick=()=>pick(o);o.el=b;paintChip(o);cloudEl.appendChild(b);setTimeout(()=>b.classList.remove('new'),1200);tone(660+Math.random()*200,.6,.03);
  requestAnimationFrame(()=>{const r=b.getBoundingClientRect();for(let i=0;i<16;i++)spark(r.left+r.width/2,r.top+r.height/2,'255,207,138');});}
-function pick(o){if(phase!=='compose'||!o.alive)return;const i=sel.indexOf(o);if(i>=0)sel.splice(i,1);else if(sel.length<TAMPON)sel.push(o);else return;blip(i>=0?330:700,.05);renderSlots();}
+// Provenance d'un mot : fonction Ink provenance(nom), affichée en légende quand on touche le mot, à tout moment.
+let provT=0;function showProv(o){let t='';try{t=String(story.EvaluateFunction('provenance',[o.w])||'');}catch(e){}
+ $('#prov').innerHTML=t?`<b>${esc(o.w)}</b> · ${esc(t)}`:'';clearTimeout(provT);if(t)provT=setTimeout(()=>{$('#prov').innerHTML='';},6000);}
+function pick(o){if(!o.alive)return;showProv(o);if(phase!=='compose')return;const i=sel.indexOf(o);if(i>=0)sel.splice(i,1);else if(sel.length<TAMPON)sel.push(o);else return;blip(i>=0?330:700,.05);renderSlots();}
 function renderSlots(){document.querySelectorAll('.slot').forEach((s,i)=>s.textContent=sel[i]?sel[i].w:'');
  if(phase==='compose'&&story&&composing())$('#ajout').innerHTML=sel.map(o=>{let t='';try{t=String(story.EvaluateFunction('phrase_rapport',[o.w])||'');}catch(e){}return t?`<p>${esc(t)}</p>`:'';}).join('');cloud.forEach(o=>o.el&&o.el.classList.toggle('sel',sel.includes(o)));
- $('#send').disabled=!(phase==='compose'&&sel.length);}
+ $('#send').disabled=!(phase==='compose'&&sel.length);$('#send').textContent=story&&composing()?(LIB.sceller||'Sceller'):(LIB.relire||'Relire');}
 setInterval(()=>{cloud.forEach(o=>{if(!o.alive||o.v>=VIE1||!o.el||o.el.classList.contains('sel')||o.el.classList.contains('dying'))return;paintChip(o,Math.random()<.5?Math.floor(Math.random()*o.w.length):-1);});},900);
 let sendRes=null;
 $('#send').onclick=()=>{if(phase!=='compose'||!sel.length)return;phase='busy';const r=sendRes;sendRes=null;r(sel.slice());};
@@ -751,7 +768,7 @@ async function run(){reset();story=newStory();let fin='',resume='',last=[],recap
   if(ct){const used=await compose();last=used;$('#you').textContent='▸ '+used.map(o=>o.w).join(' · ');tone(220,1.4,.05);
    used.forEach(o=>{const r=o.el.getBoundingClientRect();for(let i=0;i<20;i++)spark(r.left+r.width/2,r.top+r.height/2,'159,231,245');});
    story.EvaluateFunction('moteur_vider');used.forEach(o=>story.EvaluateFunction('moteur_envoyer',[o.w]));await wait(500);story.ChooseChoiceIndex(ct.index);}
-  else if(cc){const d=await decay(last,peakNow);last=[];$('#you').textContent='';d.forEach(o=>story.EvaluateFunction('moteur_mort',[o.w]));
+  else if(cc){const d=await decay(last,peakNow);last=[];$('#you').textContent='';d.forEach(o=>story.EvaluateFunction('moteur_mort',[o.w]));try{story.EvaluateFunction('moteur_vider_faibles');cloud.filter(o=>o.alive&&o.v===1&&!PERM.has(o.w)).forEach(o=>story.EvaluateFunction('moteur_faible',[o.w]));}catch(e){}
    if(d.length){await typeLine(`Corrompu${d.length>1?'s':''} : ${d.map(o=>'« '+o.w+' »').join(', ')}.`,'narr');await tap();}story.ChooseChoiceIndex(cc.index);}
   else story.ChooseChoiceIndex(await choose(ch));}
  storm=.1;endCard(fin,resume,recap);}

@@ -92,6 +92,7 @@ function partie(strategie) {
         const nv = relus.includes(w) || PERM.has(w) ? VIE1 : v - 1;
         if (nv <= 0) { nuage.delete(w); morts.add(w); mortsDuTour.push(w); s.EvaluateFunction('moteur_mort', [w]); } else nuage.set(w, nv);
       }
+      try { s.EvaluateFunction('moteur_vider_faibles'); for (const [w, v] of nuage) if (v === 1 && !PERM.has(w)) s.EvaluateFunction('moteur_faible', [w]); } catch (e) {}
       if (mortsDuTour.length) transcription.push('   § Corrompus : ' + mortsDuTour.join(', '));
       transcription.push('');
       s.ChooseChoiceIndex(c.index);

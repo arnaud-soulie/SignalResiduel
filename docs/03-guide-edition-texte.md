@@ -68,7 +68,11 @@ flowchart LR
 
 **Mots permanents** : `VAR permanents = (MNÉMÉ)` liste les mots que la corrosion ne touche jamais (bordure double dans le nuage).
 
-**Tour de composition** : pendant un tour où `composition` vaut `true` (`~ composition = true` dans l'accalmie), chaque mot posé dans le tampon fait apparaître sous le bandeau la phrase renvoyée par la fonction `phrase_rapport(nom)`. Les phrases restent affichées après l'envoi tant que `composition` est vrai.
+**Provenance d'un mot** : la fonction `provenance(nom)` renvoie une courte légende (« Micro du module 3, vers 14 h 03 ») affichée près du nuage quand le joueur touche un mot, à n'importe quel moment, sans l'envoyer. Une chaîne vide n'affiche rien.
+
+**Mots faibles** : la liste `faibles` contient les mots tombés à 1 point ; le jeu la met à jour après chaque corrosion. Exemple : `{ faibles ? Lise: [Lise]… je ne suis plus sûre de son âge. }`.
+
+**Tour de composition** : pendant un tour où `composition` vaut `true` (`~ composition = true` dans l'accalmie), chaque mot posé dans le tampon fait apparaître sous le bandeau la phrase renvoyée par la fonction `phrase_rapport(nom)`. Les phrases restent affichées après l'envoi tant que `composition` est vrai, et le bouton d'envoi affiche le libellé du tag global `# bouton_sceller:` (« Sceller ») au lieu de `# bouton_relire:` (« Relire »).
 
 **L'écran final** affiche le titre (`# fin:`), le résumé (`# resume:`) puis des blocs de récapitulatif : chaque `# recap_titre: …` suivi d'un `# recap: …` fait un bloc, autant qu'on veut. Dans `# recap:`, `@message` est remplacé par le texte du bandeau avec ses mots morts en ▒▒▒. Les tags acceptent des expressions Ink entre accolades (`# recap_titre: Clés gardées {LIST_COUNT(vivants ^ LIST_ALL(Cles))}`) ; voir le nœud `recapitulatif`.
 
