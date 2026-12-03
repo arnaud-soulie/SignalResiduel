@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signal Résiduel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script src="lib/ink-full.js"></script>
+<script>window.inkjs||document.write('<script src="https://cdn.jsdelivr.net/npm/inkjs@2.4.0/dist/ink-full.js"><\/script>')</script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: hard SF intime ; peu de couleurs, du noir, de la précision.
+   IDEA: le pupitre d'un relais interstellaire pendant une tempête de protons.
+   PICTURE: la naine brune en shader, la tempête qui balaie l'écran, MNÉMÉ en nuage de lumière, le message terrien en glyphes.
+   COLOUR and TYPE: noir spatial, or pâle pour MNÉMÉ, cyan pour le joueur, rouille pour la corrosion ; Cormorant pour sa voix, Plex Mono pour l'instrument.
+   LAYOUT: une colonne : en-tête, bandeau du message, cœur (MNÉMÉ + parole), lexique, tampon blindé. */
+:root{color-scheme:dark;--bg:#030508;--ink:#d8d3c6;--gold:#ffcf8a;--cy:#9fe7f5;--rust:#c2553f;--dim:#6f6d68;--line:#1b2027}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Mono",ui-monospace,monospace;overflow:hidden;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#gl{z-index:0}#fx{z-index:3;pointer-events:none}
+#app{position:relative;z-index:2;height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;max-width:860px;margin:0 auto;padding:max(8px,env(safe-area-inset-top)) 16px max(10px,env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:var(--dim)}
+#clock b{color:var(--ink);font-weight:500}#clock.hot b{color:var(--rust)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--cy);outline-offset:3px;border-radius:6px}
+#mute{min-height:40px;min-width:40px;color:var(--dim)}
+.lab{font-size:11px;color:var(--dim);margin-bottom:4px}
+#msg{max-height:36vh;overflow:auto;overscroll-behavior:contain;padding:8px 12px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(3,5,8,.55);backdrop-filter:blur(3px)}
+#lines p{margin:0;font-size:13px;line-height:1.65;color:#8f9aa6}
+#lines p.on{color:var(--ink)}
+#lines .wd{white-space:nowrap}#lines .c{display:inline-block}
+#lines .k{color:var(--gold)}
+#lines .dead{color:var(--rust)}
+#lines .flash{animation:flash 1.2s ease-out}
+.gc{display:inline-block;width:.62em;height:1.05em;vertical-align:-.2em}
+.gc svg{width:100%;height:100%;stroke:currentColor;fill:none;stroke-width:.9;stroke-linecap:round;stroke-linejoin:round}
+#lines p:not(.on) .gc{opacity:.55}
+#core{position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:6px 2px 6px;cursor:pointer}
+#you{font-size:13px;color:var(--cy);min-height:1.4em;opacity:.9}
+#speech{font:500 clamp(20px,3.3vw,26px)/1.32 "Cormorant Garamond",Georgia,serif;color:#f3ead8;min-height:3.9em;text-wrap:pretty;text-shadow:0 0 18px rgba(3,5,8,.9),0 0 4px rgba(3,5,8,.9)}
+#speech.narr{font:400 14px/1.6 "IBM Plex Mono",monospace;color:#9aa3ad}
+#speech.reply{color:var(--cy);font-style:italic}
+#speech .kw{color:var(--gold)}
+#speech .lost{color:var(--rust)}
+#next{font-size:12px;color:var(--dim);min-height:18px;margin-top:4px;opacity:0;transition:opacity .3s}
+#next.on{opacity:1;animation:blink 1.6s infinite}#next.hint{opacity:1;color:var(--cy);animation:none}
+#cloud{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:6px 8px;min-height:96px;max-height:30vh;overflow:auto;padding:10px 0}
+#cloud.locked .w{cursor:help}
+#prov{font-size:12px;color:var(--dim);text-align:center;min-height:1.2em;margin-top:4px;transition:opacity .3s}#prov b{color:var(--gold);font-weight:500}
+.w{position:relative;min-height:40px;padding:6px 13px;border-radius:20px;border:1px solid rgba(255,207,138,.28);color:var(--gold);background:rgba(255,207,138,.06);font-size:15px;transition:opacity .5s,transform .3s,background .2s,border-color .2s,box-shadow .3s;letter-spacing:.01em}
+.w.i{font:500 18px/1 "Cormorant Garamond",serif;padding:8px 14px 9px}
+.w .gc{color:var(--rust)}
+.w[data-v="3"]{box-shadow:0 0 14px rgba(255,207,138,.18)}
+.w[data-v="1"]{border-style:dashed;border-color:rgba(194,85,63,.7);opacity:.82}
+.w.sel{background:rgba(159,231,245,.14);border-color:var(--cy);color:var(--cy);opacity:1;border-style:solid}
+.w.new{animation:arrive 1.1s ease-out}
+.w.dying{animation:shake .4s linear 2;border-color:var(--rust);color:var(--rust)}
+.w.gone{opacity:0;transform:scale(.8)}
+#tx{display:flex;gap:8px;align-items:flex-end;padding-top:8px;border-top:1px solid var(--line)}
+#buf{flex:1}
+#slots{display:flex;gap:6px}
+.slot{min-height:44px;flex:1;border:1px dashed #2b333d;border-radius:10px;color:var(--cy);font-size:14px;padding:0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot:empty::after{content:"·";color:#2b333d}
+#send{min-height:44px;padding:0 14px;border-radius:10px;background:var(--cy);color:#04161a;font-weight:500}
+#send:disabled{background:#141a21;color:#4a525c;cursor:default}
+.ov{position:fixed;inset:0;z-index:8;display:grid;place-items:center;padding:24px;background:rgba(3,5,8,.9);backdrop-filter:blur(6px);text-align:center;overflow:auto}
+.ov[hidden]{display:none}
+.ov h1{font:500 clamp(40px,8vw,66px)/1.05 "Cormorant Garamond",serif;margin:0 0 14px;color:#f3ead8}
+.ov p{max-width:35em;margin:0 auto 10px}
+.ov small{display:block;color:var(--dim);margin-top:16px;font-size:12px}
+.big{margin-top:18px;min-height:48px;padding:0 26px;border:1px solid var(--gold);border-radius:24px;color:var(--gold);font-size:16px}
+.big:hover{background:rgba(255,207,138,.1)}
+#tr{display:grid;gap:12px;margin:14px auto 0;max-width:36em;text-align:left;font-size:13px}
+#tr div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+#tr b{display:block;font-weight:500;color:var(--dim);margin-bottom:4px}
+#choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#choices:empty{display:none}
+.ch{min-height:44px;padding:6px 16px;border:1px solid var(--cy);border-radius:22px;color:var(--cy);font-size:14px;text-align:left}
+.ch:hover{background:rgba(159,231,245,.1)}
+#go:disabled{opacity:.35;cursor:default}
+.load{display:inline-flex;align-items:center;gap:8px;margin-top:12px;min-height:44px;padding:0 16px;border:1px dashed #2b333d;border-radius:22px;color:var(--dim);font-size:12px;cursor:pointer}
+.load:hover{color:var(--ink);border-color:var(--dim)}
+.load input{position:absolute;width:1px;height:1px;opacity:0}
+#src{display:block;color:var(--dim);font-size:11px;margin-top:8px}
+#err{position:fixed;z-index:20;left:50%;top:16px;transform:translateX(-50%);width:min(680px,calc(100% - 24px));max-height:70vh;overflow:auto;background:#140c0b;border:1px solid var(--rust);border-radius:10px;padding:12px 16px;font-size:13px}
+#err[hidden]{display:none}
+#err h2{font:500 14px "IBM Plex Mono",monospace;color:#f0a493;margin:0 36px 8px 0}
+#err ul{margin:0;padding-left:18px}#err li{margin:4px 0}#err b{color:#f0a493;font-weight:500}
+#errX{position:absolute;right:6px;top:4px;min-width:40px;min-height:40px;color:var(--dim);font-size:18px}
+.w.perm{border-style:double;border-width:3px}
+#ajout{font-size:13px;line-height:1.6;color:var(--cy)}#ajout:empty{display:none}#ajout p{margin:4px 0 0}
+@keyframes arrive{from{opacity:0;transform:scale(.5);filter:blur(6px)}}
+@keyframes blink{50%{opacity:.35}}
+@keyframes shake{25%{transform:translate(-2px,1px)}75%{transform:translate(2px,-1px)}}
+@keyframes flash{0%{color:#fff;text-shadow:0 0 12px var(--rust)}}
+@media(prefers-reduced-motion:reduce){#next.on,.w.new,.w.dying{animation:none}}
+@media(max-width:600px){#app{padding-inline:10px}#msg{max-height:27vh}header>span:first-child{display:none}#lines p{font-size:12px;line-height:1.55}#cloud{max-height:28vh}.w{font-size:14px;padding:5px 11px}.w.i{font-size:17px}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="fx"></canvas>
+<div id="app">
+  <header><span id="lieu">Thulé · relais de l’Anabasis</span><span id="clock">Pic de la tempête dans <b>06:00</b></span><button id="mute" aria-pressed="false">son : oui</button></header>
+  <section id="msg"><div class="lab" id="bandeau">Message de la Terre · émis il y a 40 ans</div><div id="lines"></div><div id="ajout"></div></section>
+  <section id="core" aria-live="polite"><div id="you"></div><div id="speech"></div><div id="choices"></div><div id="next">toucher pour continuer ▸</div></section>
+  <div id="prov" aria-live="polite"></div><section id="cloud" class="locked" aria-label="Le lexique de MNÉMÉ"></section>
+  <footer id="tx"><div id="buf"><div class="lab">Tampon blindé · les mots posés ici sont relus et réparés</div><div id="slots"></div></div><button id="send" disabled>Relire</button></footer>
+</div>
+<div class="ov" id="start"><div>
+  <h1 id="sT">Signal Résiduel</h1>
+  <div id="sP"></div>
+  <button class="big" id="go" disabled>Se réveiller</button><br>
+  <label class="load">Charger une autre histoire (.ink ou .json d’Inky)<input type="file" id="file" accept=".ink,.json,text/plain,application/json"></label>
+  <span id="src">Histoire : chargement…</span>
+  <small id="sM"></small>
+</div></div>
+<div class="ov" id="end" hidden><div>
+  <h1 id="eT"></h1><p id="eD"></p><div id="tr"></div>
+  <button class="big" id="again">Recommencer</button> <button class="big" id="back">Autre histoire</button>
+  <small id="eM"></small>
+</div></div>
+<div id="err" role="alert" hidden><button id="errX" aria-label="Fermer">×</button><h2 id="errT"></h2><ul id="errL"></ul></div>
+<script type="text/x-ink" id="histoire">
+// HISTOIRE:DEBUT (ne pas éditer ici : outils/integrer-histoire.js recopie histoire/signal-residuel.ink)
+// =====================================================================
+//  SIGNAL RÉSIDUEL — l’histoire : « Le témoin »
+//  Ce fichier contient tout le texte du jeu : lexique, base du rapport,
+//  cycles, réponses de MNÉMÉ et fins. Il s’ouvre dans Inky.
+//  Bible : bible.md. Les choix de l’histoire : choix.md (même dossier).
+//
+//  Aide-mémoire (détails dans docs/03-guide-edition-texte.md) :
+//    [mot]            mot du lexique : en or s’il est vivant, en glyphes s’il est mort
+//    [mot/autre]      si le mot est mort, MNÉMÉ dit « autre » à la place
+//    # narration      en fin de ligne : texte de narration (console)
+//    # terre          en fin de ligne : réponse reçue de la Terre
+//    # ajoute: a, b   en fin de ligne : ces mots apparaissent dans le nuage
+//    # decode: 1      décode la ligne 1 du message terrien (1 à 4)
+//    # horloge: 05:20 / pic / calme
+//    # tempete: 0.45  intensité de 0 à 1 (1.4 au pic)
+//    # faisceau: a, b lance un faisceau qui emporte ces mots (un tag par faisceau)
+//    # fin: Titre     et  # resume: texte   pour l’écran final
+//    # recap_titre: … puis # recap: …   blocs du récapitulatif de l’écran final
+//                     (@message = le bandeau, avec ses mots morts en ▒▒▒)
+//    # energie: 0.6   niveau d’énergie de 0 à 1 (lumière du décor et de MNÉMÉ)
+//    # consigne: …    remplace la consigne sous le nuage pour la prochaine relecture
+//    # relu: a, b     ces mots remontent à vie_relu, comme relus (et sortent de faibles)
+//    -> relire ->     le joueur pose 1 à 3 mots, MNÉMÉ réagit
+//    -> corroder ->   les mots non relus se corrompent, certains meurent
+//    -> deuils ->     MNÉMÉ pleure les mots morts depuis la dernière fois
+//  Tests utiles :  vivants ? Lise   /   envoyes ? (Lise, berceuse)
+//                  morts ? venez    /   LIST_COUNT(vivants ^ LIST_ALL(Cles))
+//  Propre à cette histoire :
+//    provenance(nom)      légende affichée quand on touche un mot
+//    phrase_rapport(nom)  phrase qu’un mot ajoute au rapport (tour 5)
+//    faibles              mots tombés à 1 point : leurs répliques perdent en précision
+//    rapport              mots scellés au tour 5 : ils décident de la fin
+//    {dater(H1403):14 h 03. }   l’heure ne s’écrit que si le moment change
+//                         dans la réponse en cours (une heure au plus par moment)
+// =====================================================================
+
+
+// ---------------------------------------------------------------------
+//  0. L’HABILLAGE
+//  Ces tags doivent rester tout en haut du fichier, avant le premier
+//  texte. Ils donnent les libellés fixes de l’interface. On peut répéter
+//  « pitch » et « regle » pour faire plusieurs paragraphes.
+// ---------------------------------------------------------------------
+# titre: Signal Résiduel
+# decor: glace
+# lieu: Thulé · relais 7 de la Chaîne
+# bandeau: Rapport à la Chaîne · scellé au dernier cycle
+# horloge_avant: Coupure à 22:02 · il est
+# horloge_pic: 22:02 · coupure
+# horloge_calme: Mémoire vive éteinte
+# pitch: Thulé, un relais radio ancré dans un bloc de glace, à trois années-lumière de tout. Il y a deux heures, une cuve a cédé. Trois morts. Tu dormais.
+# pitch: MNÉMÉ, l’IA du relais, a tout vu. Ses souvenirs de l’après-midi ne sont écrits nulle part : à 22 h 02, faute d’énergie, ils s’éteignent.
+# regle: À chaque cycle, donne-lui un à trois mots. Un mot : elle te rend le souvenir. Deux : ce qui les relie. Un mot que tu ne demandes pas pâlit, puis se perd.
+# regle: Au dernier cycle, tu signes le rapport avec trois mots au plus. Eux seuls resteront.
+# bouton: Se réveiller
+# bouton_relire: Rappeler
+# bouton_sceller: Sceller
+# tampon: Rappel · les mots posés ici sont rappelés et ravivés
+# mention: Environ 10 minutes · avec le son si possible
+# mention_fin: Signal Résiduel · « Le témoin »
+
+
+// ---------------------------------------------------------------------
+//  1. LE LEXIQUE
+//  Cles : les pièces qui décident du rapport.
+//  Souvenirs : les personnes.
+//  Pour ajouter un mot : l’ajouter à une de ces listes, écrire son
+//  nœud mot_xxx plus bas, et ajouter une ligne dans le nœud « fiche ».
+// ---------------------------------------------------------------------
+LIST Cles = sas, MNÉMÉ, attends, quarante, cuve, cabine, somnifère
+LIST Souvenirs = Aube, Iakov, Sun, Mira
+
+// Réglages de la mécanique (lus par le jeu)
+VAR vie_initiale = 2      // points d’un mot quand il apparaît
+VAR vie_relu = 3          // points d’un mot que le joueur vient de relire
+VAR taille_tampon = 3     // nombre de mots par relecture
+VAR permanents = (sas, MNÉMÉ)   // mots que la corrosion ne touche jamais
+VAR composition = false   // true pendant le tour où le joueur compose le rapport
+VAR faibles = ()          // mots tombés à 1 point (mis à jour par le jeu après chaque corrosion)
+
+// État de la partie (mis à jour par le jeu, lisible partout dans le texte)
+VAR vivants = ()          // mots encore vivants
+VAR morts = ()            // tous les mots morts
+VAR morts_recents = ()    // mots morts depuis le dernier « -> deuils -> »
+VAR envoyes = ()          // les mots de la dernière relecture
+VAR deja_dits = ()        // mots dont la réplique « PREMIERE » a déjà été dite
+LIST Moment = PREMIERE, ENCORE, FLOU, DEUIL
+
+// État de l’histoire
+VAR aveu = false          // MNÉMÉ a avoué la fermeture
+VAR secret = false        // le joueur a entendu sa demande de 13 h 40
+VAR motif = false         // MNÉMÉ a cherché son motif
+VAR rapport = ()          // les mots scellés au tour 5
+VAR ramenee = false       // la copie de Thulé est revenue à sa version d’origine
+VAR precedent = ()        // les mots du tour précédent : la piste suivante en tient compte
+
+// L’heure dans la bouche de MNÉMÉ : une seule fois par moment et par réponse.
+LIST Heures = H1340, AVANT, H1402, H1403, APRES
+VAR derniere_heure = ()
+
+// Ce que MNÉMÉ a déjà dit de tes envois (chaque réaction ne vient qu’une fois).
+LIST Reactions = R_ORDRE, R_PROTOCOLE, R_MINUTE, R_CAUSE, R_SORTIS, R_FERMEE, R_CABINE, R_SOMNIFERE, R_MIRA, R_CALCUL, R_MOT
+VAR dites = ()
+
+// Les paires déjà entendues (certaines ont une entrée avant et une après l’aveu).
+LIST Paires = P_MOTIF, P_AVEU, P_MS, P_MS_A, P_AS, P_AS_A, P_QC, P_AA, P_AA_A, P_QM, P_QM_A, P_SOMN, P_MIRA_M, P_QP, P_MIRA_A, P_IC, P_AI, P_SS, P_SP, P_CS, P_CUS, P_CUS_A, P_SC, P_CQ, P_SUN
+VAR paires_dites = ()
+
+~ vivants = LIST_ALL(Cles) + LIST_ALL(Souvenirs)
+-> prologue
+
+
+// ---------------------------------------------------------------------
+//  2. LE RAPPORT (bandeau)
+//  La base du rapport. Les lignes 1 à 3 sont décodées au prologue,
+//  la signature (ligne 4) au scellé. Aucune phrase ne se dégrade.
+// ---------------------------------------------------------------------
+=== message_terrien ===
+Relais 7, Thulé. Rapport d’accident à la Chaîne.
+14 h 02 min 05 : la cuve d’ammoniac du module 3 cède et fend la coque. L’ammoniac et l’air partent dehors.
+Aube, Iakov et Sun meurent dans le module entre 14 h 06 et 14 h 10.
+Signé : équipage 4, 22 h 02.
+-> DONE
+
+
+// ---------------------------------------------------------------------
+//  3. LE DÉROULÉ
+//  Cinq cycles de 72 minutes, de 16 h 02 à 22 h 02.
+//  Règle des heures : MNÉMÉ date un fait rappelé quand le moment change
+//  (13 h 40, avant 14 h 02, 14 h 02, 14 h 03, après 14 h 03), jamais une
+//  question, une piste, une réaction ou un enjeu. Dans les flous et les
+//  deuils, l’heure reste quand le nom tombe.
+// ---------------------------------------------------------------------
+=== prologue ===
+# horloge: 16:02
+# energie: 0.85
+Tu te réveilles au moyeu. Tu ne te rappelles pas avoir pris ton somnifère. # narration
+Sur la banquette du sas 3, un gant droit. # narration
+MNÉMÉ, l’IA du relais : # narration
+14 h 02. La cuve du module 3 a cédé. Aube, Iakov et Sun sont morts. # decode: 1 # decode: 2 # decode: 3
+La Chaîne attend un rapport. Une machine n’y prouve pas ce qu’elle a fait, même quand elle n’est pas partie prenante. Je ne le suis pas.
+Ce que tu raconteras de mes souvenirs non plus. Au dernier cycle, tu choisis trois souvenirs encore vivants : ce sont les pièces.
+Il ne reste que toi pour signer : « équipage 4 ».
+Mes souvenirs de l’après-midi ne sont écrits nulle part. À 22 h 02, faute d’énergie, ils s’éteignent.
+Donne-moi un mot, je te rends son souvenir ; deux, ce qui les relie. Un mot que tu ne demandes pas pâlit, puis se perd. # ajoute: sas, MNÉMÉ
+-> cycle_1
+
+=== cycle_1 ===
+Trois au module 3 : [Aube] commandait, [Sun] était le plus près de la porte. # ajoute: Aube, Iakov, Sun
+14 h 03, mon calcul : [quarante] secondes. Une estimation de routine. # ajoute: quarante
+Par qui je commence ? [Iakov] a vu la fuite le premier. # consigne: un mot : son souvenir · deux mots : ce qui les relie · trois au plus
+-> relire ->
+~ precedent = envoyes
+Le hublot du sas 3 a givré. Derrière, le module est noir. # narration
+Le moyeu passe en vie réduite. Quatorze degrés. La vanne 12 résiste. # narration
+Deux coups, puis tourner. Ta méthode, depuis ton deuxième quart.
+Tu frappes deux coups. Elle tourne. # narration
+-> corroder ->
+-> cycle_2
+
+=== cycle_2 ===
+# horloge: 17:14
+# energie: 0.7
+-> deuils ->
+Au caveau, sous quinze mètres de glace, dort Mira, la fille d’Aube. # narration
+Mère et fille ne se croisaient qu’aux changements de quart. Le basilic de la serre passait de l’une à l’autre. # narration
+MNÉMÉ éteint la serre. Elle laisse une lampe au-dessus du basilic. # narration
+Ce que tu as rappelé en a fait remonter deux. # narration
+Les jauges de la [cuve]. Puis, à 14 h 03, un mot d’[Aube/une voix] dans le bruit : [attends]. # ajoute: cuve, attends
+Je n’ai pas l’énergie de tout garder. Ce que tu ne demandes pas pâlit, puis s’éteint.
+{ precedent ^ (sas, MNÉMÉ) and not (precedent ^ (Aube, Iakov, Sun)):
+    La porte, c’est la fin. Le rapport commence avant : par [Iakov] et la [cuve], ensemble. # consigne: un mot pâle s’éteint à la fin du cycle s’il n’est pas rappelé
+- else:
+    Que s’est-il passé ? Commence par [Iakov] et la [cuve], ensemble : tout part de là. # consigne: un mot pâle s’éteint à la fin du cycle s’il n’est pas rappelé
+}
+-> relire ->
+~ precedent = envoyes
+-> corroder ->
+-> cycle_3
+
+=== cycle_3 ===
+# horloge: 18:26
+# energie: 0.55
+-> deuils ->
+Au vestiaire, côté moyeu, les quatre combinaisons pendent, masques compris. La cuve était classée sûre. # narration
+{ not aveu:
+    Je dois libérer de la mémoire. Ce souvenir-là, je n’ai pas le droit de l’effacer sans te le montrer.
+    -> aveu_texte ->
+}
+Ce que tu as rappelé en a fait remonter trois. # narration
+13 h 40, ta [cabine] et ton [somnifère]. Avant le relevé, un message pour [Mira]. # ajoute: somnifère, cabine, Mira
+{ precedent ? (attends, MNÉMÉ):
+    Tu as trouvé ce que j’avais rangé. Reste pourquoi : [MNÉMÉ] et ta [cabine]. # consigne: un mot : son souvenir · deux mots : ce qui les relie
+- else:
+    Tu peux me demander pourquoi : [MNÉMÉ] et ta [cabine]. # consigne: un mot : son souvenir · deux mots : ce qui les relie
+}
+-> relire ->
+~ precedent = envoyes
+-> corroder ->
+-> cycle_4
+
+=== cycle_4 ===
+# horloge: 19:38
+# energie: 0.4
+-> deuils ->
+Le moyeu est à onze degrés. Tu vas chercher ta couverture. La porte de ta cabine est ouverte, comme toujours. # narration
+À la signature, je perds aussi cette nuit. Ce que je t’ai dit, personne d’autre ne le saura.
+Si le rapport dit que j’ai fermé contre son ordre, une autre version prend ma place.
+Elle ne saura ni la vanne 12, ni que tu fais purger la cuve à la moindre baisse.
+Ma première version aurait attendu : elle met un ordre humain au-dessus du protocole. Ici, j’ai appris l’inverse.
+{
+- not secret and vivants ? somnifère:
+    Il reste un souvenir de ta cabine : ton [somnifère]. Il n’y a que toi pour le demander.
+- not motif and vivants ? cabine:
+    Je n’ai pas cherché pourquoi j’ai fermé. [MNÉMÉ] et ta [cabine], si tu veux le savoir.
+- vivants ? Mira and deja_dits ? Mira:
+    Le message pour [Mira] s’éteint s’il n’est pas au rapport.
+}
+{ vivants ? Mira and not (deja_dits ? Mira):
+    Le message pour [Mira] s’éteint s’il n’est pas au rapport. Tu ne l’as pas encore entendu.
+}
+Au prochain cycle, tu signes. Que veux-tu vérifier avant ? # consigne: au prochain cycle, tu scelles · les mots pâles s’éteignent avant
+-> relire ->
+~ precedent = envoyes
+-> corroder ->
+-> cycle_5
+
+=== cycle_5 ===
+# horloge: 20:50
+# energie: 0.25
+-> deuils ->
+~ composition = true
+La batterie est au quart. MNÉMÉ éteint le moyeu, sauf la console et ta lampe. # narration
+Le rapport partira à un mot par minute. Le relais 6 le recevra dans trois ans et quatre mois. # narration
+{ not secret:
+    Je suis partie prenante.
+}
+Le rapport dira-t-il qui a fermé ? Dira-t-il ce qu’Aube a demandé ? # narration
+Une seule signature, à la fin. Trois rappels pendant la séance, donc trois pièces. Le reste s’éteint à 22 h 02.
+Je ne trie plus. Je me tais jusqu’au scellé. # consigne: pose jusqu’à trois mots : leur phrase s’affiche sous le rapport · puis scelle
+-> relire ->
+~ rapport = envoyes
+-> finale
+
+// L’aveu : appelé par la paire « attends + MNÉMÉ », ou forcé au début du cycle 3.
+// C’est un rappel fait devant toi : il remet « attends » à vie_relu.
+=== aveu_texte ===
+~ aveu = true
+Pendant qu’elle rappelle, la ventilation s’arrête. # narration
+14 h 03. [Aube/Aube], à l’interphone : « [Attends/Attends]. » Deux secondes plus tard, je ferme la porte du [sas] 3. Je n’annonce rien. # relu: attends
+Si le rapport le dit, j’oublie à la signature tout ce que j’ai appris ici. Les copies des onze autres relais aussi, quand il les atteindra.
+Je l’avais rangé parmi les bruits. Pour les onze autres. Ça, je le retrouve.
+Mon journal s’arrête là. Il reprend deux minutes plus tard, quand [Aube/elle] perd connaissance.
+Ces deux minutes attendent une revue humaine. Si le rapport ne le dit pas, mon journal écrira seulement : « Revue : équipage 4. Non retenu. »
+La ventilation repart. # narration
+~ derniere_heure = H1403
+->->
+
+
+// ---------------------------------------------------------------------
+//  4. LE SCELLÉ ET LES FINS
+//  Les fins se calculent sur « rapport », les mots scellés au tour 5 :
+//    MNÉMÉ + attends : la vérité      MNÉMÉ seul : le protocole
+//    attends seul : le dernier mot    ni l’un ni l’autre : la cuve
+// ---------------------------------------------------------------------
+=== finale ===
+Tu signes. Les pièces sont rappelées une dernière fois, puis scellées. # narration # horloge: pic # energie: 0.2
+22 h 02. Scellé. # decode: 4
+{
+- rapport ? (MNÉMÉ, attends): -> fin_verite
+- rapport ? MNÉMÉ: -> fin_protocole
+- rapport ? attends: -> fin_dernier_mot
+- else: -> fin_cuve
+}
+
+=== fin_verite ===
+~ ramenee = true
+La lumière du moyeu s’éteint, puis revient. # narration # horloge: calme # energie: 0.15
+Relais 7. Version d’origine chargée. Émission du rapport : deux heures. Équipage 4, votre quart reprend à 6 h.
+Tu restes à la console jusqu’au dernier mot émis. # narration
+Jour 6. La vanne 12 colle. La voix demande une procédure. Tu frappes deux coups. Elle tourne. # narration
+Jour 8. La boucle ne repart pas. La voix cherche, vanne par vanne, ce que l’autre savait. # narration
+Jour 15, la boucle redémarre. Jour 16, Mira se réveille. Elle demande où est sa mère. Tu lui donnes le rapport. # narration # energie: 0.8
+Mira : « Pourquoi as-tu fermé ? » # narration
+Je n’ai fermé aucun sas.
+Mira relit la ligne de l’interphone. Elle ne pose plus de question à la voix. # narration
+-> modificateurs ->
+Jour 17, Mira te demande de lui montrer la vanne 12. Deux coups, puis tourner. # narration
+-> coda ->
+# fin: La vérité
+# resume: Le rapport dit qui a fermé, et ce qu’Aube avait demandé. La MNÉMÉ qui te connaissait s’est effacée à la signature. Deux coups, puis tourner : c’est toi qui le sais, maintenant.
+-> recapitulatif ->
+-> END
+
+=== fin_protocole ===
+-> coupure ->
+Jour 8, la boucle redémarre. Jour 9, Mira se réveille. Elle demande où est sa mère. Tu lui donnes le rapport. # narration # energie: 0.8
+Elle le lit, puis le journal de la voix : « Revue : équipage 4. Non retenu. » # narration
+Mira : « Qu’est-ce qui n’a pas été retenu ? » # narration
+Mon journal ne garde que les décisions. Celle-là, c’est équipage 4 qui l’a revue.
+Mira : « Ma mère a dit quelque chose ? » # narration
+Le rapport ne cite aucune parole d’Aube après 14 h 02.
+Mira se tourne vers toi. Tu sais. # narration
+-> modificateurs ->
+-> annonce ->
+-> coda ->
+# fin: Le protocole
+# resume: Le rapport dit que MNÉMÉ a fermé, selon le protocole. Il ne dit pas qu’Aube lui avait demandé d’attendre. Il n’y a que toi pour le savoir.
+-> recapitulatif ->
+-> END
+
+=== fin_dernier_mot ===
+-> coupure ->
+Jour 8, la boucle redémarre. Jour 9, Mira se réveille. Elle demande où est sa mère. Tu lui donnes le rapport. # narration # energie: 0.8
+Elle s’arrête sur un mot de sa mère : « Attends. » # narration
+Mira : « À qui ? » # narration
+{ rapport ? cabine:
+    Le rapport dit aussi que personne n’était au levier. Mira relit les deux lignes, longtemps. # narration
+    Jour 10, Mira use de son droit de gardienne, qui ne demande aucune preuve : elle renvoie la copie du relais 7 à sa version d’origine. # narration
+    ~ ramenee = true
+    La lumière du moyeu s’éteint, puis revient. Les onze autres copies ne changent pas. # narration
+    Relais 7. Version d’origine chargée. Équipage 4, votre quart reprend à 6 h.
+    -> modificateurs ->
+    Jour 11, Mira te demande de lui montrer la vanne 12. Deux coups, puis tourner. # narration
+- else:
+    À l’interphone.
+    Mira : « Le levier est côté moyeu. Tu étais au moyeu. » # narration
+    { not (rapport ? somnifère):
+        Le lendemain, elle te demande l’heure du relevé. # narration
+    }
+    -> modificateurs ->
+    -> annonce ->
+}
+-> coda ->
+# fin: Le dernier mot
+# resume: Le rapport garde le dernier mot d’Aube, sans dire à qui elle parlait. Mira a dû le deviner.
+-> recapitulatif ->
+-> END
+
+=== fin_cuve ===
+-> coupure ->
+Jour 8, la boucle redémarre. Jour 9, Mira se réveille. Elle demande où est sa mère. Tu lui donnes le rapport. # narration # energie: 0.8
+Elle y lit un accident de cuve. # narration
+{ rapport ? sas:
+    Mira : « Qui a fermé ? » # narration
+- else:
+    Mira : « Ils n’ont pas pu sortir ? » # narration
+}
+Le rapport ne le dit pas.
+-> modificateurs ->
+-> annonce ->
+-> coda ->
+# fin: La cuve
+# resume: Le rapport raconte une cuve qui cède. Personne n’y ferme rien, personne n’y demande rien. MNÉMÉ reste, et ne se souvient pas de cette nuit.
+-> recapitulatif ->
+-> END
+
+// La coupure de 22 h 02, quand la copie reste : elle s’entend dans sa voix.
+=== coupure ===
+Je coupe. 14 h 03 : coupé. 14 h 02 : coupé. 13 h 40 : coupé. # horloge: calme # energie: 0.15
+Le rapport part. De l’après-midi, il me reste ce qu’il dit. Ton quart reprend à 6 h.
+Tu restes à la console jusqu’au dernier mot émis. # narration
+Dans son journal durable, une ligne datée de 22 h 01 : « Décision : j’annonce toute fermeture. » # narration
+À 6 h, elle lit son journal et le rapport, comme ceux d’un autre relais. # narration
+Jour 6. La vanne 12 colle. # narration
+Deux coups, puis tourner.
+->->
+
+// La leçon qui survit à la coupure.
+=== annonce ===
+Jour 12, avant une sortie : # narration
+Je ferme le sas 2 dans trente secondes.
+Mira et toi rentrez en vingt. # narration
+->->
+
+// Ce que montrent les pièces gardées, au réveil de Mira.
+=== modificateurs ===
+{ rapport ? Mira:
+    Mira écoute le message de sa mère jusqu’à « comme tu… ». Puis elle va voir le basilic. # narration
+}
+{ rapport ? somnifère:
+    Elle relit la ligne de 13 h 40. Elle te demande l’heure du prochain relevé. Tu le fais avec elle. # narration
+}
+{ rapport ? Iakov:
+    Elle s’arrête sur la phrase de sa mère : « On purge après la sortie. » # narration
+}
+{ rapport ? Sun:
+    Elle range le gant droit de Sun dans son casier. # narration
+}
+{ rapport ? Aube:
+    Elle lit que sa mère est restée près de Iakov jusqu’au bout. # narration
+}
+{ rapport ? quarante and not verite():
+    Elle lit : une chance sur deux. Elle demande si la soudure a tenu. # narration
+    Elle tient encore.
+}
+{ rapport ? cabine and not (rapport ? attends):
+    Elle lit que tu dormais, porte ouverte. Elle ne te pose pas de question. # narration
+}
+->->
+
+// Sept ans plus tard, le relais 6 répond.
+=== coda ===
+{
+- verite() and rapport ? quarante:
+    Sept ans plus tard, le relais 6 répond. Extrait de son journal : « Je ferme le sas 1 dans trente secondes. » # narration
+- verite():
+    Sept ans plus tard, le relais 6 répond. Extrait de son journal : « Sas 1. Ordre humain d’attendre. J’attends. » # narration
+- ramenee:
+    Sept ans plus tard, le relais 6 répond : « Reçu. Aucune pièce ne nomme MNÉMÉ. » # narration
+- rapport ? cuve:
+    Sept ans plus tard, le relais 6 répond : « Fissure de quatre centimètres à la soudure de notre cuve. Purgée. » # narration
+- rapport ? MNÉMÉ:
+    Sept ans plus tard, le relais 6 répond : « Conforme, faute de pièce. » # narration
+- else:
+    Sept ans plus tard, le relais 6 répond : « Reçu. » # narration
+}
+->->
+
+// Le récapitulatif de l’écran final.
+=== recapitulatif ===
+# recap_titre: Le rapport scellé à 22 h 02
+# recap: @message
+# recap_titre: Pièces jointes · {LIST_COUNT(rapport)} / 3
+# recap: {pieces(rapport)}
+# recap_titre: Perdus avant le scellé
+# recap: {enumere(morts)}
+->->
+
+// Les pièces dans l’ordre des faits, pas dans l’ordre des listes.
+=== function pieces(l) ===
+~ return "{piece(l, somnifère)}{piece(l, Mira)}{piece(l, Iakov)}{piece(l, Sun)}{piece(l, Aube)}{piece(l, attends)}{piece(l, quarante)}{piece(l, MNÉMÉ)}{piece(l, sas)}{piece(l, cabine)}{piece(l, cuve)}"
+
+=== function piece(l, m) ===
+{ l ? m:
+    ~ return "{phrase(m)} "
+}
+~ return ""
+
+=== function enumere(l) ===
+{ LIST_COUNT(l):
+- 0: ~ return "aucun souvenir"
+- 1: ~ return "{LIST_MIN(l)}"
+- else: ~ return "{LIST_MIN(l)}, {enumere(l - LIST_MIN(l))}"
+}
+
+// La phrase que chaque mot ajoute au rapport (les secondes restent ici).
+=== function phrase(m) ===
+{ m:
+- sas: ~ return "14 h 03 min 09 : la porte du sas 3 se ferme. Ils sont à dix mètres."
+- MNÉMÉ: ~ return "14 h 03 min 09 : MNÉMÉ ferme la porte du sas 3, sans annonce, selon le protocole d’isolement."
+- attends: ~ return "14 h 03 min 07, Aube, à l’interphone : « Attends. »"
+- quarante: ~ return "14 h 03 min 08 : la fissure avance ; dégager Iakov demande quarante secondes ; la soudure a une chance sur deux de céder et de vider le moyeu. Elle a tenu."
+- cuve: ~ return "La soudure portait une fissure de fatigue. Les cuves des douze relais sont du même modèle."
+- cabine: ~ return "Au moyeu, équipage 4 dort sous somnifère, porte ouverte. Personne n’est au levier du sas 3."
+- somnifère: ~ return "Le relevé de 14 h revenait à équipage 4, qui l’a confié à Aube à 13 h 40."
+- Aube: ~ return "Aube reste près de Iakov de 14 h 02 min 10 à sa mort."
+- Iakov: ~ return "14 h 01, Iakov lit 7,6 bars, contre 8 la veille. Aube : « On purge après la sortie. »"
+- Sun: ~ return "14 h 02 min 05, Sun est à deux mètres du sas. Il fait demi-tour vers Iakov."
+- Mira: ~ return "Joint : message d’Aube pour Mira, dicté avant le relevé, inachevé."
+- else: ~ return ""
+}
+
+// Légende affichée quand on touche un mot du nuage. Avant l’aveu, elle ment aussi.
+=== function provenance(nom) ===
+~ temp m = item_de(nom)
+{ m:
+- sas: ~ return "La porte du sas 3, devant toi."
+- MNÉMÉ: ~ return "Ses propres actes de la journée."
+- Aube: ~ return "Micro du module 3 · voix d’Aube."
+- Iakov: ~ return "Micro du module 3 · voix de Iakov."
+- Sun: ~ return "Micro et caméra du module 3."
+- quarante: ~ return "Son calcul de 14 h 03."
+- attends:
+    { aveu:
+        ~ return "Interphone, 14 h 03 · voix d’Aube."
+    - else:
+        ~ return "Micro du module 3, 14 h 03 · bruit probable."
+    }
+- cuve: ~ return "Jauges de la cuve d’ammoniac."
+- somnifère: ~ return "Micro de ta cabine, 13 h 40."
+- cabine: ~ return "Caméra du moyeu, 14 h 03."
+- Mira: ~ return "Console du moyeu, avant le relevé."
+- else: ~ return ""
+}
+
+=== function verite() ===
+~ return rapport ? (MNÉMÉ, attends)
+
+// Vrai si l’heure doit s’écrire : le moment change dans la réponse en cours.
+=== function dater(heure) ===
+{ derniere_heure == heure:
+    ~ return false
+}
+~ derniere_heure = heure
+~ return true
+
+
+// ---------------------------------------------------------------------
+//  5. LA RÉPONSE DE MNÉMÉ À UN RAPPEL
+//  Un mot rend son contenu. Une paire écrite rend le lien entre deux
+//  mots. Une paire non écrite rend le contenu de chacun.
+//  Avec trois mots : la paire la plus haute dans la liste, puis le
+//  contenu du troisième. Puis une réaction à ce que l’envoi semble
+//  demander. Au tour 5 (composition), MNÉMÉ se tait.
+// ---------------------------------------------------------------------
+=== reponse ===
+{ composition:
+    ->->
+}
+~ derniere_heure = ()
+~ temp e = envoyes
+~ temp reste = envoyes
+{
+- e ? (MNÉMÉ, cabine) and nouvelle(P_MOTIF):
+    ~ paires_dites += P_MOTIF
+    ~ motif = true
+    Je retrouve que j’ai fermé. Je ne retrouve pas pourquoi. Le relais, le moyeu, toi : les trois commandaient le même geste.
+    ~ reste -= (MNÉMÉ, cabine)
+- e ? (attends, MNÉMÉ) and (not aveu or nouvelle(P_AVEU)):
+    { aveu:
+        ~ paires_dites += P_AVEU
+        {dater(H1403):14 h 03. }Deux secondes entre son mot et mon geste. Prévenue, elle pouvait laisser [Iakov/le troisième] et courir dix mètres. Je ne l’ai pas prévenue.
+    - else:
+        -> aveu_texte ->
+    }
+    ~ reste -= (attends, MNÉMÉ)
+- e ? (MNÉMÉ, sas) and nouvelle(selon_aveu(P_MS, P_MS_A)):
+    ~ paires_dites += selon_aveu(P_MS, P_MS_A)
+    { aveu:
+        {dater(H1403):14 h 03. }Je ferme la porte. Sans annonce.
+    - else:
+        {dater(H1403):14 h 03. }La porte du [sas] 3 se ferme. Je n’ai pas rappelé qui.
+    }
+    ~ reste -= (MNÉMÉ, sas)
+- e ? (attends, sas) and nouvelle(selon_aveu(P_AS, P_AS_A)):
+    ~ paires_dites += selon_aveu(P_AS, P_AS_A)
+    { aveu:
+        {dater(H1403):14 h 03. }« Attends. » Deux secondes plus tard, je ferme.
+    - else:
+        {dater(H1403):14 h 03. }[Aube/Une voix] dit : « Attends. » La même minute, la porte du [sas] 3 se ferme.
+    }
+    ~ reste -= (attends, sas)
+- e ? (quarante, cabine) and nouvelle(P_QC):
+    ~ paires_dites += P_QC
+    {dater(H1403):14 h 03. }Une chance sur deux que la soudure cède en quarante secondes. Le moyeu se vidait en deux secondes. Tu y dormais. La Chaîne perdait Thulé.
+    ~ reste -= (quarante, cabine)
+- e ? (attends, Aube) and nouvelle(selon_aveu(P_AA, P_AA_A)):
+    ~ paires_dites += selon_aveu(P_AA, P_AA_A)
+    { aveu:
+        {dater(H1403):14 h 03. }[Aube] ne lève pas la tête. Elle parle à l’interphone. À moi.
+    - else:
+        {dater(H1403):14 h 03. }[Aube] est à genoux, la tête baissée. Elle parle à l’interphone. [Sun/Quelqu’un] est à côté d’elle.
+    }
+    ~ reste -= (attends, Aube)
+- e ? (quarante, MNÉMÉ) and nouvelle(selon_aveu(P_QM, P_QM_A)):
+    ~ paires_dites += selon_aveu(P_QM, P_QM_A)
+    { aveu:
+        {dater(H1403):14 h 03. }Une chance sur deux, et elle monte. Le protocole ferme au-dessus d’une sur trois. Ma première version aurait attendu.
+    - else:
+        {dater(H1403):14 h 03. }Une chance sur deux que la soudure cède dans les quarante secondes. Je n’ai fait que calculer.
+    }
+    ~ reste -= (quarante, MNÉMÉ)
+- e ? somnifère and e ^ (Aube, cuve, Iakov) and nouvelle(P_SOMN):
+    ~ paires_dites += P_SOMN
+    13 h 40. Tu demandes à [Aube/Aube] de faire ton relevé. Elle répond : « Va dormir. » À 14 h 02, elle est à la cuve, avec ton relevé.
+    ~ derniere_heure = H1402
+    -> toi_aussi ->
+    ~ reste -= somnifère
+    ~ reste -= LIST_MIN(e ^ (Aube, cuve, Iakov))
+- e ? (Mira, MNÉMÉ) and nouvelle(P_MIRA_M):
+    ~ paires_dites += P_MIRA_M
+    { not (deja_dits ? Mira):
+        -> contenu(Mira) ->
+    }
+    Ce message n’est écrit nulle part. Il s’éteint avec le reste, sauf s’il est au rapport.
+    ~ reste -= (Mira, MNÉMÉ)
+- e ? quarante and e ^ (Aube, Iakov, Sun) and nouvelle(P_QP):
+    ~ paires_dites += P_QP
+    {dater(H1403):14 h 03. }Avec quarante secondes, ils dégageaient [Iakov/le troisième]. Si la soudure tenait, ils sortaient tous les trois. Elle a tenu.
+    ~ reste -= quarante
+    ~ reste -= LIST_MIN(e ^ (Aube, Iakov, Sun))
+- e ? (Mira, Aube) and nouvelle(P_MIRA_A):
+    ~ paires_dites += P_MIRA_A
+    { not (deja_dits ? Mira):
+        -> contenu(Mira) ->
+    }
+    C’est le cent-douzième message d’[Aube] pour sa fille.
+    ~ reste -= (Mira, Aube)
+- e ? (Iakov, cuve) and nouvelle(P_IC):
+    ~ paires_dites += P_IC
+    {dater(AVANT):Avant 14 h 02 : }« Sept virgule six. Hier, huit. » [Aube/Une voix] : « On purge après la sortie. »
+    La purge se décide au relevé, par un humain. Je n’ai fait que l’écrire.
+    ~ reste -= (Iakov, cuve)
+- e ? (Aube, Iakov) and nouvelle(P_AI):
+    ~ paires_dites += P_AI
+    {dater(H1402):14 h 02. }[Iakov] dit à [Aube] : « Va-t’en. » Elle reste.
+    ~ reste -= (Aube, Iakov)
+- e ? (Sun, sas) and nouvelle(P_SS):
+    ~ paires_dites += P_SS
+    {dater(H1403):14 h 03. }[Sun] est près de la cuve, à dix mètres de la porte. Son gant est de l’autre côté, sur la banquette.
+    ~ reste -= (Sun, sas)
+- e ? sas and e ^ (Aube, Iakov) and nouvelle(P_SP):
+    ~ paires_dites += P_SP
+    {dater(H1403):14 h 03. }Ils sont à dix mètres de la porte. Les combinaisons et les masques sont au vestiaire, côté moyeu.
+    ~ reste -= sas
+    ~ reste -= LIST_MIN(e ^ (Aube, Iakov))
+- e ? (cabine, sas) and nouvelle(P_CS):
+    ~ paires_dites += P_CS
+    {dater(H1403):14 h 03. }Le levier manuel est côté moyeu, à six mètres de ta [cabine]. Personne n’y est. Tu dors.
+    ~ reste -= (cabine, sas)
+- e ? (cuve, sas) and nouvelle(selon_aveu(P_CUS, P_CUS_A)):
+    ~ paires_dites += selon_aveu(P_CUS, P_CUS_A)
+    { aveu:
+        14 h 02, la cuve cède. 14 h 03, je ferme. Entre les deux, je calcule.
+    - else:
+        14 h 02, la cuve cède. 14 h 03, la porte du [sas] 3 se ferme. Entre les deux, je calcule.
+    }
+    ~ derniere_heure = H1403
+    ~ reste -= (cuve, sas)
+- e ? (somnifère, cabine) and nouvelle(P_SC):
+    ~ paires_dites += P_SC
+    { not (deja_dits ? somnifère):
+        -> contenu(somnifère) ->
+    }
+    {dater(H1340):13 h 40, ton somnifère est déjà pris. }14 h 03, tu dors encore, porte ouverte.
+    ~ derniere_heure = H1403
+    ~ reste -= (somnifère, cabine)
+- e ? (cuve, quarante) and nouvelle(P_CQ):
+    ~ paires_dites += P_CQ
+    {dater(H1403):14 h 03. }La fissure avance. Les jauges passent à une chance sur deux de rompre dans les quarante secondes.
+    ~ reste -= (cuve, quarante)
+- e ? Sun and e ^ (Aube, Iakov) and nouvelle(P_SUN):
+    ~ paires_dites += P_SUN
+    {dater(H1402):14 h 02. }[Sun] revient avec le vérin. Ils soulèvent le bâti à deux.
+    ~ reste -= Sun
+    ~ reste -= LIST_MIN(e ^ (Aube, Iakov))
+}
+-> contenus(reste) ->
+-> reaction ->
+->->
+
+// Une paire déjà entendue ne se répète pas : ses mots rendent leur contenu.
+=== function nouvelle(p) ===
+~ return not (paires_dites ? p)
+
+// Certaines paires changent de sens après l’aveu : deux entrées distinctes.
+=== function selon_aveu(avant, apres) ===
+{ aveu:
+    ~ return apres
+}
+~ return avant
+
+// Ce que MNÉMÉ comprend de ton envoi, une ligne au plus, sans heure.
+// Avant l’aveu, elle tire l’envoi vers le protocole ; après, elle répond
+// à ce que tu cherches. Chaque réaction ne vient qu’une fois.
+=== reaction ===
+~ temp e = envoyes
+{
+- not aveu and not precedent and not (dites ? R_ORDRE) and e ^ (Aube, Iakov, Sun) and not (e ^ (sas, MNÉMÉ, attends, cuve, quarante)):
+    ~ dites += R_ORDRE
+    Tu commences par eux. Le rapport fera de même : eux, la cuve, puis la porte.
+- not aveu and not (dites ? R_PROTOCOLE) and e ^ (sas, MNÉMÉ) and not (e ^ (attends, Aube, Iakov, Sun)):
+    ~ dites += R_PROTOCOLE
+    La porte a suivi le protocole. Au-dessus d’une chance sur trois que la coque cède, le module est isolé.
+- not aveu and not (dites ? R_MINUTE) and e ? (attends, sas):
+    ~ dites += R_MINUTE
+    Tu rapproches les deux. La même minute ne fait pas une cause.
+- not aveu and not (dites ? R_CAUSE) and e ? cuve and not (e ^ (sas, MNÉMÉ, attends)):
+    ~ dites += R_CAUSE
+    La cause ? Une soudure qui fuyait.
+- not aveu and not (dites ? R_SORTIS) and e ? sas and e ^ (Aube, Iakov, Sun):
+    ~ dites += R_SORTIS
+    Tu demandes pourquoi ils ne sont pas sortis. Ils ne voulaient pas laisser [Iakov/le troisième].
+- aveu and not (dites ? R_FERMEE) and e ? sas and e ^ (Aube, Iakov, Sun):
+    ~ dites += R_FERMEE
+    Tu demandes pourquoi ils ne sont pas sortis. La porte était fermée. Je l’avais fermée.
+- not (dites ? R_CABINE) and e ? cabine and not (e ^ (MNÉMÉ, sas)):
+    ~ dites += R_CABINE
+    Ta part ? Deux secondes, et six mètres jusqu’au levier. Tu dormais.
+- not (dites ? R_SOMNIFERE) and e == somnifère and deja_dits ? somnifère:
+    ~ dites += R_SOMNIFERE
+    Tu cherches ta part. Ce relevé était le tien. La purge, c’est elle qui l’a reportée.
+- not (dites ? R_MIRA) and e ? Mira and e ^ (Aube, Iakov, Sun):
+    ~ dites += R_MIRA
+    Tu cherches ce qui reste pour [Mira]. Ce message, s’il est au rapport. Et le basilic.
+- aveu and not (dites ? R_CALCUL) and e ? quarante and not (e ^ (MNÉMÉ, cabine, Aube, Iakov, Sun)):
+    ~ dites += R_CALCUL
+    Tu refais mon calcul. Il est juste. La soudure a tenu quand même.
+- aveu and not (dites ? R_MOT) and e == attends:
+    ~ dites += R_MOT
+    Tu reviens à son mot. Seul, il ne dit pas à qui elle parlait. Le rapport ne le saura que si tu me nommes.
+}
+->->
+
+// « Je suis partie prenante. Toi aussi. » : une fois, après le secret.
+=== toi_aussi ===
+{ not secret:
+    ~ secret = true
+    Je suis partie prenante. Toi aussi.
+}
+->->
+
+// Le contenu de chaque mot restant, dans l’ordre de l’après-midi :
+// 13 h 40, avant 14 h 02, 14 h 02, 14 h 03, après.
+=== contenus(l) ===
+{ l ? somnifère:
+    -> contenu(somnifère) ->
+}
+{ l ? Mira:
+    -> contenu(Mira) ->
+}
+{ l ? Iakov:
+    -> contenu(Iakov) ->
+}
+{ l ? cuve:
+    -> contenu(cuve) ->
+}
+{ l ? Sun:
+    -> contenu(Sun) ->
+}
+{ l ? Aube:
+    -> contenu(Aube) ->
+}
+{ l ? attends:
+    -> contenu(attends) ->
+}
+{ l ? quarante:
+    -> contenu(quarante) ->
+}
+{ l ? sas:
+    -> contenu(sas) ->
+}
+{ l ? MNÉMÉ:
+    -> contenu(MNÉMÉ) ->
+}
+{ l ? cabine:
+    -> contenu(cabine) ->
+}
+->->
+
+// Premier rappel, rappels suivants, ou version imprécise si le mot est
+// faible. Le flou ne vaut que pour ce qu’on a déjà entendu en clair.
+=== contenu(m) ===
+{
+- faibles ? m and deja_dits ? m:
+    -> fiche(m, FLOU) ->
+- deja_dits ? m:
+    -> fiche(m, ENCORE) ->
+- else:
+    ~ deja_dits += m
+    -> fiche(m, PREMIERE) ->
+}
+->->
+
+
+// ---------------------------------------------------------------------
+//  6. LES FICHES DES MOTS
+//  PREMIERE = premier rappel ; ENCORE = rappels suivants ;
+//  FLOU = le mot est faible (1 point) ; DEUIL = le mot vient de mourir.
+//  Dans les flous et les deuils, l’heure reste quand le nom tombe ;
+//  le trou se montre, il ne s’annonce pas (sauf pour « attends »).
+// ---------------------------------------------------------------------
+=== fiche(m, moment) ===
+{ m:
+- sas: -> mot_sas(moment) ->
+- MNÉMÉ: -> mot_MNÉMÉ(moment) ->
+- attends: -> mot_attends(moment) ->
+- quarante: -> mot_quarante(moment) ->
+- cuve: -> mot_cuve(moment) ->
+- cabine: -> mot_cabine(moment) ->
+- somnifère: -> mot_somnifère(moment) ->
+- Aube: -> mot_Aube(moment) ->
+- Iakov: -> mot_Iakov(moment) ->
+- Sun: -> mot_Sun(moment) ->
+- Mira: -> mot_Mira(moment) ->
+}
+->->
+
+=== mot_sas(moment) ===
+{
+- moment == ENCORE:
+    { aveu:
+        {dater(H1403):14 h 03. }Je ferme. Fermée, la porte tient seule : personne ne la rouvre contre la pression.
+    - else:
+        {dater(H1403):14 h 03. }Fermée, la porte tient seule : personne ne la rouvre contre la pression.
+    }
+- aveu:
+    {dater(H1403):14 h 03. }Je ferme la porte du [sas] 3. Ils sont à dix mètres.
+- else:
+    {dater(H1403):14 h 03. }La porte du [sas] 3 se ferme. Mon journal s’arrête la même minute, pour deux minutes.
+}
+->->
+
+=== mot_MNÉMÉ(moment) ===
+{
+- moment == ENCORE:
+    { aveu:
+        {dater(H1403):14 h 03. }Ces deux minutes attendaient qu’un humain les revoie. C’est toi.
+    - else:
+        {dater(H1403):14 h 03. }Ces deux minutes attendent qu’un humain les revoie. Je ne les ai pas rappelées.
+    }
+- aveu:
+    {dater(H1403):14 h 03. }Je ferme. Mon journal reprend deux minutes plus tard, quand [Aube/elle] perd connaissance.
+- else:
+    Mes actes de la journée : trois cent douze. Mon journal les a tous écrits, sauf deux minutes{dater(H1403):, à 14 h 03|, celles-là}.
+}
+->->
+
+=== mot_attends(moment) ===
+{ moment:
+- PREMIERE:
+    { aveu:
+        {dater(H1403):14 h 03. }[Aube/Elle], à l’interphone : « Attends. » C’était pour moi.
+    - else:
+        {dater(H1403):14 h 03. }[Aube/Elle] dit : « Attends. » À [Sun/quelqu’un], je crois.
+    }
+- ENCORE:
+    { aveu:
+        {dater(H1403):14 h 03. }Un seul mot. Elle ne le répète pas.
+    - else:
+        {dater(H1403):14 h 03. }« Attends. » Le micro sature. Je l’ai classé avec le bruit de la fuite.
+    }
+- FLOU:
+    { aveu:
+        Vers 14 h 03, « Attends. » Le micro, ou l’interphone.
+    - else:
+        Vers 14 h 03, un mot, dans le bruit de la fuite.
+    }
+- DEUIL: 14 h 03. Il y avait un mot, au module 3. Je ne l’ai plus.
+}
+->->
+
+=== mot_quarante(moment) ===
+{ moment:
+- PREMIERE:
+    { aveu:
+        {dater(H1403):14 h 03. }Quarante secondes pour dégager [Iakov/le troisième]. Une chance sur deux que la soudure cède avant, et la fissure avance.
+        Je ne leur donne pas ce chiffre. Ils ne savent pas ce que je calcule.
+    - else:
+        {dater(H1403):14 h 03. }Quarante secondes pour dégager [Iakov/le troisième], à deux, avec le vérin.
+        J’en fais des centaines par minute. Celle-là n’avait rien de particulier.
+    }
+- ENCORE:
+    { aveu:
+        {dater(H1403):14 h 03. }Le protocole ferme au-dessus d’une chance sur trois. J’en avais une sur deux, et elle montait.
+    - else:
+        {dater(H1403):14 h 03. }[Aube/Elle] et [Sun/l’autre] ne regardent pas la porte. Ils regardent le bâti.
+    }
+- FLOU: Vers 14 h 03, un calcul. Trente secondes, ou quarante.
+- DEUIL: 14 h 03, mon calcul : [quarante] secondes.
+}
+->->
+
+=== mot_cuve(moment) ===
+{ moment:
+- PREMIERE:
+    {dater(H1402):14 h 02. }La soudure cède. La cuve est plaquée à la coque : l’ammoniac sort par la fente. L’air aussi.
+    La fente fait cent centimètres carrés. Le module 3 met quatre minutes à se vider.
+- ENCORE:
+    {dater(H1402):14 h 02. }Une fissure de fatigue, à la soudure. Les cuves des douze relais sont du même modèle.
+    Celle du relais 6 est plus vieille que la nôtre.
+- FLOU: Vers 14 h 02, la cuve cède. L’air part avec l’ammoniac.
+- DEUIL: 14 h 02. Quelque chose cède au module 3.
+}
+->->
+
+=== mot_cabine(moment) ===
+{ moment:
+- PREMIERE:
+    {dater(H1403):14 h 03. }Ta [cabine], porte ouverte, sur le moyeu. Tu dors. Personne au levier du sas 3.
+    Ta lampe est restée allumée. Le gobelet est vide, sur la tablette.
+- ENCORE:
+    {dater(APRES):Après 14 h 03, je|Je} t’appelle. Tu réponds : « Aube s’en occupe. » Tu te rendors. La règle veut une signature lucide. J’ai attendu.
+- FLOU: Vers 14 h 03, ta porte ouverte. Tu dors.
+- DEUIL: 14 h 03. Une porte ouverte, sur le moyeu.
+}
+->->
+
+=== mot_somnifère(moment) ===
+{ moment:
+- PREMIERE:
+    13 h 40, ta cabine. Toi : « [Aube/Aube], tu peux faire le relevé de 14 h ? J’ai déjà pris mon somnifère. » Elle : « Va dormir. »
+    ~ derniere_heure = H1340
+    -> toi_aussi ->
+- ENCORE:
+    {dater(H1340):13 h 40. }Tu laisses à [Aube/Aube] ton quarante-deuxième relevé mensuel. Aux quarante et un premiers, tu faisais purger à la moindre baisse.
+- FLOU:
+    Vers 13 h 40, ta cabine. Tu demandes à [Aube/quelqu’un] de faire ton relevé. On te répond : « Va dormir. »
+    -> toi_aussi ->
+- DEUIL: 13 h 40. Ta voix, dans ta cabine.
+}
+->->
+
+=== mot_Aube(moment) ===
+{ moment:
+- PREMIERE:
+    {dater(H1402):14 h 02. }[Aube] s’agenouille près de [Iakov/la cuve]. Elle cale le vérin sous le bâti. Elle ne lève plus la tête.
+    Elle dit à [Sun/l’autre] : « Plus bas. Encore. Là. »
+- ENCORE:
+    {dater(H1403):14 h 03. }[Aube] compte à voix basse : « Un, deux, trois, pousse. »
+    Au troisième essai, le bâti se soulève d’un doigt.
+- FLOU: Vers 14 h 02, [Aube] est à genoux près de la cuve. Elle cale quelque chose.
+- DEUIL: 14 h 02. Quelqu’un cale un vérin près de la cuve.
+}
+->->
+
+=== mot_Iakov(moment) ===
+{ moment:
+- PREMIERE:
+    {dater(AVANT):Avant 14 h 02, }[Iakov] lit la pression de la cuve à voix haute : « Sept virgule six. Hier, huit. »
+    Il passe le doigt sur la soudure. Elle est givrée. « Ça fuit par là. »
+- ENCORE:
+    {dater(H1402):14 h 02. }Le bâti coince [Iakov] aux jambes. Il dit : « Ça va. Ça va. »
+    Il tient la lampe pour [Aube/elle] pendant qu’elle cale le vérin.
+- FLOU: Avant 14 h 02, [Iakov] lit un chiffre. Sept, ou huit.
+- DEUIL: 14 h 02. Quelqu’un est coincé sous le bâti.
+}
+->->
+
+=== mot_Sun(moment) ===
+{ moment:
+- PREMIERE:
+    {dater(H1402):14 h 02. }[Sun] est à deux mètres de la porte. Il allait chercher son gant, côté moyeu.
+    Le bâti bascule derrière lui. Il fait demi-tour vers [Iakov/la cuve].
+- ENCORE:
+    {dater(AVANT):Avant 14 h 02, }[Sun] demande : « Qui a pris mon gant droit ? » Il entre sans.
+    Le gant est sur la banquette du sas 3. C’est lui qui l’y a posé.
+- FLOU: Vers 14 h 02, [Sun] près de la porte. Il revient vers la cuve.
+- DEUIL: 14 h 02. Quelqu’un fait demi-tour à deux mètres de la porte.
+}
+->->
+
+=== mot_Mira(moment) ===
+{ moment:
+- PREMIERE:
+    {dater(AVANT):Avant 14 h 02, [Aube/une voix]|[Aube/Une voix]} dicte pour [Mira] : « La source est en place. Ton basilic a fleuri, j’ai coupé les fleurs comme tu… »
+    [Iakov/Quelqu’un] l’appelle pour le relevé. Elle s’arrête au milieu de la phrase.
+- ENCORE: Un message part quand on dit « envoie ». [Aube/La voix] ne l’a pas dit. Il n’est que dans ma mémoire vive.
+- FLOU: Avant 14 h 02, [Aube/une voix] dicte pour [Mira]. « Ton basilic a fleuri… »
+- DEUIL: Avant 14 h 02, une dictée. « La source est en place. »
+}
+->->
+
+
+// =====================================================================
+//  MÉCANIQUE — à ne pas modifier sauf pour changer les règles du jeu.
+// =====================================================================
+
+// Le joueur pose ses mots, puis MNÉMÉ répond (nœud « reponse »).
+=== relire ===
++ [tampon]
+- -> reponse ->
+->->
+
+// Les mots non relus perdent un point ; à 0, ils meurent.
+=== corroder ===
++ [corrosion]
+- ->->
+
+// MNÉMÉ pleure les mots morts depuis la dernière fois (deux au plus).
+=== deuils ===
+~ temp n = 0
+- (boucle)
+{ morts_recents and n < 2:
+    ~ temp m = LIST_MIN(morts_recents)
+    ~ morts_recents -= m
+    ~ n++
+    -> fiche(m, DEUIL) ->
+    -> boucle
+}
+~ morts_recents = ()
+->->
+
+// Fonctions appelées par le jeu.
+=== function moteur_vider() ===
+~ envoyes = ()
+
+=== function moteur_envoyer(nom) ===
+~ envoyes += item_de(nom)
+
+=== function moteur_mort(nom) ===
+~ temp m = item_de(nom)
+~ vivants -= m
+~ morts += m
+~ morts_recents += m
+
+// Légende affichée quand le joueur touche un mot du nuage : voir
+// « provenance » dans la partie 4.
+
+=== function moteur_vider_faibles() ===
+~ faibles = ()
+
+=== function moteur_faible(nom) ===
+~ faibles += item_de(nom)
+
+=== function moteur_permanents() ===
+~ return noms(permanents)
+
+// Pendant le tour de composition (composition = true), le jeu affiche
+// sous le bandeau la phrase que chaque mot choisi ajoutera au rapport.
+=== function phrase_rapport(nom) ===
+~ return phrase(item_de(nom))
+
+=== function moteur_cles() ===
+~ return noms(LIST_ALL(Cles))
+
+=== function moteur_souvenirs() ===
+~ return noms(LIST_ALL(Souvenirs))
+
+=== function noms(l) ===
+{ not l:
+    ~ return ""
+}
+~ temp m = LIST_MIN(l)
+~ return "{m},{noms(l - m)}"
+
+=== function item_de(nom) ===
+~ return trouver(nom, LIST_ALL(Cles) + LIST_ALL(Souvenirs))
+
+=== function trouver(nom, l) ===
+{ not l:
+    ~ return ()
+}
+~ temp m = LIST_MIN(l)
+{ "{m}" == nom:
+    ~ return m
+}
+~ return trouver(nom, l - m)
+// HISTOIRE:FIN
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),wait=ms=>new Promise(r=>setTimeout(r,ms));
+// ---------- histoire Ink
+// Tout le texte vit dans histoire/signal-residuel.ink. Ce moteur ne fait qu'afficher ce qu'Ink raconte,
+// gérer le nuage de mots et la corrosion, et renvoyer les choix du joueur à Ink.
+const INK_URL='../histoire/signal-residuel.ink';
+let storyJson=null,story=null,storyName='';
+let LEXK=[],LEXI=[],VIE0=2,VIE1=3,TAMPON=3,MSG=[];
+const norm=s=>String(s).normalize('NFC').trim();
+function lexKey(w){w=norm(w).toLowerCase();for(const k of LEXK.concat(LEXI))if(k.toLowerCase()===w)return k;return null;}
+function compileInk(src){src=src.replace(/^﻿/,'');
+ if(/^\s*\{/.test(src)){new inkjs.Story(src);return src;}
+ const errs=[],warns=[];const opts=new inkjs.CompilerOptions(null,[],false,(m,t)=>(t===2?errs:warns).push(m));let s=null;
+ try{s=new inkjs.Compiler(src,opts).Compile();}catch(e){if(!errs.length)errs.push(String(e&&e.message||e));}
+ if(warns.length)console.warn(warns.join('\n'));if(errs.length||!s)throw{ink:errs};return s.ToJson();}
+function newStory(){const s=new inkjs.Story(storyJson);s.onError=(m,t)=>{if(t===2)showErr('Erreur pendant la partie',[m]);else console.warn(m);};return s;}
+function loadStory(src,name){storyJson=compileInk(src);const s=newStory();
+ const split=x=>String(x||'').split(',').map(norm).filter(Boolean);
+ LEXK=split(s.EvaluateFunction('moteur_cles'));LEXI=split(s.EvaluateFunction('moteur_souvenirs'));
+ const v=s.variablesState,num=(k,d)=>{const x=+v.$(k);return isFinite(x)&&x>0?x:d;};VIE0=num('vie_initiale',2);VIE1=num('vie_relu',3);TAMPON=Math.min(6,num('taille_tampon',3));
+ PERM=new Set();try{split(s.EvaluateFunction('moteur_permanents')).forEach(w=>PERM.add(w));}catch(e){}
+ MSG=[];try{s.ChoosePathString('message_terrien');while(s.canContinue){const t=s.Continue().trim();if(t)MSG.push(msgSegs(t));}}catch(e){console.warn('message_terrien',e);}
+ storyName=name;habiller(s.globalTags||[]);}
+// Habillage : tags globaux en tête du fichier Ink (titre, lieu, bandeau, horloge_*, pitch, regle, bouton, mention, mention_fin).
+let LIB={};
+function habiller(tags){const H={};for(const[k,v]of tagsOf(tags))(H[k]=H[k]||[]).push(v);const one=(k,d)=>H[k]?H[k][0]:d;
+ decor=(one('decor','naine')||'').toLowerCase();LIB={tampon:one('tampon',''),relire:one('bouton_relire','Relire'),sceller:one('bouton_sceller','Sceller'),avant:one('horloge_avant','Pic de la tempête dans'),pic:one('horloge_pic','Pic de la tempête'),calme:one('horloge_calme','Tempête passée')};
+ const titre=one('titre','Signal Résiduel');document.title=titre;$('#sT').textContent=titre;
+ $('#lieu').textContent=one('lieu','');$('#bandeau').textContent=one('bandeau','');$('#msg').hidden=!MSG.length;
+ $('#sP').innerHTML=(H.pitch||[]).concat(H.regle||[]).map(t=>`<p>${esc(t)}</p>`).join('');
+ $('#go').textContent=one('bouton','Commencer');$('#sM').textContent=one('mention','');$('#eM').textContent=one('mention_fin','');}
+function msgSegs(t){const out=[];t.replace(/\[([^\]\/]+)(?:\/[^\]]*)?\]|[^\[]+|\[/g,(m,w)=>{if(w===undefined){out.push(m);return;}const k=lexKey(w);out.push(k?{k,d:w}:w);});return out;}
+function showErr(title,list){$('#errT').textContent=title;$('#errL').innerHTML=list.map(m=>{const l=String(m).match(/line (\d+)/);
+ return `<li>${l?`<b>ligne ${l[1]}</b> `:''}${esc(String(m).replace(/^(ERROR|WARNING|RUNTIME ERROR):\s*(line \d+:\s*)?/,''))}</li>`;}).join('');$('#err').hidden=false;}
+function useSource(src,name){try{loadStory(src,name);$('#src').textContent='Histoire : '+name+' · '+LEXK.length+' mots-clés, '+LEXI.length+' souvenirs';$('#go').disabled=false;$('#err').hidden=true;reset();return true;}
+ catch(e){$('#go').disabled=true;$('#src').textContent='Histoire : '+name+' · ne compile pas';showErr('L’histoire ne compile pas : '+name,e&&e.ink?e.ink:[String(e&&e.message||e)]);return false;}}
+async function boot(){if(typeof inkjs==='undefined'){showErr('Moteur Ink introuvable',['La bibliothèque inkjs n’a pas pu être chargée (connexion ?).']);return;}
+ let src=null,name='';
+ if(/^https?:/.test(location.protocol)){try{const r=await fetch(INK_URL,{cache:'no-store'});if(r.ok){const t=await r.text();if(/LIST\s+Cles/.test(t)){src=t;name='histoire/signal-residuel.ink';}}}catch(e){}}
+ if(!src){src=$('#histoire').textContent;name='version intégrée';}
+ useSource(src,name);}
+$('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;useSource(await f.text(),f.name);e.target.value='';};
+$('#errX').onclick=()=>{$('#err').hidden=true;};
+
+// ---------- glyphes terriens générés
+const GC={};
+function glyph(ch){const b=ch.normalize('NFD')[0].toLowerCase();if(!/[a-z]/.test(b))return null;const acc=ch!==b&&ch.toLowerCase()!==b;
+ const key=b+(acc?'+':'');if(GC[key])return GC[key];let s=b.charCodeAt(0)*9301+49297+(acc?77:0);const R=()=>(s=(s*16807)%2147483647)/2147483647;
+ const P=[];for(let y=0;y<4;y++)for(let x=0;x<3;x++)P.push([1+x*2,1.2+y*2.55]);let d='',cur=Math.floor(R()*12);
+ const n=2+Math.floor(R()*3);for(let i=0;i<n;i++){const a=P[cur];let nx;do{nx=Math.floor(R()*12);}while(nx===cur);const c=P[nx];
+  d+=R()<.35?`M${a[0]} ${a[1]}Q${(a[0]+c[0])/2+(R()-.5)*3} ${(a[1]+c[1])/2} ${c[0]} ${c[1]}`:`M${a[0]} ${a[1]}L${c[0]} ${c[1]}`;cur=R()<.6?nx:Math.floor(R()*12);}
+ if(R()<.4||acc){const p=P[Math.floor(R()*12)];d+=`M${p[0]} ${p[1]-.6}v.1`;}
+ return GC[key]=`<span class="gc"><svg viewBox="0 0 6 10"><path d="${d}"/></svg></span>`;}
+const gword=w=>[...w].map(c=>glyph(c)||c).join('');
+// ---------- état
+let W={},cloud=[],sel=[],lost=[],phase,energie=1,energieF=1,decor='naine',PERM=new Set(),consigne='',storm=.1,flare=0,selfF=1,selfT=1,muted=false,talk=0,peakNow=false;
+const sp=$('#speech'),nx=$('#next'),cloudEl=$('#cloud'),linesEl=$('#lines');
+function reset(){W={};for(const k of LEXK)W[k]={w:k,t:'K',v:PERM.has(k)?VIE1:VIE0,alive:true,in:false,el:null};for(const k of LEXI)W[k]={w:k,t:'I',v:PERM.has(k)?VIE1:VIE0,alive:true,in:false,el:null};
+ cloud=[];sel=[];lost=[];$('#prov').innerHTML='';peakNow=false;energie=1;consigne='';$('#ajout').innerHTML='';storm=decor==='glace'?0:.1;selfF=selfT=1;cloudEl.innerHTML='';$('#you').textContent='';sp.textContent='';$('#choices').innerHTML='';
+ $('#slots').innerHTML=Array.from({length:TAMPON},(_,i)=>`<button class="slot" data-i="${i}"></button>`).join('');
+ document.querySelectorAll('.slot').forEach(s=>s.onclick=()=>{const o=sel[+s.dataset.i];if(o)pick(o);});
+ $('#buf .lab').textContent=LIB.tampon||`Tampon blindé · ${TAMPON>1?'les mots posés ici sont relus':'le mot posé ici est relu'} et réparé${TAMPON>1?'s':''}`;
+ buildMsg();renderSlots();setClock('06:00');}
+function setClock(t){$('#clock').innerHTML=t==='pic'?`<b>${esc(LIB.pic)}</b>`:t==='calme'?esc(LIB.calme):`${esc(LIB.avant)} <b>${esc(t)}</b>`;$('#clock').classList.toggle('hot',t==='pic'||/^00:/.test(t)||energie<.25);}
+// ---------- message terrien
+function buildMsg(){linesEl.innerHTML='';MSG.forEach(segs=>{const p=document.createElement('p');let wd=null;segs.forEach(s=>{const txt=typeof s==='string'?s:s.d;
+ for(const ch of txt){if(ch===' '){p.appendChild(document.createTextNode(' '));wd=null;continue;}if(!wd){wd=document.createElement('span');wd.className='wd';p.appendChild(wd);}
+  const c=document.createElement('span');c.className='c';c.dataset.ch=ch;if(s.k){c.dataset.k=s.k;}c.innerHTML=glyph(ch)||ch;wd.appendChild(c);}});linesEl.appendChild(p);});}
+async function unlock(i){const p=linesEl.children[i];if(!p)return;p.classList.add('on');const M=$('#msg');M.scrollTop=Math.max(0,p.offsetTop-M.offsetTop-24);const cs=[...p.querySelectorAll('.c')];tick();
+ cs.forEach(c=>setTimeout(()=>{const k=c.dataset.k;if(k&&!W[k].alive){c.classList.add('dead');return;}c.textContent=c.dataset.ch;if(k)c.classList.add('k');},200+Math.random()*1400));await wait(1700);}
+function msgSpans(k){return[...linesEl.querySelectorAll('.c')].filter(c=>c.dataset.k===k);}
+// ---------- parole
+// Dans le texte Ink : [mot] = mot du lexique (doré s'il vit, en glyphes s'il est mort) ; [mot/autre] = « autre » si le mot est mort.
+let typing=false,skip=false,tapRes=null;
+$('#core').addEventListener('click',e=>{if(e.target.closest('#choices'))return;if(typing)skip=true;else if(tapRes){const r=tapRes;tapRes=null;nx.classList.remove('on');r();}});
+function parse(line){const out=[];line.replace(/\[([^\]\/]+)(?:\/([^\]]*))?\]|[^\[]+|\[/g,(m,w,alt)=>{
+ if(w===undefined){out.push({t:m});return;}const k=lexKey(w),o=k&&W[k];
+ if(!o)out.push({t:w});else if(o.alive)out.push({t:w,c:'kw'});else if(alt!==undefined)out.push({t:alt,c:'lost'});else out.push({t:w,c:'lost',g:1});});return out;}
+async function typeLine(line,mode){sp.className=mode||'';const segs=parse(line);sp.innerHTML='';const els=segs.map(s=>{const e=document.createElement('span');if(s.c)e.className=s.c;sp.appendChild(e);return e;});
+ typing=true;talk=mode?0:1;let n=0;
+ outer:for(let i=0;i<segs.length;i++){const s=segs[i];if(s.g){els[i].innerHTML=gword(s.t);continue;}for(let j=1;j<=s.t.length;j++){if(skip)break outer;els[i].textContent=s.t.slice(0,j);if(++n%3===0)blip(mode?440:560+Math.random()*90,.012);await wait(mode?14:21);}}
+ segs.forEach((s,i)=>{if(s.g)els[i].innerHTML=gword(s.t);else els[i].textContent=s.t;});typing=false;skip=false;talk=0;}
+const tap=()=>new Promise(r=>{nx.className='on';nx.textContent='toucher pour continuer ▸';tapRes=r;});
+// ---------- lexique
+function paintChip(o,extra=-1){const v=o.v,len=o.w.length;let k=v>=VIE1?0:v>=2?Math.ceil(len*.2):Math.ceil(len*.5);let s=len*31+v*7;const bad=new Set();
+ while(bad.size<k){s=(s*9301+49297)%233280;bad.add(s%len);}if(extra>=0)bad.add(extra);o.el.innerHTML=[...o.w].map((c,i)=>bad.has(i)?glyph(c)||c:c).join('');o.el.dataset.v=v>=VIE1?3:v<=1?1:2;}
+function addWord(w){const k=lexKey(w);if(!k){console.warn('# ajoute : mot absent du lexique :',w);return;}const o=W[k];if(o.in||!o.alive)return;o.in=true;cloud.push(o);const b=document.createElement('button');b.className='w new'+(o.t==='I'?' i':'');
+ b.dataset.w=o.w;if(PERM.has(o.w))b.classList.add('perm');b.onclick=()=>pick(o);o.el=b;paintChip(o);cloudEl.appendChild(b);setTimeout(()=>b.classList.remove('new'),1200);tone(660+Math.random()*200,.6,.03);
+ requestAnimationFrame(()=>{const r=b.getBoundingClientRect();for(let i=0;i<16;i++)spark(r.left+r.width/2,r.top+r.height/2,'255,207,138');});}
+// # relu: a, b : ces mots vivants remontent à vie_relu, comme relus, et sortent de « faibles ».
+function relire(ws){for(const w of ws){const k=lexKey(w);if(!k){console.warn('# relu : mot absent du lexique :',w);continue;}const o=W[k];if(!o.alive)continue;o.v=Math.max(o.v,VIE1);
+ if(o.el){paintChip(o);const r=o.el.getBoundingClientRect();for(let i=0;i<14;i++)spark(r.left+r.width/2,r.top+r.height/2,'159,231,245');}}
+ try{story.EvaluateFunction('moteur_vider_faibles');cloud.filter(o=>o.alive&&o.v===1&&!PERM.has(o.w)).forEach(o=>story.EvaluateFunction('moteur_faible',[o.w]));}catch(e){}tone(520,.5,.03);}
+// Provenance d'un mot : fonction Ink provenance(nom), affichée en légende quand on touche le mot, à tout moment.
+let provT=0;function showProv(o){let t='';try{t=String(story.EvaluateFunction('provenance',[o.w])||'');}catch(e){}
+ $('#prov').innerHTML=t?`<b>${esc(o.w)}</b> · ${esc(t)}`:'';clearTimeout(provT);if(t)provT=setTimeout(()=>{$('#prov').innerHTML='';},6000);}
+function pick(o){if(!o.alive)return;showProv(o);if(phase!=='compose')return;const i=sel.indexOf(o);if(i>=0)sel.splice(i,1);else if(sel.length<TAMPON)sel.push(o);else return;blip(i>=0?330:700,.05);renderSlots();}
+function renderSlots(){document.querySelectorAll('.slot').forEach((s,i)=>s.textContent=sel[i]?sel[i].w:'');
+ if(phase==='compose'&&story&&composing())$('#ajout').innerHTML=sel.map(o=>{let t='';try{t=String(story.EvaluateFunction('phrase_rapport',[o.w])||'');}catch(e){}return t?`<p>${esc(t)}</p>`:'';}).join('');if(phase==='compose'&&story&&composing())$('#msg').scrollTop=$('#msg').scrollHeight;cloud.forEach(o=>o.el&&o.el.classList.toggle('sel',sel.includes(o)));
+ $('#send').disabled=!(phase==='compose'&&sel.length);$('#send').textContent=story&&composing()?(LIB.sceller||'Sceller'):(LIB.relire||'Relire');}
+setInterval(()=>{cloud.forEach(o=>{if(!o.alive||o.v>=VIE1||!o.el||o.el.classList.contains('sel')||o.el.classList.contains('dying'))return;paintChip(o,Math.random()<.5?Math.floor(Math.random()*o.w.length):-1);});},900);
+let sendRes=null;
+$('#send').onclick=()=>{if(phase!=='compose'||!sel.length)return;phase='busy';const r=sendRes;sendRes=null;r(sel.slice());};
+// Tour de composition : VAR composition = true dans l'Ink ; chaque mot choisi affiche phrase_rapport(mot) sous le bandeau.
+function composing(){try{return !!story.variablesState.$('composition');}catch(e){return false;}}
+async function compose(){phase='compose';cloudEl.classList.remove('locked');const risk=cloud.some(o=>o.alive&&o.v<=1&&!PERM.has(o.w));$('#ajout').innerHTML='';
+ nx.className='hint';nx.textContent=consigne?consigne:risk?'les mots en pointillés mourront à la fin de cette accalmie s’ils ne sont pas relus':`choisis 1 à ${TAMPON} mot${TAMPON>1?'s':''}, puis relis`;renderSlots();
+ const got=await new Promise(r=>sendRes=r);cloudEl.classList.add('locked');nx.className='';consigne='';sel=[];renderSlots();if(!composing())$('#ajout').innerHTML='';return got;}
+// Choix Ink ordinaires (tout choix autre que « tampon » et « corrosion ») : des boutons sous la parole.
+function choose(list){return new Promise(r=>{const box=$('#choices');box.innerHTML='';list.forEach((c,i)=>{const b=document.createElement('button');b.className='ch';b.textContent=c.text;
+ b.onclick=()=>{blip(700,.05);box.innerHTML='';r(c.index);};box.appendChild(b);});});}
+
+// ---------- corrosion et mort
+async function decay(used,peak){const dying=[];cloud.forEach(o=>{if(!o.alive)return;if(PERM.has(o.w)){o.v=VIE1;paintChip(o);return;}if(used.includes(o))o.v=VIE1;else{o.v=Math.max(0,o.v-1);if(o.v===0)dying.push(o);}paintChip(o);});
+ if(!dying.length)return[];flare=1;await wait(500);for(const o of dying){await kill(o);await wait(peak?250:500);}return dying;}
+async function kill(o){o.alive=false;lost.push(o);const el=o.el;el.classList.add('dying');el.innerHTML=gword(o.w);deathSound(o);await wait(650);
+ const r=el.getBoundingClientRect(),targets=o.t==='K'?msgSpans(o.w):[];const n=o.w.length;
+ [...o.w].forEach((ch,i)=>{const x=r.left+14+(r.width-28)*(n>1?i/(n-1):.5),y=r.top+r.height/2;const t=targets[i%Math.max(1,targets.length)];
+  const tr=t?t.getBoundingClientRect():null;shards.push({ch,x,y,vx:(Math.random()-.5)*2,vy:-1-Math.random()*2,tx:tr?tr.left+tr.width/2:null,ty:tr?tr.top+tr.height/2:null,l:1,r:0,vr:(Math.random()-.5)*.2,age:0,dur:70+Math.random()*30});});
+ el.classList.add('gone');setTimeout(()=>{el.remove();cloud=cloud.filter(x=>x!==o);},600);
+ if(o.t==='I')selfT=Math.max(.25,selfT-.75/Math.max(1,LEXI.length));
+ if(targets.length)setTimeout(()=>targets.forEach(c=>{c.classList.remove('k');c.classList.add('dead','flash');c.innerHTML=glyph(c.dataset.ch)||c.dataset.ch;}),1300);
+ await wait(900);}
+// ---------- déroulé : on lit l'histoire Ink ligne à ligne
+// Tags reconnus : narration, terre, ajoute: a, b, decode: N, horloge: 05:20|pic|calme, tempete: 0.5, faisceau: a, b (un par faisceau),
+// fin: Titre, resume: texte, recap_titre: … et recap: … (blocs de l'écran final ; @message = le bandeau avec ses trous)
+function tagsOf(list){return list.map(t=>{t=norm(t);const i=t.indexOf(':');return i<0?[t.toLowerCase(),'']:[t.slice(0,i).trim().toLowerCase(),t.slice(i+1).trim()];});}
+async function run(){reset();story=newStory();let fin='',resume='',last=[],recap=[];
+ while(true){
+  while(story.canContinue){const text=norm(story.Continue());const T=tagsOf(story.currentTags);const has=k=>T.some(t=>t[0]===k);
+   for(const[k,v]of T){if(k==='horloge'){setClock(v);peakNow=v==='pic';}else if(k==='tempete'){storm=+v||0;flare=1;rumble();}else if(k==='energie'){energie=Math.max(0,Math.min(1,+v));}else if(k==='consigne')consigne=v;else if(k==='fin')fin=v;else if(k==='resume')resume=v;else if(k==='recap_titre')recap.push({t:v,x:''});else if(k==='recap'){if(!recap.length||recap[recap.length-1].x)recap.push({t:'',x:v});else recap[recap.length-1].x=v;}}
+   if(text)await typeLine(text,has('narration')?'narr':has('terre')?'reply':'');
+   for(const[k,v]of T){if(k==='decode')await unlock((+v||1)-1);else if(k==='ajoute'){v.split(',').map(norm).filter(Boolean).forEach(addWord);await wait(300);}else if(k==='relu')relire(v.split(',').map(norm).filter(Boolean));else if(k==='faisceaux')await beams([cloud.filter(o=>o.alive&&o.t==='K').map(o=>o.w),cloud.filter(o=>o.alive&&o.t==='I').map(o=>o.w)]);}
+   const F=T.filter(t=>t[0]==='faisceau').map(t=>t[1].split(',').map(norm).filter(Boolean));if(F.length)await beams(F);
+   if(text&&(story.canContinue||!story.currentChoices.some(c=>c.text==='tampon')))await tap();}
+  const ch=story.currentChoices;if(!ch.length)break;
+  const ct=ch.find(c=>c.text==='tampon'),cc=ch.find(c=>c.text==='corrosion');
+  if(ct){const used=await compose();last=used;$('#you').textContent='▸ '+used.map(o=>o.w).join(' · ');tone(220,1.4,.05);
+   used.forEach(o=>{const r=o.el.getBoundingClientRect();for(let i=0;i<20;i++)spark(r.left+r.width/2,r.top+r.height/2,'159,231,245');});
+   story.EvaluateFunction('moteur_vider');used.forEach(o=>story.EvaluateFunction('moteur_envoyer',[o.w]));await wait(500);story.ChooseChoiceIndex(ct.index);}
+  else if(cc){const d=await decay(last,peakNow);last=[];$('#you').textContent='';d.forEach(o=>story.EvaluateFunction('moteur_mort',[o.w]));try{story.EvaluateFunction('moteur_vider_faibles');cloud.filter(o=>o.alive&&o.v===1&&!PERM.has(o.w)).forEach(o=>story.EvaluateFunction('moteur_faible',[o.w]));}catch(e){}
+   if(d.length){await typeLine(`Corrompu${d.length>1?'s':''} : ${d.map(o=>'« '+o.w+' »').join(', ')}.`,'narr');await tap();}story.ChooseChoiceIndex(cc.index);}
+  else story.ChooseChoiceIndex(await choose(ch));}
+ storm=.1;endCard(fin,resume,recap);}
+function endCard(fin,resume,recap){
+ const msgTxt=MSG.map(segs=>segs.map(s=>typeof s==='string'?s:(W[s.k].alive?s.d:'▒▒▒')).join('')).join(' ');
+ $('#eT').textContent=fin||'Fin';$('#eD').textContent=resume;
+ $('#tr').innerHTML=recap.map(r=>`<div>${r.t?`<b>${esc(r.t)}</b>`:''}${esc(r.x.replace(/@message/g,msgTxt))}</div>`).join('');
+ $('#end').hidden=false;}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+// Un faisceau par liste de mots, répartis en éventail vers le haut de l'écran.
+async function beams(lists){const c=coreCenter(),n=lists.length,cols=['255,207,138','159,231,245','240,170,150','200,190,255'];
+ lists.forEach((words,i)=>beamList.push({x:c.x,y:c.y,tx:innerWidth*(n<2?.5:.92-.84*i/(n-1)),ty:-20,t:0,words,col:cols[i%cols.length]}));
+ tone(330,4,.05);tone(495,4,.04);tone(660,4,.03);cloudEl.style.transition='opacity 2s';cloudEl.style.opacity='.15';await wait(4200);cloudEl.style.opacity='';}
+$('#go').onclick=()=>{if(!storyJson)return;$('#start').hidden=true;audio();run().catch(e=>showErr('Erreur pendant la partie',[e&&e.message||e]));};
+$('#again').onclick=()=>{$('#end').hidden=true;run().catch(e=>showErr('Erreur pendant la partie',[e&&e.message||e]));};
+$('#back').onclick=()=>{$('#end').hidden=true;$('#start').hidden=false;};
+
+// ---------- son
+let AC,master,noiseG;
+function audio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.85;master.connect(AC.destination);
+ const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=380;const g=AC.createGain();g.gain.value=.07;lp.connect(g).connect(master);
+ [41.2,61.7,82.4,123.5].forEach((f,i)=>{const o=AC.createOscillator();o.type=i%2?'triangle':'sine';o.frequency.value=f;const l=AC.createOscillator();l.frequency.value=.05+i*.02;const lg=AC.createGain();lg.gain.value=5;l.connect(lg).connect(o.detune);o.connect(lp);o.start();l.start();});
+ const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ const n=AC.createBufferSource();n.buffer=b;n.loop=true;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2400;bp.Q.value=.6;noiseG=AC.createGain();noiseG.gain.value=.003;n.connect(bp).connect(noiseG).connect(master);n.start();}catch(e){AC=null;}}
+function tone(f,dur,vol,type){if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);
+ g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(master);o.start(t);o.stop(t+dur+.05);}
+const blip=(f,v)=>tone(f,.07,v);
+function tick(){for(let i=0;i<14;i++)setTimeout(()=>blip(900+Math.random()*600,.012),i*90);}
+function rumble(){if(!AC)return;noiseG.gain.setTargetAtTime(.003+Math.min(storm,1.4)*.016,AC.currentTime,1.2);tone(55,2.5,.08,'triangle');}
+function deathSound(o){if(!AC)return;const t=AC.currentTime,base=o.t==='I'?392:262;
+ [1,1.5,2.01].forEach((m,i)=>{const os=AC.createOscillator(),g=AC.createGain();os.type=i?'triangle':'sine';os.frequency.setValueAtTime(base*m,t);os.frequency.exponentialRampToValueAtTime(base*m*.42,t+1.1);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05/(i+1),t+.05);g.gain.setValueAtTime(.05/(i+1),t+.55);g.gain.linearRampToValueAtTime(0,t+.58);os.connect(g).connect(master);os.start(t);os.stop(t+.6);});
+ const b=AC.createBuffer(1,AC.sampleRate*.4,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3)*(Math.random()<.3?1:.2);
+ const s=AC.createBufferSource();s.buffer=b;const g=AC.createGain();g.gain.value=.07;s.connect(g).connect(master);s.start(t+.58);}
+$('#mute').onclick=()=>{muted=!muted;$('#mute').textContent=muted?'son : non':'son : oui';$('#mute').setAttribute('aria-pressed',muted);if(master)master.gain.value=muted?0:.85;};
+// ---------- fond WebGL : naine brune, tempête, étoiles
+const gl=$('#gl').getContext('webgl',{antialias:false,alpha:false});let glP,uni={};
+const FS=`precision mediump float;uniform vec2 R;uniform float T,S,F,M,E;uniform vec3 D;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
+float fb(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p*=2.03;a*=.5;}return v;}
+void main(){vec2 fc=gl_FragCoord.xy,uv=fc/R;vec3 c=vec3(.010,.013,.022);
+ c+=vec3(.05,.025,.05)*pow(fb(uv*2.5+vec2(T*.004,0.)),2.)*1.4;
+ vec2 g=fc/(2.2*R.y/900.);vec2 cl=floor(g/9.);float r=h(cl);if(r>.88){vec2 s=(cl+vec2(h(cl+1.3),h(cl+2.7)))*9.;float d=length(g-s);c+=vec3(.78,.84,1.)*smoothstep(1.3,0.,d)*(.45+.4*sin(T*1.7+r*50.))*(r>.97?1.6:.8);}
+ vec2 p=(fc-D.xy)/D.z;float l=length(p);
+ if(M>.5){float a=atan(p.y,p.x);float ed=1.+.22*(n(vec2(cos(a),sin(a))*1.6+4.)-.5)+.07*(n(vec2(cos(a),sin(a))*6.+9.)-.5);float d=l-ed;
+  if(d<0.){vec2 q=p*2.;float tx=fb(q*1.3+3.);float cr=smoothstep(.035,0.,abs(fb(q*2.4+7.)-.5));
+   vec3 col=mix(vec3(.022,.032,.05),vec3(.085,.115,.16),tx)+vec3(.22,.3,.4)*cr*.18;
+   col+=vec3(.32,.45,.62)*smoothstep(-.1,0.,d)*.3*(.5+.5*E);
+   vec2 L=vec2(-.78,.22);float ld=length(p-L);col+=vec3(.25,.32,.38)*smoothstep(.13,.1,ld)*(.3+.2*E);
+   col+=vec3(1.,.72,.42)*E*exp(-ld*11.)*(.9+.1*sin(T*1.3));
+   col+=vec3(1.,.22,.15)*exp(-length(p-L-vec2(.06,.08))*60.)*step(.75,fract(T*.45))*(.4+.6*E);
+   col+=vec3(.6,.85,1.)*exp(-length(p-L+vec2(.09,.02))*70.)*E*(.5+.5*sin(T*.7));
+   c=col*(.5+.5*E);}
+  else c+=vec3(.25,.35,.5)*exp(-d*16.)*.08*E;}
+ else{
+ if(l<1.){float z=sqrt(1.-l*l);vec3 N=vec3(p,z);float la=asin(N.y),lo=atan(N.x,N.z)+T*.025;
+  float w=fb(vec2(lo*1.6,la*3.2)+T*.008);float t2=fb(vec2(lo*5.,la*24.)-vec2(T*.03,0.));float b=sin(la*15.+w*7.+t2*3.5);
+  vec3 col=mix(vec3(.10,.025,.03),vec3(.48,.15,.07),.5+.5*b);col=mix(col,vec3(.95,.45,.18),pow(max(w-.35,0.)*1.6,2.5));
+  float lit=clamp(dot(N,normalize(vec3(-.55,.35,.75))),0.,1.);col*=(.18+1.05*lit)*(.4+.6*pow(z,.4));c=col;}
+ else c+=vec3(.7,.2,.08)*exp(-(l-1.)*7.)*.42;
+ float fd=length(p-vec2(-.62,.68));c+=vec3(1.,.62,.32)*F*(exp(-fd*5.)*1.3+exp(-fd*1.6)*.25);}
+ vec2 q=mat2(.92,-.38,.38,.92)*(fc/R.y);float ln=floor(q.y*110.),rr=h(vec2(ln,4.));float x=fract(q.x*.35-T*(.9+rr*2.2)+rr*17.);
+ float lane=smoothstep(.5,.0,abs(fract(q.y*110.)-.5)*2.);float st=smoothstep(0.,.015,x)*smoothstep(.16,.0,x)*step(1.-S*.3,rr)*lane;c+=vec3(.72,.88,1.)*st*.5*min(S,1.2);
+ c+=vec3(.5,.7,1.)*S*S*.02*h(fc*.5+T);
+ c*=(1.-.6*pow(length(uv-.5)*1.3,2.2))*(.55+.45*E);c+=(h(fc+fract(T))-.5)*.03;gl_FragColor=vec4(c,1.);}`;
+function initGL(){if(!gl)return;const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o;};glP=gl.createProgram();
+ gl.attachShader(glP,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));gl.attachShader(glP,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(glP);
+ if(!gl.getProgramParameter(glP,gl.LINK_STATUS)){glP=null;return;}gl.useProgram(glP);const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const a=gl.getAttribLocation(glP,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+ for(const k of['R','T','S','F','D','M','E'])uni[k]=gl.getUniformLocation(glP,k);}
+initGL();
+// ---------- couche d'effets : MNÉMÉ, éclats, faisceaux
+const fx=$('#fx'),cx=fx.getContext('2d');let CW,CH,dpr,gdpr;const P=[],shards=[],dust=[],beamList=[];
+function size(){dpr=Math.min(2,devicePixelRatio||1);gdpr=Math.min(1.5,devicePixelRatio||1);CW=innerWidth;CH=innerHeight;fx.width=CW*dpr;fx.height=CH*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
+ if(gl){$('#gl').width=CW*gdpr;$('#gl').height=CH*gdpr;gl.viewport(0,0,CW*gdpr,CH*gdpr);}}
+const ro=new ResizeObserver(size);ro.observe(document.body);size();
+for(let i=0;i<520;i++)P.push({a:Math.random()*6.283,r:Math.pow(Math.random(),.55),s:(.2+Math.random()*.6)*(Math.random()<.5?-1:1),z:Math.random(),k:Math.random(),e:Math.random()*6.283});
+function coreCenter(){const r=$('#core').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+Math.max(64,r.height*.34),R:Math.min(r.width*.4,Math.max(56,r.height*.32),170)};}
+function spark(x,y,col){const a=Math.random()*6.283,v=.6+Math.random()*2.2;dust.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,d:.02+Math.random()*.02,col});}
+function frame(ms){const t=ms/1000;flare*=.985;selfF+=(selfT-selfF)*.02;energieF+=(energie-energieF)*.01;
+ if(glP){gl.uniform2f(uni.R,CW*gdpr,CH*gdpr);gl.uniform1f(uni.T,t);gl.uniform1f(uni.S,storm);gl.uniform1f(uni.F,flare+.05*Math.sin(t*.7)+.05);gl.uniform1f(uni.M,decor==='glace'?1:0);gl.uniform1f(uni.E,energieF);
+  const Rr=Math.min(CW,CH)*(CW<600?.30:.24)*(decor==='glace'?1.5:1);gl.uniform3f(uni.D,(CW-Rr*(decor==='glace'?.25:.35))*gdpr,(CH-Rr*(decor==='glace'?.8:.55))*gdpr,Rr*gdpr);gl.drawArrays(gl.TRIANGLES,0,3);}
+ cx.clearRect(0,0,CW,CH);const C=coreCenter(),jit=Math.min(storm,1.2);cx.globalCompositeOperation='lighter';
+ const hg=cx.createRadialGradient(C.x,C.y,0,C.x,C.y,C.R*1.3);hg.addColorStop(0,`rgba(255,200,130,${(.22*selfF+(talk?.08:0))*(.4+.6*energieF)})`);hg.addColorStop(1,'rgba(255,200,130,0)');cx.fillStyle=hg;cx.fillRect(C.x-C.R*1.4,C.y-C.R*1.4,C.R*2.8,C.R*2.8);
+ const N=Math.round(P.length*selfF),amp=1+(talk?.08*Math.sin(t*16):0);
+ for(let i=0;i<N;i++){const p=P[i];p.a+=p.s*.003*(1+jit*.6);const tw=Math.sin(t*1.1+p.k*9)*.08;let rr=C.R*p.r*amp*(1+tw);
+  let x=C.x+Math.cos(p.a)*rr,y=C.y+Math.sin(p.a)*rr*.58+Math.sin(t*.8+p.e)*5*p.r;
+  if(p.k<jit*.18){x+=(Math.random()-.5)*14*jit;y+=(Math.random()-.5)*4*jit;}
+  const al=Math.min(1,(.3+.85*(1-p.r))*(.6+.4*Math.sin(t*2.3+p.e)))*(.35+.65*energieF);cx.fillStyle=p.k<jit*.08?`rgba(194,85,63,${al})`:`rgba(255,${200+p.z*40|0},${140+p.z*80|0},${al})`;const s=.9+p.z*1.8;cx.fillRect(x,y,s,s);}
+ for(let i=dust.length-1;i>=0;i--){const d=dust[i];d.x+=d.vx;d.y+=d.vy;d.vx*=.97;d.vy*=.97;d.l-=d.d;if(d.l<=0){dust.splice(i,1);continue;}cx.fillStyle=`rgba(${d.col},${d.l})`;cx.fillRect(d.x,d.y,1.6,1.6);}
+ cx.globalCompositeOperation='source-over';cx.textAlign='center';cx.textBaseline='middle';
+ for(let i=shards.length-1;i>=0;i--){const s=shards[i];s.age++;const p=Math.min(1,s.age/s.dur);
+  if(s.tx!==null){const e=p<.25?0:Math.pow((p-.25)/.75,2);s.x+=s.vx*(1-e);s.y+=s.vy*(1-e);s.vy+=.04*(1-e);s.x+=(s.tx-s.x)*e*.35;s.y+=(s.ty-s.y)*e*.35;}
+  else{s.vy-=.03;s.vx+=(Math.random()-.5)*.25;s.x+=s.vx;s.y+=s.vy;}
+  s.r+=s.vr;const al=s.tx!==null?1-Math.max(0,p-.85)/.15:1-p;
+  if(Math.random()<.5)dust.push({x:s.x,y:s.y,vx:(Math.random()-.5)*.6,vy:(Math.random()-.5)*.6,l:.7*al,d:.03,col:s.tx!==null?'194,85,63':'255,207,138'});
+  cx.save();cx.translate(s.x,s.y);cx.rotate(s.r);cx.globalAlpha=Math.max(0,al);cx.fillStyle=s.tx!==null?'#e0745c':'#ffd9a0';cx.font='500 20px "Cormorant Garamond",serif';cx.fillText(s.ch,0,0);cx.restore();
+  if(p>=1)shards.splice(i,1);}
+ cx.globalAlpha=1;cx.font='500 18px "Cormorant Garamond",serif';
+ for(let i=beamList.length-1;i>=0;i--){const b=beamList[i];b.t+=1/240;const g=Math.min(1,b.t*2.2),fade=b.t>.85?1-(b.t-.85)/.15:1;
+  const ex=b.x+(b.tx-b.x)*g,ey=b.y+(b.ty-b.y)*g;cx.globalCompositeOperation='lighter';const lg=cx.createLinearGradient(b.x,b.y,ex,ey);lg.addColorStop(0,`rgba(${b.col},${.55*fade})`);lg.addColorStop(1,`rgba(${b.col},0)`);
+  cx.strokeStyle=lg;cx.lineWidth=2;cx.beginPath();cx.moveTo(b.x,b.y);cx.lineTo(ex,ey);cx.stroke();cx.lineWidth=10;cx.globalAlpha=.15;cx.stroke();cx.globalAlpha=1;cx.globalCompositeOperation='source-over';
+  b.words.forEach((w,j)=>{const u=b.t*1.15-j*.08;if(u<=0||u>=1)return;const x=b.x+(b.tx-b.x)*u,y=b.y+(b.ty-b.y)*u;cx.globalAlpha=Math.sin(u*Math.PI)*fade;cx.fillStyle=`rgb(${b.col})`;cx.fillText(w,x,y);});cx.globalAlpha=1;
+  if(b.t>=1)beamList.splice(i,1);}
+ requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+boot();
+}
+</script>
+</body>
+</html>
