@@ -1,101 +1,126 @@
-# Signal Résiduel — guide d'édition du texte
+# Signal Résiduel — guide d'édition du texte (version Ink)
 
 3 décembre 2026
 
 ## En bref
 
-**Tout le texte du jeu tient dans un seul fichier, `index.html`, dans un bloc d'une cinquantaine de lignes marqué `// ---------- données`.** Tu peux l'éditer dans n'importe quel éditeur de texte (Bloc-notes, TextEdit, VS Code) sans toucher au reste du code. Ensuite, tu ouvres le fichier dans ton navigateur pour jouer ta version.
+**Tout le texte du jeu vit dans un seul fichier Ink : `histoire/signal-residuel.ink`.** Les répliques, l'ordre des scènes, les mots du lexique, le message de la Terre, les réactions aux mots envoyés, les deuils et les quatre fins y sont. Le moteur (`jeu/index.html`) ne contient plus aucune phrase de l'histoire : il affiche ce qu'Ink raconte et gère le nuage de mots.
 
-- **Le fichier** : `signal-residuel/prototype-v2/index.html`, dans les fichiers du projet (la Bibliothèque). Il est aussi joint à mon message.
-- **La règle d'or** : tu ne modifies que ce qui est entre apostrophes droites `'…'`. Dans ton texte, utilise toujours l'apostrophe typographique `’` (comme dans *l’eau*), jamais l'apostrophe droite `'`, sinon le jeu ne démarre plus.
-- **Ce qui n'est pas encore éditable facilement** : les textes des 4 fins sont mélangés au code (fonction `finale`). Pour les changer, écris-moi le nouveau texte et je l'intègre.
+- **Écrire** : ouvre `histoire/signal-residuel.ink` dans [Inky](https://github.com/inkle/inky/releases), l'éditeur gratuit d'inkle. Il colore la syntaxe, signale les erreurs ligne par ligne et permet de lire l'histoire à droite au fil de la frappe (dans Inky, les deux choix techniques « tampon » et « corrosion » apparaissent : clique-les pour avancer ; aucun mot n'y est relu ni ne meurt, seul le jeu simule la tempête).
+- **Jouer ta version dans le vrai jeu** : ouvre `jeu/index.html` dans un navigateur, clique « Charger une autre histoire » sur l'écran titre et choisis ton `.ink` (ou le `.json` exporté par Inky). Si le fichier contient une erreur, le jeu affiche le numéro de ligne et le message.
+- **Rendre ta version permanente** : `node outils/integrer-histoire.js` vérifie le fichier et le recopie dans `jeu/index.html`. Si tu préfères ne pas lancer de commande, pousse le `.ink` et demande-moi de l'intégrer.
 
-*Suite proposée* : si tu veux écrire beaucoup, je peux déplacer tout le texte (fins comprises) dans un fichier séparé en texte simple, ou passer à Ink comme prévu dans le document de conception. Tu n'aurais alors plus aucune syntaxe de code à respecter.
+Le texte actuel est **provisoire** : c'est celui du prototype v2, transposé tel quel. La réécriture de l'histoire se fait dans ce même fichier.
 
-## Comment le jeu est construit
+## Comment l'histoire est construite
 
-**L'histoire est linéaire, mais elle se ramifie par les mots.** Il n'y a pas de choix de réplique : ce sont les mots que le joueur relit, et ceux qu'il laisse mourir, qui changent ce que MNÉMÉ dit, ce que le message devient et la fin.
+**L'histoire est linéaire, mais elle se ramifie par les mots.** Le joueur ne choisit pas de répliques : il choisit les mots que MNÉMÉ relit. Ce choix change ce qu'elle répond, ce qu'elle pleure, ce que devient le message et la fin.
 
 ```mermaid
 flowchart LR
-  P[Prologue<br/>1re liste du SCRIPT] --> A[Accalmie<br/>sa liste du SCRIPT]
-  A --> T[Tampon blindé<br/>tu poses 1 à 3 mots]
-  T --> R[MNÉMÉ réagit<br/>réplique f ou AGAIN]
-  R --> C[Corrosion<br/>relu : 3 points, sinon −1, à 0 il meurt]
-  C --> D{4e accalmie ?}
-  D -- non : @loss, puis suite --> A
-  D -- oui --> F[Finale : deux tests<br/>Lisible : descendants, venez, 5 clés sur 7<br/>Riche : au moins 3 souvenirs sur 5]
-  F --> E1[Les retrouvailles<br/>lisible et riche]
-  F --> E2[Le pont<br/>lisible seulement]
-  F --> E3[La mémoire<br/>riche seulement]
-  F --> E4[Le silence<br/>ni l’un ni l’autre]
+  P[prologue] --> A[accalmie_N<br/>texte, # decode, # ajoute]
+  A --> R["-> relire -><br/>le joueur pose 1 à 3 mots<br/>Ink reçoit envoyes"]
+  R --> RE[reponse<br/>combinaisons, puis<br/>réplique de chaque mot]
+  RE --> C["-> corroder -><br/>le jeu tue les mots non relus<br/>Ink reçoit morts_recents"]
+  C --> D{dernière accalmie ?}
+  D -- non --> DE["accalmie suivante :<br/>-> deuils -> d'abord"] --> A
+  D -- oui --> F[finale<br/>lisible et riche ?]
+  F --> E1[fin_retrouvailles]
+  F --> E2[fin_pont]
+  F --> E3[fin_memoire]
+  F --> E4[fin_silence]
 ```
 
-Les embranchements viennent de quatre endroits : la réplique propre à chaque mot envoyé, les formulations de rechange `{mot|autre}` quand un mot est mort, les répliques de deuil `@loss` au début de l'accalmie suivante, et les deux tests de la finale. Un mot commence avec 2 points, le pic de la tempête tue à la fin de la 4e accalmie tout ce qui est à 0.
+**Règles de la corrosion** (réglables en haut du fichier) : un mot apparaît avec `vie_initiale` points (2). Relu, il remonte à `vie_relu` (3). Non relu à la fin d'une accalmie, il perd 1 point ; à 0, il meurt et ne revient plus. Le tampon compte `taille_tampon` cases (3).
 
-## Les blocs à éditer
+## Le fichier, partie par partie
 
-**Le bloc `données` contient cinq parties, dans cet ordre.** Les numéros de ligne correspondent à la version publiée aujourd'hui.
+| Partie | Ce qu'elle contient |
+| --- | --- |
+| 1. Le lexique | `LIST Cles` (mots du message, utiles au vaisseau) et `LIST Souvenirs` (mots intimes, ce que la Terre demande). Les réglages de vie et de tampon. |
+| 2. Le message terrien | Le nœud `message_terrien` : 4 lignes affichées en glyphes extraterrestres jusqu'à ce que `# decode: N` les décode. Les mots entre crochets sont les mots-clés ; s'ils meurent, ils redeviennent illisibles dans le bandeau. |
+| 3. Le déroulé | `prologue`, `accalmie_1` à `accalmie_4`, `finale`, puis une section par fin. |
+| 4. Les tests des fins | Les fonctions `lisible()` (le vaisseau comprend-il ?) et `riche()` (la Terre reçoit-elle des souvenirs ?), et l'aide `souvenirs_recus()`. |
+| 5. Les réactions | Le nœud `reponse` (ce que dit MNÉMÉ après chaque relecture), puis un nœud `mot_X` par mot avec deux répliques : `PREMIERE` (première fois qu'on le relit) et `DEUIL` (quand il meurt). |
+| Mécanique | `relire`, `corroder`, `deuils` et les fonctions `moteur_*`. À ne pas modifier, sauf pour changer les règles du jeu. |
 
-| Bloc | Ligne | Ce qu'il contient | Ce que tu peux y faire |
-| --- | --- | --- | --- |
-| `LEX` | 110 | Les 13 mots du lexique. Pour chacun : son type (`'K'` = clé du message, `'I'` = souvenir intime), sa réplique quand tu l'envoies pour la première fois (`f`), et sa réplique de deuil quand il meurt (`l`). | Réécrire les répliques, ajouter ou retirer un mot. |
-| `AGAIN` | 124 | Trois répliques courtes, quand tu renvoies un mot déjà relu. `{w}` est remplacé par le mot. | En réécrire ou en ajouter. |
-| `MSG` | 125 | Le message terrien, en 4 lignes. Les morceaux entre `{k:'…'}` sont les mots-clés : ils deviennent illisibles si le mot meurt. | Changer le message, déplacer les clés. |
-| `SCRIPT` | 129 | Le déroulé : 5 listes de lignes (prologue, puis accalmies 1 à 4). C'est ici que se trouve l'essentiel de l'histoire. | Réécrire, ajouter, retirer des lignes, changer le moment où un mot apparaît. |
-| `END` | 151 | Le titre et le résumé des 4 fins, affichés sur l'écran final. | Réécrire titres et résumés. |
+## La syntaxe dont tu as besoin
 
-Voici un mot du lexique, pour repérer la forme :
-
-```
-'pluie':{t:'I',f:'La {pluie}. De l’eau qui tombe du ciel sans que personne l’ait décidé.',l:'Tu m’avais décrit un phénomène. De l’eau, je crois.'},
-```
-
-## La syntaxe des lignes
-
-**Dans `SCRIPT`, chaque ligne est un texte entre apostrophes droites, suivi d'une virgule. Son premier caractère dit qui parle, ou ce qui se passe.** Une ligne sans préfixe est dite par MNÉMÉ.
+**Une ligne de texte simple est une réplique de MNÉMÉ.** Tout le reste se fait avec des tags (`#`) en fin de ligne et des crochets autour des mots du lexique.
 
 | Écriture | Effet à l'écran | Exemple |
 | --- | --- | --- |
-| texte sans préfixe | MNÉMÉ parle (grande police serif) | `'Gardien. Pardon de te réveiller.'` |
-| `§` au début | Narration (petite police de console) | `'§Tu retournes au cryosommeil.'` |
-| `~` au début | Réponse reçue de la Terre (cyan, italique) | `'~Venez. Nous vous attendons.'` |
-| `{mot}` | Le mot s'affiche en or. S'il est mort, il s'affiche en glyphes illisibles. | `'Tu m’as décrit la {pluie}.'` |
-| `{mot\|autre}` | Si le mot est mort, MNÉMÉ dit l'autre formulation à la place. | `'{Lise\|La petite}. La {berceuse\|chanson}.'` |
-| `+mot1,mot2` | Ajoute ces mots au lexique à l'écran (ligne invisible) | `'+pluie,mer'` |
-| `!unlock N` | Décode la ligne N du message terrien (de 0 à 3) | `'!unlock 1'` |
-| `!clock 05:20` | Change l'horloge « Pic de la tempête dans … » | `'!clock 03:50'` |
-| `!storm 0.45` | Intensité de la tempête à l'écran, de 0 à 1 | `'!storm .7'` |
-| `@loss` | MNÉMÉ pleure les mots morts depuis la dernière fois (leur réplique `l`, deux au plus) | `'@loss'` |
+| texte simple | MNÉMÉ parle (grande police serif) | `Gardien. Pardon de te réveiller.` |
+| `# narration` | Narration (police de console) | `Tu retournes au cryosommeil. # narration` |
+| `# terre` | Réponse reçue de la Terre (cyan, italique) | `Venez. Nous vous attendons. # terre` |
+| `[mot]` | Le mot s'affiche en or s'il vit, en glyphes illisibles s'il est mort | `Tu m’as décrit la [pluie].` |
+| `[mot/autre]` | Si le mot est mort, MNÉMÉ dit l'autre formulation | `[Lise/La petite]. La [berceuse/chanson].` |
+| `# ajoute: a, b` | Ces mots apparaissent dans le nuage après la ligne | `… une [berceuse]. # ajoute: Lise, berceuse` |
+| `# decode: N` | Décode la ligne N du message terrien (1 à 4) | `Je décode la première ligne. # decode: 1` |
+| `# horloge: 05:20` | L'horloge du pic (`pic` et `calme` sont des valeurs spéciales) | `# horloge: pic` |
+| `# tempete: 0.45` | Intensité de la tempête, de 0 à 1 (1.4 au pic) | `# tempete: 0.7` |
+| `# faisceaux` | Animation des deux transmissions (vaisseau et Terre) | `Je transmets. # faisceaux` |
+| `# fin: Titre` et `# resume: …` | Titre et résumé de l'écran final | voir les nœuds `fin_*` |
 
-**Trois pièges à éviter** :
+**Pour la logique, la syntaxe d'Ink suffit** :
 
-1. Une apostrophe droite `'` dans ton texte coupe la ligne en deux et bloque le jeu. Écris `’`.
-2. Un nom entre accolades doit être écrit exactement comme dans `LEX`, majuscules et accents compris (`{MNÉMÉ}`, pas `{Mnémé}`).
-3. Chaque ligne se termine par une virgule, sauf la dernière d'une liste, avant `]`.
+```ink
+{ vivants ? Lise: Elle s'appelait [Lise]. | Il y avait une petite. }   // le mot vit-il ?
+{ morts ? (Lise, berceuse): Je n'ai plus rien d'elle. }                 // les deux sont morts
+{ envoyes ? venez: Tu as choisi « venez ». }                            // relu à l'instant
+{ LIST_COUNT(vivants ^ LIST_ALL(Souvenirs)) >= 3: … }                   // compter
+```
+
+Les listes à connaître : `vivants` (mots en vie), `morts` (tous les morts), `morts_recents` (morts depuis la dernière accalmie), `envoyes` (mots de la dernière relecture), `deja_dits` (mots dont la réplique `PREMIERE` a déjà été dite).
+
+**Trois pièges** :
+
+1. Dans une ligne de texte, `{`, `}`, `|`, `#` et `//` ont un sens pour Ink. Pour écrire une alternative de mot, utilise `[mot/autre]`, pas `{mot|autre}`.
+2. Un mot entre crochets doit exister dans `LIST Cles` ou `LIST Souvenirs`. Les majuscules ne comptent pas (`[Venez]` = `venez`), les accents si.
+3. Dans `{ … }`, les noms de listes et de mots s'écrivent sans crochets : `{ vivants ? Lise: … }`.
 
 ## Recettes
 
-**Réécrire une réplique** : cherche une phrase du jeu dans le fichier (Ctrl+F ou Cmd+F), remplace-la, garde les apostrophes droites autour.
+**Réécrire une réplique** : cherche la phrase dans Inky (Ctrl+F ou Cmd+F) et remplace-la. Pas de guillemets ni de virgules à respecter.
 
-**Ajouter une ligne à une accalmie** : dans `SCRIPT`, repère la liste de l'accalmie (la 2e liste est l'accalmie 1, et ainsi de suite). Insère ta ligne entre deux lignes existantes, avec sa virgule. Le joueur la verra dans cet ordre.
+**Répondre à une combinaison de mots** : dans le nœud `reponse`, avant la ligne `-> reactions(envoyes) ->`, ajoute par exemple :
 
-**Changer le moment où un mot apparaît** : déplace sa ligne `'+mot'` dans une autre accalmie. Pense à déplacer aussi la phrase qui l'introduit.
+```ink
+{ envoyes ? (Lise, berceuse):
+    Tu me fais relire [Lise] et sa [berceuse] ensemble. Je crois que tu t'en souviens, un peu.
+    ~ deja_dits += (Lise, berceuse)
+    -> fin_reponse
+}
+```
 
-**Ajouter un mot** :
+`-> fin_reponse` saute les réactions mot par mot ; sans lui, elles suivent ta réplique. La ligne `deja_dits += …` évite que les répliques `PREMIERE` de ces mots reviennent plus tard.
 
-1. Dans `LEX`, copie la ligne d'un mot du même type et change le mot, sa réplique `f` et sa réplique `l`.
-2. Dans `SCRIPT`, ajoute `'+tonmot'` au moment où il doit apparaître, juste après une phrase qui le cite entre accolades.
-3. Si c'est une clé du message (`t:'K'`), place-la aussi dans `MSG` sous la forme `{k:'tonmot'}`.
-4. Préviens-moi : les compteurs de l'écran final (« 7 clés », « 5 souvenirs ») sont écrits en dur et doivent suivre.
+**Ajouter un mot** : ajoute-le à `LIST Cles` ou `LIST Souvenirs`, écris son nœud `mot_X(moment)` sur le modèle des autres (une réplique `PREMIERE`, une `DEUIL`), ajoute une ligne dans `fiche`, puis fais-le apparaître avec `# ajoute: X` sur une ligne du déroulé. Pour un mot-clé, place-le entre crochets dans `message_terrien`.
 
-**Changer une fin** : le titre et le résumé se changent dans `END`. Les répliques de l'épilogue (journal du vaisseau, réponse de la Terre, derniers mots de MNÉMÉ) sont dans la fonction `finale`, au milieu du code. Envoie-moi le texte voulu, fin par fin, et je l'intègre.
+**Ajouter une accalmie** : copie un nœud `accalmie_N`, renomme-le, garde les trois appels `-> deuils ->`, `-> relire ->` et `-> corroder ->`, et fais pointer l'accalmie précédente vers lui.
 
-**Rendre le jeu moins cryptique** : les leviers les plus simples sont ici. Ajoute une ligne de narration `§` après chaque `!unlock` pour dire en clair ce que la ligne vient d'apprendre. Réécris aussi les répliques `f` des clés pour qu'elles expliquent pourquoi le mot compte pour le vaisseau.
+**Changer une fin** : réécris le nœud `fin_*`. Pour changer ce qui y mène, modifie `lisible()`, `riche()` ou l'aiguillage au bas de `finale`. Tu peux créer d'autres fins : un nœud qui se termine par `# fin: …`, `# resume: …` et `-> END`.
 
-## Tester et publier
+**Ajouter un vrai choix de réplique** : un choix Ink ordinaire (`* [Lui mentir]` / `* [Lui dire la vérité]`) s'affiche en boutons sous la parole de MNÉMÉ. Seuls les choix nommés exactement « tampon » et « corrosion » sont réservés au moteur.
 
-1. **Garde une copie** du fichier d'origine avant de commencer.
-2. **Teste** : double-clique sur `index.html`, il s'ouvre dans ton navigateur et le jeu tourne sans Internet (seules les polices viennent d'Internet). Après chaque modification, enregistre puis recharge la page.
-3. **Si l'écran reste noir ou que « Se réveiller » ne fait rien**, c'est presque toujours une apostrophe droite ou une virgule oubliée. Appuie sur F12, onglet Console : la ligne fautive y est indiquée.
-4. **Publier** : dépose ton fichier modifié dans le projet, ou colle-moi tes changements. Je vérifie que tout fonctionne, puis je mets à jour le lien du prototype.
+## Vérifier son texte
+
+`node outils/simuler.js` joue 2 000 parties au hasard avec les règles du jeu, puis affiche la répartition des fins, les fins jamais atteintes et les erreurs repérées (mot entre crochets absent du lexique, `# ajoute` d'un mot inconnu, erreur Ink). Deux variantes :
+
+- `node outils/simuler.js --lire` : une partie au hasard, en transcription complète, pour relire le texte d'une traite.
+- `node outils/simuler.js --plan "MNÉMÉ|descendants,Lise,berceuse|Ithaque,avant,pluie|venez,changé,oublier"` : une partie avec ces relectures, accalmie par accalmie (ce plan mène aux Retrouvailles).
+
+Avant la première utilisation : `cd outils && npm install` (Node.js requis).
+
+## Où sont les choses
+
+| Chemin | Rôle |
+| --- | --- |
+| `histoire/signal-residuel.ink` | L'histoire. Le seul fichier à éditer pour le texte. |
+| `jeu/index.html` | Le moteur : tempête WebGL, nuage de mots, corrosion, son. Contient une copie de l'histoire pour fonctionner sans serveur. |
+| `jeu/lib/ink-full.js` | inkjs 2.4.0 (licence MIT), qui compile et joue l'Ink dans le navigateur. |
+| `outils/integrer-histoire.js` | Vérifie l'histoire et la recopie dans `jeu/index.html`. |
+| `outils/simuler.js` | Simule des parties pour vérifier les fins et le texte. |
+| `prototypes/v1`, `prototypes/v2` | Les anciens prototypes, texte codé en dur, gardés pour mémoire. |
+
+Si `jeu/index.html` est servi par un serveur web local depuis la racine du dépôt (par exemple `npx serve .`), il lit directement `histoire/signal-residuel.ink` : il suffit de recharger la page après chaque modification.

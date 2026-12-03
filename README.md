@@ -6,16 +6,26 @@ Jeu narratif de SF intimiste, pour mobile et PC, en français. Une tempête de p
 
 | Chemin | Ce que c’est |
 | --- | --- |
-| `prototypes/v2/index.html` | Prototype actuel (environ 15 min) : tempête en WebGL, message terrien en glyphes, 4 fins. |
-| `prototypes/v1/index.html` | Premier prototype de la boucle de jeu (texte provisoire). |
+| `histoire/signal-residuel.ink` | **Toute l’histoire**, en Ink : texte, lexique, message terrien, réactions, deuils, fins. Texte actuel provisoire (repris de la v2). |
+| `jeu/index.html` | Le jeu : moteur qui lit l’histoire Ink (tempête en WebGL, nuage de mots, corrosion, son). |
+| `outils/` | `integrer-histoire.js` (recopie l’histoire dans le jeu après vérification) et `simuler.js` (simule des parties : fins atteignables, erreurs). |
 | `docs/01-document-de-conception.md` | Document de conception initial : pitch, mécanique, direction visuelle, technique, périmètre du PoC. |
-| `docs/02-direction-narrative.md` | Nouvelle direction narrative (itération 2), validée. |
-| `docs/03-guide-edition-texte.md` | Comment éditer le texte, les mots, le message et les fins du prototype v2. |
+| `docs/02-direction-narrative.md` | Direction narrative de l’itération 2, validée. |
+| `docs/03-guide-edition-texte.md` | Comment écrire l’histoire en Ink : syntaxe, tags, recettes, vérifications. |
+| `prototypes/v1`, `prototypes/v2` | Anciens prototypes, texte codé en dur, gardés pour mémoire. |
 
 ## Jouer
 
-Ouvre `prototypes/v2/index.html` dans un navigateur. Chaque prototype tient dans un seul fichier HTML, sans dépendance à installer (seules les polices viennent de Google Fonts). Le son est généré dans le navigateur.
+Ouvre `jeu/index.html` dans un navigateur. Aucune installation : inkjs est fourni dans `jeu/lib/`, seules les polices viennent de Google Fonts. L’écran titre permet de charger un autre fichier `.ink` pour tester une version de l’histoire.
 
-## Éditer le texte
+## Écrire
 
-Tout le texte du prototype v2 est dans le bloc `// ---------- données` de `prototypes/v2/index.html`. Le guide `docs/03-guide-edition-texte.md` en explique la syntaxe.
+Édite `histoire/signal-residuel.ink`, idéalement avec [Inky](https://github.com/inkle/inky/releases). Puis :
+
+```sh
+cd outils && npm install          # une seule fois
+node simuler.js                   # vérifier les fins et le texte
+node integrer-histoire.js         # recopier l’histoire dans jeu/index.html
+```
+
+Le détail est dans `docs/03-guide-edition-texte.md`.
