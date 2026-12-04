@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- Fichier fabriqué par « npm run construire » à partir de src/ et de histoire/. Ne pas le modifier à la main. -->
 <html lang="fr">
 <head>
 <meta charset="utf-8">
@@ -10,94 +11,573 @@
 <script>window.inkjs||document.write('<script src="https://cdn.jsdelivr.net/npm/inkjs@2.4.0/dist/ink-full.js"><\/script>')</script>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* VOICE: hard SF intime ; peu de couleurs, du noir, de la précision.
+/* Styles communs : couleurs, police, boutons, animations.
+   VOICE: hard SF intime ; peu de couleurs, du noir, de la précision.
    IDEA: le pupitre d'un relais interstellaire pendant une tempête de protons.
    PICTURE: la naine brune en shader, la tempête qui balaie l'écran, MNÉMÉ en nuage de lumière, le message terrien en glyphes.
    COLOUR and TYPE: noir spatial, or pâle pour MNÉMÉ, cyan pour le joueur, rouille pour la corrosion ; Cormorant pour sa voix, Plex Mono pour l'instrument.
    LAYOUT: une colonne : en-tête, bandeau du message, cœur (MNÉMÉ + parole), lexique, tampon blindé. */
-:root{color-scheme:dark;--bg:#030508;--ink:#d8d3c6;--gold:#ffcf8a;--cy:#9fe7f5;--rust:#c2553f;--dim:#6f6d68;--line:#1b2027}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Mono",ui-monospace,monospace;overflow:hidden;-webkit-tap-highlight-color:transparent}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
-#gl{z-index:0}#fx{z-index:3;pointer-events:none}
-#app{position:relative;z-index:2;height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;max-width:860px;margin:0 auto;padding:max(8px,env(safe-area-inset-top)) 16px max(10px,env(safe-area-inset-bottom))}
-header{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:var(--dim)}
-#clock b{color:var(--ink);font-weight:500}#clock.hot b{color:var(--rust)}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-button:focus-visible{outline:2px solid var(--cy);outline-offset:3px;border-radius:6px}
-#mute{min-height:40px;min-width:40px;color:var(--dim)}
-.lab{font-size:11px;color:var(--dim);margin-bottom:4px}
-#msg{max-height:36vh;overflow:auto;overscroll-behavior:contain;padding:8px 12px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(3,5,8,.55);backdrop-filter:blur(3px)}
-#lines p{margin:0;font-size:13px;line-height:1.65;color:#8f9aa6}
-#lines p.on{color:var(--ink)}
-#lines .wd{white-space:nowrap}#lines .c{display:inline-block}
-#lines .k{color:var(--gold)}
-#lines .dead{color:var(--rust)}
-#lines .flash{animation:flash 1.2s ease-out}
-.gc{display:inline-block;width:.62em;height:1.05em;vertical-align:-.2em}
-.gc svg{width:100%;height:100%;stroke:currentColor;fill:none;stroke-width:.9;stroke-linecap:round;stroke-linejoin:round}
-#lines p:not(.on) .gc{opacity:.55}
-#core{position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:6px 2px 6px;cursor:pointer}
-#you{font-size:13px;color:var(--cy);min-height:1.4em;opacity:.9}
-#speech{font:500 clamp(20px,3.3vw,26px)/1.32 "Cormorant Garamond",Georgia,serif;color:#f3ead8;min-height:3.9em;text-wrap:pretty;text-shadow:0 0 18px rgba(3,5,8,.9),0 0 4px rgba(3,5,8,.9)}
-#speech.narr{font:400 14px/1.6 "IBM Plex Mono",monospace;color:#9aa3ad}
-#speech.reply{color:var(--cy);font-style:italic}
-#speech .kw{color:var(--gold)}
-#speech .lost{color:var(--rust)}
-#next{font-size:12px;color:var(--dim);min-height:18px;margin-top:4px;opacity:0;transition:opacity .3s}
-#next.on{opacity:1;animation:blink 1.6s infinite}#next.hint{opacity:1;color:var(--cy);animation:none}
-#cloud{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:6px 8px;min-height:96px;max-height:30vh;overflow:auto;padding:10px 0}
-#cloud.locked .w{cursor:help}
-#prov{font-size:12px;color:var(--dim);text-align:center;min-height:1.2em;margin-top:4px;transition:opacity .3s}#prov b{color:var(--gold);font-weight:500}
-.w{position:relative;min-height:40px;padding:6px 13px;border-radius:20px;border:1px solid rgba(255,207,138,.28);color:var(--gold);background:rgba(255,207,138,.06);font-size:15px;transition:opacity .5s,transform .3s,background .2s,border-color .2s,box-shadow .3s;letter-spacing:.01em}
-.w.i{font:500 18px/1 "Cormorant Garamond",serif;padding:8px 14px 9px}
-.w .gc{color:var(--rust)}
-.w[data-v="3"]{box-shadow:0 0 14px rgba(255,207,138,.18)}
-.w[data-v="1"]{border-style:dashed;border-color:rgba(194,85,63,.7);opacity:.82}
-.w.sel{background:rgba(159,231,245,.14);border-color:var(--cy);color:var(--cy);opacity:1;border-style:solid}
-.w.new{animation:arrive 1.1s ease-out}
-.w.dying{animation:shake .4s linear 2;border-color:var(--rust);color:var(--rust)}
-.w.gone{opacity:0;transform:scale(.8)}
-#tx{display:flex;gap:8px;align-items:flex-end;padding-top:8px;border-top:1px solid var(--line)}
-#buf{flex:1}
-#slots{display:flex;gap:6px}
-.slot{min-height:44px;flex:1;border:1px dashed #2b333d;border-radius:10px;color:var(--cy);font-size:14px;padding:0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.slot:empty::after{content:"·";color:#2b333d}
-#send{min-height:44px;padding:0 14px;border-radius:10px;background:var(--cy);color:#04161a;font-weight:500}
-#send:disabled{background:#141a21;color:#4a525c;cursor:default}
-.ov{position:fixed;inset:0;z-index:8;display:grid;place-items:center;padding:24px;background:rgba(3,5,8,.9);backdrop-filter:blur(6px);text-align:center;overflow:auto}
-.ov[hidden]{display:none}
-.ov h1{font:500 clamp(40px,8vw,66px)/1.05 "Cormorant Garamond",serif;margin:0 0 14px;color:#f3ead8}
-.ov p{max-width:35em;margin:0 auto 10px}
-.ov small{display:block;color:var(--dim);margin-top:16px;font-size:12px}
-.big{margin-top:18px;min-height:48px;padding:0 26px;border:1px solid var(--gold);border-radius:24px;color:var(--gold);font-size:16px}
-.big:hover{background:rgba(255,207,138,.1)}
-#tr{display:grid;gap:12px;margin:14px auto 0;max-width:36em;text-align:left;font-size:13px}
-#tr div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-#tr b{display:block;font-weight:500;color:var(--dim);margin-bottom:4px}
-#choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-#choices:empty{display:none}
-.ch{min-height:44px;padding:6px 16px;border:1px solid var(--cy);border-radius:22px;color:var(--cy);font-size:14px;text-align:left}
-.ch:hover{background:rgba(159,231,245,.1)}
-#go:disabled{opacity:.35;cursor:default}
-.load{display:inline-flex;align-items:center;gap:8px;margin-top:12px;min-height:44px;padding:0 16px;border:1px dashed #2b333d;border-radius:22px;color:var(--dim);font-size:12px;cursor:pointer}
-.load:hover{color:var(--ink);border-color:var(--dim)}
-.load input{position:absolute;width:1px;height:1px;opacity:0}
-#src{display:block;color:var(--dim);font-size:11px;margin-top:8px}
-#err{position:fixed;z-index:20;left:50%;top:16px;transform:translateX(-50%);width:min(680px,calc(100% - 24px));max-height:70vh;overflow:auto;background:#140c0b;border:1px solid var(--rust);border-radius:10px;padding:12px 16px;font-size:13px}
-#err[hidden]{display:none}
-#err h2{font:500 14px "IBM Plex Mono",monospace;color:#f0a493;margin:0 36px 8px 0}
-#err ul{margin:0;padding-left:18px}#err li{margin:4px 0}#err b{color:#f0a493;font-weight:500}
-#errX{position:absolute;right:6px;top:4px;min-width:40px;min-height:40px;color:var(--dim);font-size:18px}
-.w.perm{border-style:double;border-width:3px}
-#ajout{font-size:13px;line-height:1.6;color:var(--cy)}#ajout:empty{display:none}#ajout p{margin:4px 0 0}
-@keyframes arrive{from{opacity:0;transform:scale(.5);filter:blur(6px)}}
-@keyframes blink{50%{opacity:.35}}
-@keyframes shake{25%{transform:translate(-2px,1px)}75%{transform:translate(2px,-1px)}}
-@keyframes flash{0%{color:#fff;text-shadow:0 0 12px var(--rust)}}
-@media(prefers-reduced-motion:reduce){#next.on,.w.new,.w.dying{animation:none}}
-@media(max-width:600px){#app{padding-inline:10px}#msg{max-height:27vh}header>span:first-child{display:none}#lines p{font-size:12px;line-height:1.55}#cloud{max-height:28vh}.w{font-size:14px;padding:5px 11px}.w.i{font-size:17px}}
+:root {
+  color-scheme: dark;
+  --bg: #030508;
+  --ink: #d8d3c6;
+  --gold: #ffcf8a;
+  --cy: #9fe7f5;
+  --rust: #c2553f;
+  --dim: #6f6d68;
+  --line: #1b2027;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html,
+body {
+  height: 100%;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    15px/1.5 'IBM Plex Mono',
+    ui-monospace,
+    monospace;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#gl {
+  z-index: 0;
+}
+#fx {
+  z-index: 3;
+  pointer-events: none;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+button:focus-visible {
+  outline: 2px solid var(--cy);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+    filter: blur(6px);
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes shake {
+  25% {
+    transform: translate(-2px, 1px);
+  }
+  75% {
+    transform: translate(2px, -1px);
+  }
+}
+@keyframes flash {
+  0% {
+    color: #fff;
+    text-shadow: 0 0 12px var(--rust);
+  }
+}
+/* L'écran de jeu : en-tête, message de la Terre, parole de MNÉMÉ, nuage de mots, tampon blindé. */
+#app {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: max(8px, env(safe-area-inset-top)) 16px max(10px, env(safe-area-inset-bottom));
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--dim);
+}
+#clock b {
+  color: var(--ink);
+  font-weight: 500;
+}
+#clock.hot b {
+  color: var(--rust);
+}
+#mute {
+  min-height: 40px;
+  min-width: 40px;
+  color: var(--dim);
+}
+.lab {
+  font-size: 11px;
+  color: var(--dim);
+  margin-bottom: 4px;
+}
+#msg {
+  max-height: 36vh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 8px 12px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(3, 5, 8, 0.55);
+  backdrop-filter: blur(3px);
+}
+#lines p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: #8f9aa6;
+}
+#lines p.on {
+  color: var(--ink);
+}
+#lines .wd {
+  white-space: nowrap;
+}
+#lines .c {
+  display: inline-block;
+}
+#lines .k {
+  color: var(--gold);
+}
+#lines .dead {
+  color: var(--rust);
+}
+#lines .flash {
+  animation: flash 1.2s ease-out;
+}
+.gc {
+  display: inline-block;
+  width: 0.62em;
+  height: 1.05em;
+  vertical-align: -0.2em;
+}
+.gc svg {
+  width: 100%;
+  height: 100%;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#lines p:not(.on) .gc {
+  opacity: 0.55;
+}
+#core {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 6px 2px 6px;
+  cursor: pointer;
+}
+#you {
+  font-size: 13px;
+  color: var(--cy);
+  min-height: 1.4em;
+  opacity: 0.9;
+}
+#speech {
+  font:
+    500 clamp(20px, 3.3vw, 26px)/1.32 'Cormorant Garamond',
+    Georgia,
+    serif;
+  color: #f3ead8;
+  min-height: 3.9em;
+  text-wrap: pretty;
+  text-shadow:
+    0 0 18px rgba(3, 5, 8, 0.9),
+    0 0 4px rgba(3, 5, 8, 0.9);
+}
+#speech.narr {
+  font:
+    400 14px/1.6 'IBM Plex Mono',
+    monospace;
+  color: #9aa3ad;
+}
+#speech.reply {
+  color: var(--cy);
+  font-style: italic;
+}
+#speech .kw {
+  color: var(--gold);
+}
+#speech .lost {
+  color: var(--rust);
+}
+#next {
+  font-size: 12px;
+  color: var(--dim);
+  min-height: 18px;
+  margin-top: 4px;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+#next.on {
+  opacity: 1;
+  animation: blink 1.6s infinite;
+}
+#next.hint {
+  opacity: 1;
+  color: var(--cy);
+  animation: none;
+}
+#cloud {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  gap: 6px 8px;
+  min-height: 96px;
+  max-height: 30vh;
+  overflow: auto;
+  padding: 10px 0;
+}
+#cloud.locked .w {
+  cursor: help;
+}
+#prov {
+  font-size: 12px;
+  color: var(--dim);
+  text-align: center;
+  min-height: 1.2em;
+  margin-top: 4px;
+  transition: opacity 0.3s;
+}
+#prov b {
+  color: var(--gold);
+  font-weight: 500;
+}
+.w {
+  position: relative;
+  min-height: 40px;
+  padding: 6px 13px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 207, 138, 0.28);
+  color: var(--gold);
+  background: rgba(255, 207, 138, 0.06);
+  font-size: 15px;
+  transition:
+    opacity 0.5s,
+    transform 0.3s,
+    background 0.2s,
+    border-color 0.2s,
+    box-shadow 0.3s;
+  letter-spacing: 0.01em;
+}
+.w.i {
+  font:
+    500 18px/1 'Cormorant Garamond',
+    serif;
+  padding: 8px 14px 9px;
+}
+.w .gc {
+  color: var(--rust);
+}
+.w[data-v='3'] {
+  box-shadow: 0 0 14px rgba(255, 207, 138, 0.18);
+}
+.w[data-v='1'] {
+  border-style: dashed;
+  border-color: rgba(194, 85, 63, 0.7);
+  opacity: 0.82;
+}
+.w.sel {
+  background: rgba(159, 231, 245, 0.14);
+  border-color: var(--cy);
+  color: var(--cy);
+  opacity: 1;
+  border-style: solid;
+}
+.w.new {
+  animation: arrive 1.1s ease-out;
+}
+.w.dying {
+  animation: shake 0.4s linear 2;
+  border-color: var(--rust);
+  color: var(--rust);
+}
+.w.gone {
+  opacity: 0;
+  transform: scale(0.8);
+}
+.w.perm {
+  border-style: double;
+  border-width: 3px;
+}
+#tx {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+#buf {
+  flex: 1;
+}
+#slots {
+  display: flex;
+  gap: 6px;
+}
+.slot {
+  min-height: 44px;
+  flex: 1;
+  border: 1px dashed #2b333d;
+  border-radius: 10px;
+  color: var(--cy);
+  font-size: 14px;
+  padding: 0 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.slot:empty::after {
+  content: '·';
+  color: #2b333d;
+}
+#send {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--cy);
+  color: #04161a;
+  font-weight: 500;
+}
+#send:disabled {
+  background: #141a21;
+  color: #4a525c;
+  cursor: default;
+}
+#choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+#choices:empty {
+  display: none;
+}
+.ch {
+  min-height: 44px;
+  padding: 6px 16px;
+  border: 1px solid var(--cy);
+  border-radius: 22px;
+  color: var(--cy);
+  font-size: 14px;
+  text-align: left;
+}
+.ch:hover {
+  background: rgba(159, 231, 245, 0.1);
+}
+#ajout {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--cy);
+}
+#ajout:empty {
+  display: none;
+}
+#ajout p {
+  margin: 4px 0 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  #next.on,
+  .w.new,
+  .w.dying {
+    animation: none;
+  }
+}
+/* Téléphone */
+@media (max-width: 600px) {
+  #app {
+    padding-inline: 10px;
+  }
+  #msg {
+    max-height: 27vh;
+  }
+  header > span:first-child {
+    display: none;
+  }
+  #lines p {
+    font-size: 12px;
+    line-height: 1.55;
+  }
+  #cloud {
+    max-height: 28vh;
+  }
+  .w {
+    font-size: 14px;
+    padding: 5px 11px;
+  }
+  .w.i {
+    font-size: 17px;
+  }
+}
+/* Les écrans par-dessus le jeu : titre, fin, message d'erreur. */
+.ov {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(3, 5, 8, 0.9);
+  backdrop-filter: blur(6px);
+  text-align: center;
+  overflow: auto;
+}
+.ov[hidden] {
+  display: none;
+}
+.ov h1 {
+  font:
+    500 clamp(40px, 8vw, 66px)/1.05 'Cormorant Garamond',
+    serif;
+  margin: 0 0 14px;
+  color: #f3ead8;
+}
+.ov p {
+  max-width: 35em;
+  margin: 0 auto 10px;
+}
+.ov small {
+  display: block;
+  color: var(--dim);
+  margin-top: 16px;
+  font-size: 12px;
+}
+.big {
+  margin-top: 18px;
+  min-height: 48px;
+  padding: 0 26px;
+  border: 1px solid var(--gold);
+  border-radius: 24px;
+  color: var(--gold);
+  font-size: 16px;
+}
+.big:hover {
+  background: rgba(255, 207, 138, 0.1);
+}
+#tr {
+  display: grid;
+  gap: 12px;
+  margin: 14px auto 0;
+  max-width: 36em;
+  text-align: left;
+  font-size: 13px;
+}
+#tr div {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+#tr b {
+  display: block;
+  font-weight: 500;
+  color: var(--dim);
+  margin-bottom: 4px;
+}
+#go:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.load {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px dashed #2b333d;
+  border-radius: 22px;
+  color: var(--dim);
+  font-size: 12px;
+  cursor: pointer;
+}
+.load:hover {
+  color: var(--ink);
+  border-color: var(--dim);
+}
+.load input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+#src {
+  display: block;
+  color: var(--dim);
+  font-size: 11px;
+  margin-top: 8px;
+}
+#err {
+  position: fixed;
+  z-index: 20;
+  left: 50%;
+  top: 16px;
+  transform: translateX(-50%);
+  width: min(680px, calc(100% - 24px));
+  max-height: 70vh;
+  overflow: auto;
+  background: #140c0b;
+  border: 1px solid var(--rust);
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 13px;
+}
+#err[hidden] {
+  display: none;
+}
+#err h2 {
+  font:
+    500 14px 'IBM Plex Mono',
+    monospace;
+  color: #f0a493;
+  margin: 0 36px 8px 0;
+}
+#err ul {
+  margin: 0;
+  padding-left: 18px;
+}
+#err li {
+  margin: 4px 0;
+}
+#err b {
+  color: #f0a493;
+  font-weight: 500;
+}
+#errX {
+  position: absolute;
+  right: 6px;
+  top: 4px;
+  min-width: 40px;
+  min-height: 40px;
+  color: var(--dim);
+  font-size: 18px;
+}
 </style>
 </head>
 <body>
@@ -125,7 +605,6 @@ button:focus-visible{outline:2px solid var(--cy);outline-offset:3px;border-radiu
 </div></div>
 <div id="err" role="alert" hidden><button id="errX" aria-label="Fermer">×</button><h2 id="errT"></h2><ul id="errL"></ul></div>
 <script type="text/x-ink" id="histoire">
-// HISTOIRE:DEBUT (ne pas éditer ici : outils/integrer-histoire.js recopie histoire/signal-residuel.ink)
 // =====================================================================
 //  SIGNAL RÉSIDUEL — l’histoire : « Le témoin »
 //  Ce fichier contient tout le texte du jeu : lexique, base du rapport,
@@ -1152,188 +1631,547 @@ Mira et toi rentrez en vingt. # narration
     ~ return m
 }
 ~ return trouver(nom, l - m)
-// HISTOIRE:FIN
 </script>
 <script>
-{
-const $=s=>document.querySelector(s),wait=ms=>new Promise(r=>setTimeout(r,ms));
-// ---------- histoire Ink
-// Tout le texte vit dans histoire/signal-residuel.ink. Ce moteur ne fait qu'afficher ce qu'Ink raconte,
-// gérer le nuage de mots et la corrosion, et renvoyer les choix du joueur à Ink.
-const INK_URL='../histoire/signal-residuel.ink';
-let storyJson=null,story=null,storyName='';
-let LEXK=[],LEXI=[],VIE0=2,VIE1=3,TAMPON=3,MSG=[];
-const norm=s=>String(s).normalize('NFC').trim();
-function lexKey(w){w=norm(w).toLowerCase();for(const k of LEXK.concat(LEXI))if(k.toLowerCase()===w)return k;return null;}
-function compileInk(src){src=src.replace(/^﻿/,'');
- if(/^\s*\{/.test(src)){new inkjs.Story(src);return src;}
- const errs=[],warns=[];const opts=new inkjs.CompilerOptions(null,[],false,(m,t)=>(t===2?errs:warns).push(m));let s=null;
- try{s=new inkjs.Compiler(src,opts).Compile();}catch(e){if(!errs.length)errs.push(String(e&&e.message||e));}
- if(warns.length)console.warn(warns.join('\n'));if(errs.length||!s)throw{ink:errs};return s.ToJson();}
-function newStory(){const s=new inkjs.Story(storyJson);s.onError=(m,t)=>{if(t===2)showErr('Erreur pendant la partie',[m]);else console.warn(m);};return s;}
-function loadStory(src,name){storyJson=compileInk(src);const s=newStory();
- const split=x=>String(x||'').split(',').map(norm).filter(Boolean);
- LEXK=split(s.EvaluateFunction('moteur_cles'));LEXI=split(s.EvaluateFunction('moteur_souvenirs'));
- const v=s.variablesState,num=(k,d)=>{const x=+v.$(k);return isFinite(x)&&x>0?x:d;};VIE0=num('vie_initiale',2);VIE1=num('vie_relu',3);TAMPON=Math.min(6,num('taille_tampon',3));
- PERM=new Set();try{split(s.EvaluateFunction('moteur_permanents')).forEach(w=>PERM.add(w));}catch(e){}
- MSG=[];try{s.ChoosePathString('message_terrien');while(s.canContinue){const t=s.Continue().trim();if(t)MSG.push(msgSegs(t));}}catch(e){console.warn('message_terrien',e);}
- storyName=name;habiller(s.globalTags||[]);}
-// Habillage : tags globaux en tête du fichier Ink (titre, lieu, bandeau, horloge_*, pitch, regle, bouton, mention, mention_fin).
-let LIB={};
-function habiller(tags){const H={};for(const[k,v]of tagsOf(tags))(H[k]=H[k]||[]).push(v);const one=(k,d)=>H[k]?H[k][0]:d;
- decor=(one('decor','naine')||'').toLowerCase();LIB={tampon:one('tampon',''),relire:one('bouton_relire','Relire'),sceller:one('bouton_sceller','Sceller'),avant:one('horloge_avant','Pic de la tempête dans'),pic:one('horloge_pic','Pic de la tempête'),calme:one('horloge_calme','Tempête passée')};
- const titre=one('titre','Signal Résiduel');document.title=titre;$('#sT').textContent=titre;
- $('#lieu').textContent=one('lieu','');$('#bandeau').textContent=one('bandeau','');$('#msg').hidden=!MSG.length;
- $('#sP').innerHTML=(H.pitch||[]).concat(H.regle||[]).map(t=>`<p>${esc(t)}</p>`).join('');
- $('#go').textContent=one('bouton','Commencer');$('#sM').textContent=one('mention','');$('#eM').textContent=one('mention_fin','');}
-function msgSegs(t){const out=[];t.replace(/\[([^\]\/]+)(?:\/[^\]]*)?\]|[^\[]+|\[/g,(m,w)=>{if(w===undefined){out.push(m);return;}const k=lexKey(w);out.push(k?{k,d:w}:w);});return out;}
-function showErr(title,list){$('#errT').textContent=title;$('#errL').innerHTML=list.map(m=>{const l=String(m).match(/line (\d+)/);
- return `<li>${l?`<b>ligne ${l[1]}</b> `:''}${esc(String(m).replace(/^(ERROR|WARNING|RUNTIME ERROR):\s*(line \d+:\s*)?/,''))}</li>`;}).join('');$('#err').hidden=false;}
-function useSource(src,name){try{loadStory(src,name);$('#src').textContent='Histoire : '+name+' · '+(LEXK.length+LEXI.length)+' mots';$('#go').disabled=false;$('#err').hidden=true;reset();return true;}
- catch(e){$('#go').disabled=true;$('#src').textContent='Histoire : '+name+' · ne compile pas';showErr('L’histoire ne compile pas : '+name,e&&e.ink?e.ink:[String(e&&e.message||e)]);return false;}}
-async function boot(){if(typeof inkjs==='undefined'){showErr('Moteur Ink introuvable',['La bibliothèque inkjs n’a pas pu être chargée (connexion ?).']);return;}
- let src=null,name='';
- if(/^https?:/.test(location.protocol)){try{const r=await fetch(INK_URL,{cache:'no-store'});if(r.ok){const t=await r.text();if(/LIST\s+Cles/.test(t)){src=t;name='histoire/signal-residuel.ink';}}}catch(e){}}
- if(!src){src=$('#histoire').textContent;name='version intégrée';}
- useSource(src,name);}
-$('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;useSource(await f.text(),f.name);e.target.value='';};
-$('#errX').onclick=()=>{$('#err').hidden=true;};
+(() => {
+  // src/utilitaires.js
+  var $ = (selecteur) => document.querySelector(selecteur);
+  var attendre = (ms) => new Promise((r) => setTimeout(r, ms));
+  var ENTITES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+  var echapper = (s) => String(s).replace(/[&<>"']/g, (c) => ENTITES[c]);
 
-// ---------- glyphes terriens générés
-const GC={};
-function glyph(ch){const b=ch.normalize('NFD')[0].toLowerCase();if(!/[a-z]/.test(b))return null;const acc=ch!==b&&ch.toLowerCase()!==b;
- const key=b+(acc?'+':'');if(GC[key])return GC[key];let s=b.charCodeAt(0)*9301+49297+(acc?77:0);const R=()=>(s=(s*16807)%2147483647)/2147483647;
- const P=[];for(let y=0;y<4;y++)for(let x=0;x<3;x++)P.push([1+x*2,1.2+y*2.55]);let d='',cur=Math.floor(R()*12);
- const n=2+Math.floor(R()*3);for(let i=0;i<n;i++){const a=P[cur];let nx;do{nx=Math.floor(R()*12);}while(nx===cur);const c=P[nx];
-  d+=R()<.35?`M${a[0]} ${a[1]}Q${(a[0]+c[0])/2+(R()-.5)*3} ${(a[1]+c[1])/2} ${c[0]} ${c[1]}`:`M${a[0]} ${a[1]}L${c[0]} ${c[1]}`;cur=R()<.6?nx:Math.floor(R()*12);}
- if(R()<.4||acc){const p=P[Math.floor(R()*12)];d+=`M${p[0]} ${p[1]-.6}v.1`;}
- return GC[key]=`<span class="gc"><svg viewBox="0 0 6 10"><path d="${d}"/></svg></span>`;}
-const gword=w=>[...w].map(c=>glyph(c)||c).join('');
-// ---------- état
-let W={},cloud=[],sel=[],lost=[],phase,energie=1,energieF=1,decor='naine',PERM=new Set(),consigne='',storm=.1,flare=0,selfF=1,selfT=1,muted=false,talk=0,peakNow=false;
-const sp=$('#speech'),nx=$('#next'),cloudEl=$('#cloud'),linesEl=$('#lines');
-function reset(){W={};for(const k of LEXK)W[k]={w:k,t:'K',v:PERM.has(k)?VIE1:VIE0,alive:true,in:false,el:null};for(const k of LEXI)W[k]={w:k,t:'I',v:PERM.has(k)?VIE1:VIE0,alive:true,in:false,el:null};
- cloud=[];sel=[];lost=[];$('#prov').innerHTML='';peakNow=false;energie=1;consigne='';$('#ajout').innerHTML='';storm=decor==='glace'?0:.1;selfF=selfT=1;cloudEl.innerHTML='';$('#you').textContent='';sp.textContent='';$('#choices').innerHTML='';
- $('#slots').innerHTML=Array.from({length:TAMPON},(_,i)=>`<button class="slot" data-i="${i}"></button>`).join('');
- document.querySelectorAll('.slot').forEach(s=>s.onclick=()=>{const o=sel[+s.dataset.i];if(o)pick(o);});
- $('#buf .lab').textContent=LIB.tampon||`Tampon blindé · ${TAMPON>1?'les mots posés ici sont relus':'le mot posé ici est relu'} et réparé${TAMPON>1?'s':''}`;
- buildMsg();renderSlots();setClock('06:00');}
-function setClock(t){$('#clock').innerHTML=t==='pic'?`<b>${esc(LIB.pic)}</b>`:t==='calme'?esc(LIB.calme):`${esc(LIB.avant)} <b>${esc(t)}</b>`;$('#clock').classList.toggle('hot',t==='pic'||/^00:/.test(t)||energie<.25);}
-// ---------- message terrien
-function buildMsg(){linesEl.innerHTML='';MSG.forEach(segs=>{const p=document.createElement('p');let wd=null;segs.forEach(s=>{const txt=typeof s==='string'?s:s.d;
- for(const ch of txt){if(ch===' '){p.appendChild(document.createTextNode(' '));wd=null;continue;}if(!wd){wd=document.createElement('span');wd.className='wd';p.appendChild(wd);}
-  const c=document.createElement('span');c.className='c';c.dataset.ch=ch;if(s.k){c.dataset.k=s.k;}c.innerHTML=glyph(ch)||ch;wd.appendChild(c);}});linesEl.appendChild(p);});}
-async function unlock(i){const p=linesEl.children[i];if(!p)return;p.classList.add('on');const M=$('#msg');M.scrollTop=Math.max(0,p.offsetTop-M.offsetTop-24);const cs=[...p.querySelectorAll('.c')];tick();
- cs.forEach(c=>setTimeout(()=>{const k=c.dataset.k;if(k&&!W[k].alive){c.classList.add('dead');return;}c.textContent=c.dataset.ch;if(k)c.classList.add('k');},200+Math.random()*1400));await wait(1700);}
-function msgSpans(k){return[...linesEl.querySelectorAll('.c')].filter(c=>c.dataset.k===k);}
-// ---------- parole
-// Dans le texte Ink : [mot] = mot du lexique (doré s'il vit, en glyphes s'il est mort) ; [mot/autre] = « autre » si le mot est mort.
-let typing=false,skip=false,tapRes=null;
-$('#core').addEventListener('click',e=>{if(e.target.closest('#choices'))return;if(typing)skip=true;else if(tapRes){const r=tapRes;tapRes=null;nx.classList.remove('on');r();}});
-function parse(line){const out=[];line.replace(/\[([^\]\/]+)(?:\/([^\]]*))?\]|[^\[]+|\[/g,(m,w,alt)=>{
- if(w===undefined){out.push({t:m});return;}const k=lexKey(w),o=k&&W[k];
- if(!o)out.push({t:w});else if(o.alive)out.push({t:w,c:'kw'});else if(alt!==undefined)out.push({t:alt,c:'lost'});else out.push({t:w,c:'lost',g:1});});return out;}
-async function typeLine(line,mode){sp.className=mode||'';const segs=parse(line);sp.innerHTML='';const els=segs.map(s=>{const e=document.createElement('span');if(s.c)e.className=s.c;sp.appendChild(e);return e;});
- typing=true;talk=mode?0:1;let n=0;
- outer:for(let i=0;i<segs.length;i++){const s=segs[i];if(s.g){els[i].innerHTML=gword(s.t);continue;}for(let j=1;j<=s.t.length;j++){if(skip)break outer;els[i].textContent=s.t.slice(0,j);if(++n%3===0)blip(mode?440:560+Math.random()*90,.012);await wait(mode?14:21);}}
- segs.forEach((s,i)=>{if(s.g)els[i].innerHTML=gword(s.t);else els[i].textContent=s.t;});typing=false;skip=false;talk=0;}
-const tap=()=>new Promise(r=>{nx.className='on';nx.textContent='toucher pour continuer ▸';tapRes=r;});
-// ---------- lexique
-function paintChip(o,extra=-1){const v=o.v,len=o.w.length;let k=v>=VIE1?0:v>=2?Math.ceil(len*.2):Math.ceil(len*.5);let s=len*31+v*7;const bad=new Set();
- while(bad.size<k){s=(s*9301+49297)%233280;bad.add(s%len);}if(extra>=0)bad.add(extra);o.el.innerHTML=[...o.w].map((c,i)=>bad.has(i)?glyph(c)||c:c).join('');o.el.dataset.v=v>=VIE1?3:v<=1?1:2;}
-function addWord(w){const k=lexKey(w);if(!k){console.warn('# ajoute : mot absent du lexique :',w);return;}const o=W[k];if(o.in||!o.alive)return;o.in=true;cloud.push(o);const b=document.createElement('button');b.className='w new'+(o.t==='I'?' i':'');
- b.dataset.w=o.w;if(PERM.has(o.w))b.classList.add('perm');b.onclick=()=>pick(o);o.el=b;paintChip(o);cloudEl.appendChild(b);setTimeout(()=>b.classList.remove('new'),1200);tone(660+Math.random()*200,.6,.03);
- requestAnimationFrame(()=>{const r=b.getBoundingClientRect();for(let i=0;i<16;i++)spark(r.left+r.width/2,r.top+r.height/2,'255,207,138');});}
-// # relu: a, b : ces mots vivants remontent à vie_relu, comme relus, et sortent de « faibles ».
-function relire(ws){for(const w of ws){const k=lexKey(w);if(!k){console.warn('# relu : mot absent du lexique :',w);continue;}const o=W[k];if(!o.alive)continue;o.v=Math.max(o.v,VIE1);
- if(o.el){paintChip(o);const r=o.el.getBoundingClientRect();for(let i=0;i<14;i++)spark(r.left+r.width/2,r.top+r.height/2,'159,231,245');}}
- try{story.EvaluateFunction('moteur_vider_faibles');cloud.filter(o=>o.alive&&o.v===1&&!PERM.has(o.w)).forEach(o=>story.EvaluateFunction('moteur_faible',[o.w]));}catch(e){}tone(520,.5,.03);}
-// Provenance d'un mot : fonction Ink provenance(nom), affichée en légende quand on touche le mot, à tout moment.
-let provT=0;function showProv(o){let t='';try{t=String(story.EvaluateFunction('provenance',[o.w])||'');}catch(e){}
- $('#prov').innerHTML=t?`<b>${esc(o.w)}</b> · ${esc(t)}`:'';clearTimeout(provT);if(t)provT=setTimeout(()=>{$('#prov').innerHTML='';},6000);}
-function pick(o){if(!o.alive)return;showProv(o);if(phase!=='compose')return;const i=sel.indexOf(o);if(i>=0)sel.splice(i,1);else if(sel.length<TAMPON)sel.push(o);else return;blip(i>=0?330:700,.05);renderSlots();}
-function renderSlots(){document.querySelectorAll('.slot').forEach((s,i)=>s.textContent=sel[i]?sel[i].w:'');
- if(phase==='compose'&&story&&composing())$('#ajout').innerHTML=sel.map(o=>{let t='';try{t=String(story.EvaluateFunction('phrase_rapport',[o.w])||'');}catch(e){}return t?`<p>${esc(t)}</p>`:'';}).join('');if(phase==='compose'&&story&&composing())$('#msg').scrollTop=$('#msg').scrollHeight;cloud.forEach(o=>o.el&&o.el.classList.toggle('sel',sel.includes(o)));
- $('#send').disabled=!(phase==='compose'&&sel.length);$('#send').textContent=story&&composing()?(LIB.sceller||'Sceller'):(LIB.relire||'Relire');}
-setInterval(()=>{cloud.forEach(o=>{if(!o.alive||o.v>=VIE1||!o.el||o.el.classList.contains('sel')||o.el.classList.contains('dying'))return;paintChip(o,Math.random()<.5?Math.floor(Math.random()*o.w.length):-1);});},900);
-let sendRes=null;
-$('#send').onclick=()=>{if(phase!=='compose'||!sel.length)return;phase='busy';const r=sendRes;sendRes=null;r(sel.slice());};
-// Tour de composition : VAR composition = true dans l'Ink ; chaque mot choisi affiche phrase_rapport(mot) sous le bandeau.
-function composing(){try{return !!story.variablesState.$('composition');}catch(e){return false;}}
-async function compose(){phase='compose';cloudEl.classList.remove('locked');const risk=cloud.some(o=>o.alive&&o.v<=1&&!PERM.has(o.w));$('#ajout').innerHTML='';
- nx.className='hint';nx.textContent=consigne?consigne:risk?'les mots en pointillés mourront à la fin de cette accalmie s’ils ne sont pas relus':`choisis 1 à ${TAMPON} mot${TAMPON>1?'s':''}, puis relis`;renderSlots();
- const got=await new Promise(r=>sendRes=r);cloudEl.classList.add('locked');nx.className='';consigne='';sel=[];renderSlots();if(!composing())$('#ajout').innerHTML='';return got;}
-// Choix Ink ordinaires (tout choix autre que « tampon » et « corrosion ») : des boutons sous la parole.
-function choose(list){return new Promise(r=>{const box=$('#choices');box.innerHTML='';list.forEach((c,i)=>{const b=document.createElement('button');b.className='ch';b.textContent=c.text;
- b.onclick=()=>{blip(700,.05);box.innerHTML='';r(c.index);};box.appendChild(b);});});}
+  // src/etat.js
+  var etat = {
+    /** L'histoire chargée (voir chargerHistoire dans moteur/histoire.js), ou null. */
+    histoire: null,
+    /** L'histoire Ink en cours de lecture (objet inkjs Story). */
+    story: null,
+    /** La mémoire de MNÉMÉ (voir moteur/memoire.js). */
+    memoire: null,
+    /** 'compose' quand le joueur choisit ses mots, 'busy' sinon. */
+    phase: void 0,
+    /** Les mots posés dans le tampon (objets de la mémoire). */
+    selection: [],
+    /** Consigne à afficher au prochain tour (tag # consigne). */
+    consigne: "",
+    /** Vrai pendant le pic de la tempête (tag # horloge: pic) : les mots meurent plus vite à l'écran. */
+    picMaintenant: false
+  };
+  var ambiance = {
+    /** 'naine' (naine brune) ou 'glace' (bloc de glace), tag global # decor. */
+    decor: "naine",
+    /** Force de la tempête (tag # tempete). */
+    tempete: 0.1,
+    /** Éclair de la tempête, 1 puis décroît tout seul. */
+    eclat: 0,
+    /** Énergie du relais, de 0 à 1 (tag # energie). */
+    energie: 1,
+    /** Ce qui reste de MNÉMÉ (de 1 à 0,25) : baisse quand un souvenir meurt. */
+    soi: 1,
+    /** 1 pendant que MNÉMÉ parle. */
+    parle: 0
+  };
 
-// ---------- corrosion et mort
-async function decay(used,peak){const dying=[];cloud.forEach(o=>{if(!o.alive)return;if(PERM.has(o.w)){o.v=VIE1;paintChip(o);return;}if(used.includes(o))o.v=VIE1;else{o.v=Math.max(0,o.v-1);if(o.v===0)dying.push(o);}paintChip(o);});
- if(!dying.length)return[];flare=1;await wait(500);for(const o of dying){await kill(o);await wait(peak?250:500);}return dying;}
-async function kill(o){o.alive=false;lost.push(o);const el=o.el;el.classList.add('dying');el.innerHTML=gword(o.w);deathSound(o);await wait(650);
- const r=el.getBoundingClientRect(),targets=o.t==='K'?msgSpans(o.w):[];const n=o.w.length;
- [...o.w].forEach((ch,i)=>{const x=r.left+14+(r.width-28)*(n>1?i/(n-1):.5),y=r.top+r.height/2;const t=targets[i%Math.max(1,targets.length)];
-  const tr=t?t.getBoundingClientRect():null;shards.push({ch,x,y,vx:(Math.random()-.5)*2,vy:-1-Math.random()*2,tx:tr?tr.left+tr.width/2:null,ty:tr?tr.top+tr.height/2:null,l:1,r:0,vr:(Math.random()-.5)*.2,age:0,dur:70+Math.random()*30});});
- el.classList.add('gone');setTimeout(()=>{el.remove();cloud=cloud.filter(x=>x!==o);},600);
- if(o.t==='I')selfT=Math.max(.25,selfT-.75/Math.max(1,LEXI.length));
- if(targets.length)setTimeout(()=>targets.forEach(c=>{c.classList.remove('k');c.classList.add('dead','flash');c.innerHTML=glyph(c.dataset.ch)||c.dataset.ch;}),1300);
- await wait(900);}
-// ---------- déroulé : on lit l'histoire Ink ligne à ligne
-// Tags reconnus : narration, terre, ajoute: a, b, decode: N, horloge: 05:20|pic|calme, tempete: 0.5, faisceau: a, b (un par faisceau),
-// fin: Titre, resume: texte, recap_titre: … et recap: … (blocs de l'écran final ; @message = le bandeau avec ses trous)
-function tagsOf(list){return list.map(t=>{t=norm(t);const i=t.indexOf(':');return i<0?[t.toLowerCase(),'']:[t.slice(0,i).trim().toLowerCase(),t.slice(i+1).trim()];});}
-async function run(){reset();story=newStory();let fin='',resume='',last=[],recap=[];
- while(true){
-  while(story.canContinue){const text=norm(story.Continue());const T=tagsOf(story.currentTags);const has=k=>T.some(t=>t[0]===k);
-   for(const[k,v]of T){if(k==='horloge'){setClock(v);peakNow=v==='pic';}else if(k==='tempete'){storm=+v||0;flare=1;rumble();}else if(k==='energie'){energie=Math.max(0,Math.min(1,+v));}else if(k==='consigne')consigne=v;else if(k==='fin')fin=v;else if(k==='resume')resume=v;else if(k==='recap_titre')recap.push({t:v,x:''});else if(k==='recap'){if(!recap.length||recap[recap.length-1].x)recap.push({t:'',x:v});else recap[recap.length-1].x=v;}}
-   if(text)await typeLine(text,has('narration')?'narr':has('terre')?'reply':'');
-   for(const[k,v]of T){if(k==='decode')await unlock((+v||1)-1);else if(k==='ajoute'){v.split(',').map(norm).filter(Boolean).forEach(addWord);await wait(300);}else if(k==='relu')relire(v.split(',').map(norm).filter(Boolean));else if(k==='faisceaux')await beams([cloud.filter(o=>o.alive&&o.t==='K').map(o=>o.w),cloud.filter(o=>o.alive&&o.t==='I').map(o=>o.w)]);}
-   const F=T.filter(t=>t[0]==='faisceau').map(t=>t[1].split(',').map(norm).filter(Boolean));if(F.length)await beams(F);
-   if(text&&(story.canContinue||!story.currentChoices.some(c=>c.text==='tampon')))await tap();}
-  const ch=story.currentChoices;if(!ch.length)break;
-  const ct=ch.find(c=>c.text==='tampon'),cc=ch.find(c=>c.text==='corrosion');
-  if(ct){const used=await compose();last=used;$('#you').textContent='▸ '+used.map(o=>o.w).join(' · ');tone(220,1.4,.05);
-   used.forEach(o=>{const r=o.el.getBoundingClientRect();for(let i=0;i<20;i++)spark(r.left+r.width/2,r.top+r.height/2,'159,231,245');});
-   story.EvaluateFunction('moteur_vider');used.forEach(o=>story.EvaluateFunction('moteur_envoyer',[o.w]));await wait(500);story.ChooseChoiceIndex(ct.index);}
-  else if(cc){const d=await decay(last,peakNow);last=[];$('#you').textContent='';d.forEach(o=>story.EvaluateFunction('moteur_mort',[o.w]));try{story.EvaluateFunction('moteur_vider_faibles');cloud.filter(o=>o.alive&&o.v===1&&!PERM.has(o.w)).forEach(o=>story.EvaluateFunction('moteur_faible',[o.w]));}catch(e){}
-   if(d.length){await typeLine(`Corrompu${d.length>1?'s':''} : ${d.map(o=>'« '+o.w+' »').join(', ')}.`,'narr');await tap();}story.ChooseChoiceIndex(cc.index);}
-  else story.ChooseChoiceIndex(await choose(ch));}
- storm=.1;endCard(fin,resume,recap);}
-function endCard(fin,resume,recap){
- const msgTxt=MSG.map(segs=>segs.map(s=>typeof s==='string'?s:(W[s.k].alive?s.d:'▒▒▒')).join('')).join(' ');
- $('#eT').textContent=fin||'Fin';$('#eD').textContent=resume;
- $('#tr').innerHTML=recap.map(r=>`<div>${r.t?`<b>${esc(r.t)}</b>`:''}${esc(r.x.replace(/@message/g,msgTxt))}</div>`).join('');
- $('#end').hidden=false;}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-// Un faisceau par liste de mots, répartis en éventail vers le haut de l'écran.
-async function beams(lists){const c=coreCenter(),n=lists.length,cols=['255,207,138','159,231,245','240,170,150','200,190,255'];
- lists.forEach((words,i)=>beamList.push({x:c.x,y:c.y,tx:innerWidth*(n<2?.5:.92-.84*i/(n-1)),ty:-20,t:0,words,col:cols[i%cols.length]}));
- tone(330,4,.05);tone(495,4,.04);tone(660,4,.03);cloudEl.style.transition='opacity 2s';cloudEl.style.opacity='.15';await wait(4200);cloudEl.style.opacity='';}
-$('#go').onclick=()=>{if(!storyJson)return;$('#start').hidden=true;audio();run().catch(e=>showErr('Erreur pendant la partie',[e&&e.message||e]));};
-$('#again').onclick=()=>{$('#end').hidden=true;run().catch(e=>showErr('Erreur pendant la partie',[e&&e.message||e]));};
-$('#back').onclick=()=>{$('#end').hidden=true;$('#start').hidden=false;};
+  // src/moteur/texte.js
+  var normaliser = (s) => String(s).normalize("NFC").trim();
+  var decouperListe = (x) => String(x || "").split(",").map(normaliser).filter(Boolean);
+  function lireTags(tags) {
+    return tags.map((t) => {
+      t = normaliser(t);
+      const i = t.indexOf(":");
+      return i < 0 ? [t.toLowerCase(), ""] : [t.slice(0, i).trim().toLowerCase(), t.slice(i + 1).trim()];
+    });
+  }
+  var MOT_ENTRE_CROCHETS = /\[([^\]/]+)(?:\/([^\]]*))?\]|[^[]+|\[/g;
+  function segmenter(ligne) {
+    const morceaux2 = [];
+    String(ligne).replace(MOT_ENTRE_CROCHETS, (m, mot, remplacant) => {
+      morceaux2.push(mot === void 0 ? { texte: m } : { texte: mot, mot, remplacant });
+      return m;
+    });
+    return morceaux2;
+  }
+  function creerLexique(cles, souvenirs) {
+    const tous = cles.concat(souvenirs);
+    return {
+      cles,
+      souvenirs,
+      tous,
+      cle(mot) {
+        const m = normaliser(mot).toLowerCase();
+        return tous.find((k) => k.toLowerCase() === m) ?? null;
+      }
+    };
+  }
 
-// ---------- son
-let AC,master,noiseG;
-function audio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.85;master.connect(AC.destination);
- const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=380;const g=AC.createGain();g.gain.value=.07;lp.connect(g).connect(master);
- [41.2,61.7,82.4,123.5].forEach((f,i)=>{const o=AC.createOscillator();o.type=i%2?'triangle':'sine';o.frequency.value=f;const l=AC.createOscillator();l.frequency.value=.05+i*.02;const lg=AC.createGain();lg.gain.value=5;l.connect(lg).connect(o.detune);o.connect(lp);o.start();l.start();});
- const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
- const n=AC.createBufferSource();n.buffer=b;n.loop=true;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2400;bp.Q.value=.6;noiseG=AC.createGain();noiseG.gain.value=.003;n.connect(bp).connect(noiseG).connect(master);n.start();}catch(e){AC=null;}}
-function tone(f,dur,vol,type){if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);
- g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(master);o.start(t);o.stop(t+dur+.05);}
-const blip=(f,v)=>tone(f,.07,v);
-function tick(){for(let i=0;i<14;i++)setTimeout(()=>blip(900+Math.random()*600,.012),i*90);}
-function rumble(){if(!AC)return;noiseG.gain.setTargetAtTime(.003+Math.min(storm,1.4)*.016,AC.currentTime,1.2);tone(55,2.5,.08,'triangle');}
-function deathSound(o){if(!AC)return;const t=AC.currentTime,base=o.t==='I'?392:262;
- [1,1.5,2.01].forEach((m,i)=>{const os=AC.createOscillator(),g=AC.createGain();os.type=i?'triangle':'sine';os.frequency.setValueAtTime(base*m,t);os.frequency.exponentialRampToValueAtTime(base*m*.42,t+1.1);
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05/(i+1),t+.05);g.gain.setValueAtTime(.05/(i+1),t+.55);g.gain.linearRampToValueAtTime(0,t+.58);os.connect(g).connect(master);os.start(t);os.stop(t+.6);});
- const b=AC.createBuffer(1,AC.sampleRate*.4,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3)*(Math.random()<.3?1:.2);
- const s=AC.createBufferSource();s.buffer=b;const g=AC.createGain();g.gain.value=.07;s.connect(g).connect(master);s.start(t+.58);}
-$('#mute').onclick=()=>{muted=!muted;$('#mute').textContent=muted?'son : non':'son : oui';$('#mute').setAttribute('aria-pressed',muted);if(master)master.gain.value=muted?0:.85;};
-// ---------- fond WebGL : naine brune, tempête, étoiles
-const gl=$('#gl').getContext('webgl',{antialias:false,alpha:false});let glP,uni={};
-const FS=`precision mediump float;uniform vec2 R;uniform float T,S,F,M,E;uniform vec3 D;
+  // src/moteur/histoire.js
+  function compiler(ink, source) {
+    source = String(source).replace(/^\uFEFF/, "");
+    if (/^\s*\{/.test(source)) {
+      new ink.Story(source);
+      return { json: source, erreurs: [], avertissements: [] };
+    }
+    const erreurs = [];
+    const avertissements = [];
+    const options = new ink.CompilerOptions(
+      null,
+      [],
+      false,
+      (m, type) => (type === 2 ? erreurs : avertissements).push(m)
+    );
+    let story = null;
+    try {
+      story = new ink.Compiler(source, options).Compile();
+    } catch (e) {
+      if (!erreurs.length) erreurs.push(String(e && e.message || e));
+    }
+    return { json: erreurs.length || !story ? null : story.ToJson(), erreurs, avertissements };
+  }
+  function evaluer(story, fonction, args = [], parDefaut = void 0) {
+    try {
+      return story.EvaluateFunction(fonction, args);
+    } catch {
+      return parDefaut;
+    }
+  }
+  function enComposition(story) {
+    try {
+      return !!story.variablesState.$("composition");
+    } catch {
+      return false;
+    }
+  }
+  function signalerFaibles(story, memoire) {
+    try {
+      story.EvaluateFunction("moteur_vider_faibles");
+      memoire.faibles().forEach((w) => story.EvaluateFunction("moteur_faible", [w]));
+    } catch {
+    }
+  }
+  function chargerHistoire(ink, source, nom, surErreur) {
+    const { json, erreurs, avertissements } = compiler(ink, source);
+    if (avertissements.length) console.warn(avertissements.join("\n"));
+    if (erreurs.length || !json) throw { ink: erreurs };
+    const s = new ink.Story(json);
+    if (surErreur) s.onError = surErreur;
+    const cles = decouperListe(s.EvaluateFunction("moteur_cles"));
+    const souvenirs = decouperListe(s.EvaluateFunction("moteur_souvenirs"));
+    const lexique = creerLexique(cles, souvenirs);
+    const variables = s.variablesState;
+    const nombre = (k, parDefaut) => {
+      const x = +variables.$(k);
+      return isFinite(x) && x > 0 ? x : parDefaut;
+    };
+    const vieInitiale = nombre("vie_initiale", 2);
+    const vieRelu = nombre("vie_relu", 3);
+    const tampon = Math.min(6, nombre("taille_tampon", 3));
+    const permanents = /* @__PURE__ */ new Set();
+    try {
+      decouperListe(s.EvaluateFunction("moteur_permanents")).forEach((w) => permanents.add(w));
+    } catch {
+    }
+    const message = [];
+    try {
+      s.ChoosePathString("message_terrien");
+      while (s.canContinue) {
+        const t = s.Continue().trim();
+        if (t) message.push(morceauxDuMessage(t, lexique));
+      }
+    } catch (e) {
+      console.warn("message_terrien", e);
+    }
+    return {
+      json,
+      nom,
+      lexique,
+      vieInitiale,
+      vieRelu,
+      tampon,
+      permanents,
+      message,
+      habillage: lireHabillage(s.globalTags || [])
+    };
+  }
+  function morceauxDuMessage(ligne, lexique) {
+    return segmenter(ligne).map((m) => {
+      if (m.mot === void 0) return m.texte;
+      const k = lexique.cle(m.mot);
+      return k ? { k, d: m.mot } : m.mot;
+    });
+  }
+  function lireHabillage(tagsGlobaux) {
+    const H = {};
+    for (const [k, v] of lireTags(tagsGlobaux)) (H[k] = H[k] || []).push(v);
+    const un = (k, parDefaut) => H[k] ? H[k][0] : parDefaut;
+    return {
+      decor: (un("decor", "naine") || "").toLowerCase(),
+      titre: un("titre", "Signal Résiduel"),
+      lieu: un("lieu", ""),
+      bandeau: un("bandeau", ""),
+      paragraphes: (H.pitch || []).concat(H.regle || []),
+      bouton: un("bouton", "Commencer"),
+      mention: un("mention", ""),
+      mentionFin: un("mention_fin", ""),
+      tampon: un("tampon", ""),
+      relire: un("bouton_relire", "Relire"),
+      sceller: un("bouton_sceller", "Sceller"),
+      horlogeAvant: un("horloge_avant", "Pic de la tempête dans"),
+      horlogePic: un("horloge_pic", "Pic de la tempête"),
+      horlogeCalme: un("horloge_calme", "Tempête passée")
+    };
+  }
+
+  // src/interface/ecrans.js
+  function habiller() {
+    const h = etat.histoire.habillage;
+    document.title = h.titre;
+    $("#sT").textContent = h.titre;
+    $("#lieu").textContent = h.lieu;
+    $("#bandeau").textContent = h.bandeau;
+    $("#msg").hidden = !etat.histoire.message.length;
+    $("#sP").innerHTML = h.paragraphes.map((t) => `<p>${echapper(t)}</p>`).join("");
+    $("#go").textContent = h.bouton;
+    $("#sM").textContent = h.mention;
+    $("#eM").textContent = h.mentionFin;
+  }
+  function reglerHorloge(t) {
+    const h = etat.histoire.habillage;
+    const horloge = $("#clock");
+    horloge.innerHTML = t === "pic" ? `<b>${echapper(h.horlogePic)}</b>` : t === "calme" ? echapper(h.horlogeCalme) : `${echapper(h.horlogeAvant)} <b>${echapper(t)}</b>`;
+    horloge.classList.toggle("hot", t === "pic" || /^00:/.test(t) || ambiance.energie < 0.25);
+  }
+  function montrerErreur(titre, liste) {
+    $("#errT").textContent = titre;
+    $("#errL").innerHTML = liste.map((m) => {
+      const l = String(m).match(/line (\d+)/);
+      const texte = String(m).replace(/^(ERROR|WARNING|RUNTIME ERROR):\s*(line \d+:\s*)?/, "");
+      return `<li>${l ? `<b>ligne ${l[1]}</b> ` : ""}${echapper(texte)}</li>`;
+    }).join("");
+    $("#err").hidden = false;
+  }
+  function cacherErreur() {
+    $("#err").hidden = true;
+  }
+  function afficherFin(fin, resume, recap, messageEnClair) {
+    $("#eT").textContent = fin || "Fin";
+    $("#eD").textContent = resume;
+    $("#tr").innerHTML = recap.map(
+      (r) => `<div>${r.t ? `<b>${echapper(r.t)}</b>` : ""}${echapper(r.x.replace(/@message/g, messageEnClair))}</div>`
+    ).join("");
+    $("#end").hidden = false;
+  }
+
+  // src/interface/glyphes.js
+  var cache = {};
+  function glyphe(ch) {
+    const b = ch.normalize("NFD")[0].toLowerCase();
+    if (!/[a-z]/.test(b)) return null;
+    const accent = ch !== b && ch.toLowerCase() !== b;
+    const cle = b + (accent ? "+" : "");
+    if (cache[cle]) return cache[cle];
+    let s = b.charCodeAt(0) * 9301 + 49297 + (accent ? 77 : 0);
+    const R = () => (s = s * 16807 % 2147483647) / 2147483647;
+    const P = [];
+    for (let y = 0; y < 4; y++) for (let x = 0; x < 3; x++) P.push([1 + x * 2, 1.2 + y * 2.55]);
+    let d = "";
+    let cur = Math.floor(R() * 12);
+    const n = 2 + Math.floor(R() * 3);
+    for (let i = 0; i < n; i++) {
+      const a = P[cur];
+      let suivant;
+      do {
+        suivant = Math.floor(R() * 12);
+      } while (suivant === cur);
+      const c = P[suivant];
+      d += R() < 0.35 ? `M${a[0]} ${a[1]}Q${(a[0] + c[0]) / 2 + (R() - 0.5) * 3} ${(a[1] + c[1]) / 2} ${c[0]} ${c[1]}` : `M${a[0]} ${a[1]}L${c[0]} ${c[1]}`;
+      cur = R() < 0.6 ? suivant : Math.floor(R() * 12);
+    }
+    if (R() < 0.4 || accent) {
+      const p = P[Math.floor(R() * 12)];
+      d += `M${p[0]} ${p[1] - 0.6}v.1`;
+    }
+    return cache[cle] = `<span class="gc"><svg viewBox="0 0 6 10"><path d="${d}"/></svg></span>`;
+  }
+  var motEnGlyphes = (w) => [...w].map((c) => glyphe(c) || c).join("");
+
+  // src/son/son.js
+  var AC;
+  var master;
+  var noiseG;
+  var muet = false;
+  function demarrerSon() {
+    if (AC) return;
+    try {
+      AC = new (window.AudioContext || window.webkitAudioContext)();
+      master = AC.createGain();
+      master.gain.value = 0.85;
+      master.connect(AC.destination);
+      const lp = AC.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.value = 380;
+      const g = AC.createGain();
+      g.gain.value = 0.07;
+      lp.connect(g).connect(master);
+      [41.2, 61.7, 82.4, 123.5].forEach((f, i) => {
+        const o = AC.createOscillator();
+        o.type = i % 2 ? "triangle" : "sine";
+        o.frequency.value = f;
+        const l = AC.createOscillator();
+        l.frequency.value = 0.05 + i * 0.02;
+        const lg = AC.createGain();
+        lg.gain.value = 5;
+        l.connect(lg).connect(o.detune);
+        o.connect(lp);
+        o.start();
+        l.start();
+      });
+      const b = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate);
+      const d = b.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      const n = AC.createBufferSource();
+      n.buffer = b;
+      n.loop = true;
+      const bp = AC.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.value = 2400;
+      bp.Q.value = 0.6;
+      noiseG = AC.createGain();
+      noiseG.gain.value = 3e-3;
+      n.connect(bp).connect(noiseG).connect(master);
+      n.start();
+    } catch {
+      AC = null;
+    }
+  }
+  function ton(f, duree, volume, forme) {
+    if (!AC) return;
+    const t = AC.currentTime;
+    const o = AC.createOscillator();
+    const g = AC.createGain();
+    o.type = forme || "sine";
+    o.frequency.value = f;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(volume, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(1e-4, t + duree);
+    o.connect(g).connect(master);
+    o.start(t);
+    o.stop(t + duree + 0.05);
+  }
+  var bip = (f, volume) => ton(f, 0.07, volume);
+  function cliquetis() {
+    for (let i = 0; i < 14; i++) setTimeout(() => bip(900 + Math.random() * 600, 0.012), i * 90);
+  }
+  function grondement(tempete) {
+    if (!AC) return;
+    noiseG.gain.setTargetAtTime(3e-3 + Math.min(tempete, 1.4) * 0.016, AC.currentTime, 1.2);
+    ton(55, 2.5, 0.08, "triangle");
+  }
+  function sonMort(estSouvenir) {
+    if (!AC) return;
+    const t = AC.currentTime;
+    const base = estSouvenir ? 392 : 262;
+    [1, 1.5, 2.01].forEach((m, i) => {
+      const os = AC.createOscillator();
+      const g2 = AC.createGain();
+      os.type = i ? "triangle" : "sine";
+      os.frequency.setValueAtTime(base * m, t);
+      os.frequency.exponentialRampToValueAtTime(base * m * 0.42, t + 1.1);
+      g2.gain.setValueAtTime(0, t);
+      g2.gain.linearRampToValueAtTime(0.05 / (i + 1), t + 0.05);
+      g2.gain.setValueAtTime(0.05 / (i + 1), t + 0.55);
+      g2.gain.linearRampToValueAtTime(0, t + 0.58);
+      os.connect(g2).connect(master);
+      os.start(t);
+      os.stop(t + 0.6);
+    });
+    const b = AC.createBuffer(1, AC.sampleRate * 0.4, AC.sampleRate);
+    const d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++)
+      d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3) * (Math.random() < 0.3 ? 1 : 0.2);
+    const s = AC.createBufferSource();
+    s.buffer = b;
+    const g = AC.createGain();
+    g.gain.value = 0.07;
+    s.connect(g).connect(master);
+    s.start(t + 0.58);
+  }
+  function installerSon() {
+    $("#mute").onclick = () => {
+      muet = !muet;
+      $("#mute").textContent = muet ? "son : non" : "son : oui";
+      $("#mute").setAttribute("aria-pressed", muet);
+      if (master) master.gain.value = muet ? 0 : 0.85;
+    };
+  }
+
+  // src/interface/message.js
+  function construireMessage() {
+    const lignes = $("#lines");
+    lignes.innerHTML = "";
+    etat.histoire.message.forEach((morceaux2) => {
+      const p = document.createElement("p");
+      let mot = null;
+      morceaux2.forEach((m) => {
+        const texte = typeof m === "string" ? m : m.d;
+        for (const ch of texte) {
+          if (ch === " ") {
+            p.appendChild(document.createTextNode(" "));
+            mot = null;
+            continue;
+          }
+          if (!mot) {
+            mot = document.createElement("span");
+            mot.className = "wd";
+            p.appendChild(mot);
+          }
+          const c = document.createElement("span");
+          c.className = "c";
+          c.dataset.ch = ch;
+          if (m.k) c.dataset.k = m.k;
+          c.innerHTML = glyphe(ch) || ch;
+          mot.appendChild(c);
+        }
+      });
+      lignes.appendChild(p);
+    });
+  }
+  async function decoder(i) {
+    const lignes = $("#lines");
+    const p = lignes.children[i];
+    if (!p) return;
+    p.classList.add("on");
+    const M = $("#msg");
+    M.scrollTop = Math.max(0, p.offsetTop - M.offsetTop - 24);
+    const cs = [...p.querySelectorAll(".c")];
+    cliquetis();
+    cs.forEach(
+      (c) => setTimeout(
+        () => {
+          const k = c.dataset.k;
+          if (k && !etat.memoire.mot(k).alive) {
+            c.classList.add("dead");
+            return;
+          }
+          c.textContent = c.dataset.ch;
+          if (k) c.classList.add("k");
+        },
+        200 + Math.random() * 1400
+      )
+    );
+    await attendre(1700);
+  }
+  function lettresDuMot(k) {
+    return [...$("#lines").querySelectorAll(".c")].filter((c) => c.dataset.k === k);
+  }
+  function corrompre(lettres) {
+    lettres.forEach((c) => {
+      c.classList.remove("k");
+      c.classList.add("dead", "flash");
+      c.innerHTML = glyphe(c.dataset.ch) || c.dataset.ch;
+    });
+  }
+  function messageAvecTrous() {
+    return etat.histoire.message.map(
+      (morceaux2) => morceaux2.map((m) => typeof m === "string" ? m : etat.memoire.mot(m.k).alive ? m.d : "▒▒▒").join("")
+    ).join(" ");
+  }
+
+  // src/interface/parole.js
+  var enTrainDeTaper = false;
+  var sauter = false;
+  var quandTouche = null;
+  function installerParole() {
+    $("#core").addEventListener("click", (e) => {
+      if (e.target.closest("#choices")) return;
+      if (enTrainDeTaper) sauter = true;
+      else if (quandTouche) {
+        const r = quandTouche;
+        quandTouche = null;
+        $("#next").classList.remove("on");
+        r();
+      }
+    });
+  }
+  function morceaux(ligne) {
+    const { lexique } = etat.histoire;
+    return segmenter(ligne).map(({ texte, mot, remplacant }) => {
+      if (mot === void 0) return { t: texte };
+      const k = lexique.cle(mot);
+      const o = k && etat.memoire.mot(k);
+      if (!o) return { t: mot };
+      if (o.alive) return { t: mot, c: "kw" };
+      if (remplacant !== void 0) return { t: remplacant, c: "lost" };
+      return { t: mot, c: "lost", g: 1 };
+    });
+  }
+  async function taper(ligne, mode) {
+    const sp = $("#speech");
+    sp.className = mode || "";
+    const segs = morceaux(ligne);
+    sp.innerHTML = "";
+    const els = segs.map((s) => {
+      const e = document.createElement("span");
+      if (s.c) e.className = s.c;
+      sp.appendChild(e);
+      return e;
+    });
+    enTrainDeTaper = true;
+    ambiance.parle = mode ? 0 : 1;
+    let n = 0;
+    dehors: for (let i = 0; i < segs.length; i++) {
+      const s = segs[i];
+      if (s.g) {
+        els[i].innerHTML = motEnGlyphes(s.t);
+        continue;
+      }
+      for (let j = 1; j <= s.t.length; j++) {
+        if (sauter) break dehors;
+        els[i].textContent = s.t.slice(0, j);
+        if (++n % 3 === 0) bip(mode ? 440 : 560 + Math.random() * 90, 0.012);
+        await attendre(mode ? 14 : 21);
+      }
+    }
+    segs.forEach((s, i) => {
+      if (s.g) els[i].innerHTML = motEnGlyphes(s.t);
+      else els[i].textContent = s.t;
+    });
+    enTrainDeTaper = false;
+    sauter = false;
+    ambiance.parle = 0;
+  }
+  var attendreToucher = () => new Promise((r) => {
+    const nx = $("#next");
+    nx.className = "on";
+    nx.textContent = "toucher pour continuer ▸";
+    quandTouche = r;
+  });
+  function indice(texte) {
+    const nx = $("#next");
+    if (texte) {
+      nx.className = "hint";
+      nx.textContent = texte;
+    } else nx.className = "";
+  }
+  function choisir(choix) {
+    return new Promise((r) => {
+      const box = $("#choices");
+      box.innerHTML = "";
+      choix.forEach((c) => {
+        const b = document.createElement("button");
+        b.className = "ch";
+        b.textContent = c.text;
+        b.onclick = () => {
+          bip(700, 0.05);
+          box.innerHTML = "";
+          r(c.index);
+        };
+        box.appendChild(b);
+      });
+    });
+  }
+
+  // src/visuel/fond-shader.js
+  var SHADER_FOND = `precision mediump float;uniform vec2 R;uniform float T,S,F,M,E;uniform vec3 D;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
 float fb(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p*=2.03;a*=.5;}return v;}
@@ -1362,49 +2200,766 @@ void main(){vec2 fc=gl_FragCoord.xy,uv=fc/R;vec3 c=vec3(.010,.013,.022);
  float lane=smoothstep(.5,.0,abs(fract(q.y*110.)-.5)*2.);float st=smoothstep(0.,.015,x)*smoothstep(.16,.0,x)*step(1.-S*.3,rr)*lane;c+=vec3(.72,.88,1.)*st*.5*min(S,1.2);
  c+=vec3(.5,.7,1.)*S*S*.02*h(fc*.5+T);
  c*=(1.-.6*pow(length(uv-.5)*1.3,2.2))*(.55+.45*E);c+=(h(fc+fract(T))-.5)*.03;gl_FragColor=vec4(c,1.);}`;
-function initGL(){if(!gl)return;const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o;};glP=gl.createProgram();
- gl.attachShader(glP,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));gl.attachShader(glP,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(glP);
- if(!gl.getProgramParameter(glP,gl.LINK_STATUS)){glP=null;return;}gl.useProgram(glP);const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);
- gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const a=gl.getAttribLocation(glP,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
- for(const k of['R','T','S','F','D','M','E'])uni[k]=gl.getUniformLocation(glP,k);}
-initGL();
-// ---------- couche d'effets : MNÉMÉ, éclats, faisceaux
-const fx=$('#fx'),cx=fx.getContext('2d');let CW,CH,dpr,gdpr;const P=[],shards=[],dust=[],beamList=[];
-function size(){dpr=Math.min(2,devicePixelRatio||1);gdpr=Math.min(1.5,devicePixelRatio||1);CW=innerWidth;CH=innerHeight;fx.width=CW*dpr;fx.height=CH*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
- if(gl){$('#gl').width=CW*gdpr;$('#gl').height=CH*gdpr;gl.viewport(0,0,CW*gdpr,CH*gdpr);}}
-const ro=new ResizeObserver(size);ro.observe(document.body);size();
-for(let i=0;i<520;i++)P.push({a:Math.random()*6.283,r:Math.pow(Math.random(),.55),s:(.2+Math.random()*.6)*(Math.random()<.5?-1:1),z:Math.random(),k:Math.random(),e:Math.random()*6.283});
-function coreCenter(){const r=$('#core').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+Math.max(64,r.height*.34),R:Math.min(r.width*.4,Math.max(56,r.height*.32),170)};}
-function spark(x,y,col){const a=Math.random()*6.283,v=.6+Math.random()*2.2;dust.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,d:.02+Math.random()*.02,col});}
-function frame(ms){const t=ms/1000;flare*=.985;selfF+=(selfT-selfF)*.02;energieF+=(energie-energieF)*.01;
- if(glP){gl.uniform2f(uni.R,CW*gdpr,CH*gdpr);gl.uniform1f(uni.T,t);gl.uniform1f(uni.S,storm);gl.uniform1f(uni.F,flare+.05*Math.sin(t*.7)+.05);gl.uniform1f(uni.M,decor==='glace'?1:0);gl.uniform1f(uni.E,energieF);
-  const Rr=Math.min(CW,CH)*(CW<600?.30:.24)*(decor==='glace'?1.5:1);gl.uniform3f(uni.D,(CW-Rr*(decor==='glace'?.25:.35))*gdpr,(CH-Rr*(decor==='glace'?.8:.55))*gdpr,Rr*gdpr);gl.drawArrays(gl.TRIANGLES,0,3);}
- cx.clearRect(0,0,CW,CH);const C=coreCenter(),jit=Math.min(storm,1.2);cx.globalCompositeOperation='lighter';
- const hg=cx.createRadialGradient(C.x,C.y,0,C.x,C.y,C.R*1.3);hg.addColorStop(0,`rgba(255,200,130,${(.22*selfF+(talk?.08:0))*(.4+.6*energieF)})`);hg.addColorStop(1,'rgba(255,200,130,0)');cx.fillStyle=hg;cx.fillRect(C.x-C.R*1.4,C.y-C.R*1.4,C.R*2.8,C.R*2.8);
- const N=Math.round(P.length*selfF),amp=1+(talk?.08*Math.sin(t*16):0);
- for(let i=0;i<N;i++){const p=P[i];p.a+=p.s*.003*(1+jit*.6);const tw=Math.sin(t*1.1+p.k*9)*.08;let rr=C.R*p.r*amp*(1+tw);
-  let x=C.x+Math.cos(p.a)*rr,y=C.y+Math.sin(p.a)*rr*.58+Math.sin(t*.8+p.e)*5*p.r;
-  if(p.k<jit*.18){x+=(Math.random()-.5)*14*jit;y+=(Math.random()-.5)*4*jit;}
-  const al=Math.min(1,(.3+.85*(1-p.r))*(.6+.4*Math.sin(t*2.3+p.e)))*(.35+.65*energieF);cx.fillStyle=p.k<jit*.08?`rgba(194,85,63,${al})`:`rgba(255,${200+p.z*40|0},${140+p.z*80|0},${al})`;const s=.9+p.z*1.8;cx.fillRect(x,y,s,s);}
- for(let i=dust.length-1;i>=0;i--){const d=dust[i];d.x+=d.vx;d.y+=d.vy;d.vx*=.97;d.vy*=.97;d.l-=d.d;if(d.l<=0){dust.splice(i,1);continue;}cx.fillStyle=`rgba(${d.col},${d.l})`;cx.fillRect(d.x,d.y,1.6,1.6);}
- cx.globalCompositeOperation='source-over';cx.textAlign='center';cx.textBaseline='middle';
- for(let i=shards.length-1;i>=0;i--){const s=shards[i];s.age++;const p=Math.min(1,s.age/s.dur);
-  if(s.tx!==null){const e=p<.25?0:Math.pow((p-.25)/.75,2);s.x+=s.vx*(1-e);s.y+=s.vy*(1-e);s.vy+=.04*(1-e);s.x+=(s.tx-s.x)*e*.35;s.y+=(s.ty-s.y)*e*.35;}
-  else{s.vy-=.03;s.vx+=(Math.random()-.5)*.25;s.x+=s.vx;s.y+=s.vy;}
-  s.r+=s.vr;const al=s.tx!==null?1-Math.max(0,p-.85)/.15:1-p;
-  if(Math.random()<.5)dust.push({x:s.x,y:s.y,vx:(Math.random()-.5)*.6,vy:(Math.random()-.5)*.6,l:.7*al,d:.03,col:s.tx!==null?'194,85,63':'255,207,138'});
-  cx.save();cx.translate(s.x,s.y);cx.rotate(s.r);cx.globalAlpha=Math.max(0,al);cx.fillStyle=s.tx!==null?'#e0745c':'#ffd9a0';cx.font='500 20px "Cormorant Garamond",serif';cx.fillText(s.ch,0,0);cx.restore();
-  if(p>=1)shards.splice(i,1);}
- cx.globalAlpha=1;cx.font='500 18px "Cormorant Garamond",serif';
- for(let i=beamList.length-1;i>=0;i--){const b=beamList[i];b.t+=1/240;const g=Math.min(1,b.t*2.2),fade=b.t>.85?1-(b.t-.85)/.15:1;
-  const ex=b.x+(b.tx-b.x)*g,ey=b.y+(b.ty-b.y)*g;cx.globalCompositeOperation='lighter';const lg=cx.createLinearGradient(b.x,b.y,ex,ey);lg.addColorStop(0,`rgba(${b.col},${.55*fade})`);lg.addColorStop(1,`rgba(${b.col},0)`);
-  cx.strokeStyle=lg;cx.lineWidth=2;cx.beginPath();cx.moveTo(b.x,b.y);cx.lineTo(ex,ey);cx.stroke();cx.lineWidth=10;cx.globalAlpha=.15;cx.stroke();cx.globalAlpha=1;cx.globalCompositeOperation='source-over';
-  b.words.forEach((w,j)=>{const u=b.t*1.15-j*.08;if(u<=0||u>=1)return;const x=b.x+(b.tx-b.x)*u,y=b.y+(b.ty-b.y)*u;cx.globalAlpha=Math.sin(u*Math.PI)*fade;cx.fillStyle=`rgb(${b.col})`;cx.fillText(w,x,y);});cx.globalAlpha=1;
-  if(b.t>=1)beamList.splice(i,1);}
- requestAnimationFrame(frame);}
-requestAnimationFrame(frame);
-boot();
-}
+
+  // src/visuel/fond.js
+  var gl = null;
+  var programme = null;
+  var uni = {};
+  function initialiserFond() {
+    gl = $("#gl").getContext("webgl", { antialias: false, alpha: false });
+    if (!gl) return;
+    const shader = (type, source) => {
+      const o = gl.createShader(type);
+      gl.shaderSource(o, source);
+      gl.compileShader(o);
+      return o;
+    };
+    programme = gl.createProgram();
+    gl.attachShader(programme, shader(gl.VERTEX_SHADER, "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}"));
+    gl.attachShader(programme, shader(gl.FRAGMENT_SHADER, SHADER_FOND));
+    gl.linkProgram(programme);
+    if (!gl.getProgramParameter(programme, gl.LINK_STATUS)) {
+      programme = null;
+      return;
+    }
+    gl.useProgram(programme);
+    const tampon = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, tampon);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const a = gl.getAttribLocation(programme, "a");
+    gl.enableVertexAttribArray(a);
+    gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    for (const k of ["R", "T", "S", "F", "D", "M", "E"]) uni[k] = gl.getUniformLocation(programme, k);
+  }
+  function redimensionnerFond(largeur2, hauteur2, densite) {
+    if (!gl) return;
+    $("#gl").width = largeur2 * densite;
+    $("#gl").height = hauteur2 * densite;
+    gl.viewport(0, 0, largeur2 * densite, hauteur2 * densite);
+  }
+  function dessinerFond({ t, tempete, eclat, energie, glace, largeur: largeur2, hauteur: hauteur2, densite }) {
+    if (!programme) return;
+    gl.uniform2f(uni.R, largeur2 * densite, hauteur2 * densite);
+    gl.uniform1f(uni.T, t);
+    gl.uniform1f(uni.S, tempete);
+    gl.uniform1f(uni.F, eclat + 0.05 * Math.sin(t * 0.7) + 0.05);
+    gl.uniform1f(uni.M, glace ? 1 : 0);
+    gl.uniform1f(uni.E, energie);
+    const r = Math.min(largeur2, hauteur2) * (largeur2 < 600 ? 0.3 : 0.24) * (glace ? 1.5 : 1);
+    gl.uniform3f(
+      uni.D,
+      (largeur2 - r * (glace ? 0.25 : 0.35)) * densite,
+      (hauteur2 - r * (glace ? 0.8 : 0.55)) * densite,
+      r * densite
+    );
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  // src/visuel/effets.js
+  var cx;
+  var largeur;
+  var hauteur;
+  var dpr;
+  var gdpr;
+  var particules = [];
+  var eclats = [];
+  var poussiere = [];
+  var faisceaux = [];
+  var soiLisse = 1;
+  var energieLisse = 1;
+  function redimensionner() {
+    const fx = $("#fx");
+    dpr = Math.min(2, devicePixelRatio || 1);
+    gdpr = Math.min(1.5, devicePixelRatio || 1);
+    largeur = innerWidth;
+    hauteur = innerHeight;
+    fx.width = largeur * dpr;
+    fx.height = hauteur * dpr;
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    redimensionnerFond(largeur, hauteur, gdpr);
+  }
+  function installerVisuel() {
+    initialiserFond();
+    cx = $("#fx").getContext("2d");
+    new ResizeObserver(redimensionner).observe(document.body);
+    redimensionner();
+    for (let i = 0; i < 520; i++)
+      particules.push({
+        a: Math.random() * 6.283,
+        r: Math.pow(Math.random(), 0.55),
+        s: (0.2 + Math.random() * 0.6) * (Math.random() < 0.5 ? -1 : 1),
+        z: Math.random(),
+        k: Math.random(),
+        e: Math.random() * 6.283
+      });
+    requestAnimationFrame(image);
+  }
+  function reinitialiserVisuel() {
+    soiLisse = 1;
+  }
+  function centreDuCoeur() {
+    const r = $("#core").getBoundingClientRect();
+    return {
+      x: r.left + r.width / 2,
+      y: r.top + Math.max(64, r.height * 0.34),
+      R: Math.min(r.width * 0.4, Math.max(56, r.height * 0.32), 170)
+    };
+  }
+  function etincelle(x, y, couleur) {
+    const a = Math.random() * 6.283;
+    const v = 0.6 + Math.random() * 2.2;
+    poussiere.push({
+      x,
+      y,
+      vx: Math.cos(a) * v,
+      vy: Math.sin(a) * v,
+      l: 1,
+      d: 0.02 + Math.random() * 0.02,
+      col: couleur
+    });
+  }
+  function etincelles(element, n, couleur) {
+    const r = element.getBoundingClientRect();
+    for (let i = 0; i < n; i++) etincelle(r.left + r.width / 2, r.top + r.height / 2, couleur);
+  }
+  function briserMot(mot, rect, cibles) {
+    const n = mot.length;
+    [...mot].forEach((ch, i) => {
+      const x = rect.left + 14 + (rect.width - 28) * (n > 1 ? i / (n - 1) : 0.5);
+      const y = rect.top + rect.height / 2;
+      const t = cibles[i % Math.max(1, cibles.length)];
+      const tr = t ? t.getBoundingClientRect() : null;
+      eclats.push({
+        ch,
+        x,
+        y,
+        vx: (Math.random() - 0.5) * 2,
+        vy: -1 - Math.random() * 2,
+        tx: tr ? tr.left + tr.width / 2 : null,
+        ty: tr ? tr.top + tr.height / 2 : null,
+        l: 1,
+        r: 0,
+        vr: (Math.random() - 0.5) * 0.2,
+        age: 0,
+        dur: 70 + Math.random() * 30
+      });
+    });
+  }
+  function lancerFaisceaux(listes) {
+    const c = centreDuCoeur();
+    const n = listes.length;
+    const couleurs = ["255,207,138", "159,231,245", "240,170,150", "200,190,255"];
+    listes.forEach(
+      (words, i) => faisceaux.push({
+        x: c.x,
+        y: c.y,
+        tx: innerWidth * (n < 2 ? 0.5 : 0.92 - 0.84 * i / (n - 1)),
+        ty: -20,
+        t: 0,
+        words,
+        col: couleurs[i % couleurs.length]
+      })
+    );
+  }
+  function image(ms) {
+    const t = ms / 1e3;
+    ambiance.eclat *= 0.985;
+    soiLisse += (ambiance.soi - soiLisse) * 0.02;
+    energieLisse += (ambiance.energie - energieLisse) * 0.01;
+    dessinerFond({
+      t,
+      tempete: ambiance.tempete,
+      eclat: ambiance.eclat,
+      energie: energieLisse,
+      glace: ambiance.decor === "glace",
+      largeur,
+      hauteur,
+      densite: gdpr
+    });
+    cx.clearRect(0, 0, largeur, hauteur);
+    const C = centreDuCoeur();
+    const jit = Math.min(ambiance.tempete, 1.2);
+    const parle = ambiance.parle;
+    cx.globalCompositeOperation = "lighter";
+    const hg = cx.createRadialGradient(C.x, C.y, 0, C.x, C.y, C.R * 1.3);
+    hg.addColorStop(0, `rgba(255,200,130,${(0.22 * soiLisse + (parle ? 0.08 : 0)) * (0.4 + 0.6 * energieLisse)})`);
+    hg.addColorStop(1, "rgba(255,200,130,0)");
+    cx.fillStyle = hg;
+    cx.fillRect(C.x - C.R * 1.4, C.y - C.R * 1.4, C.R * 2.8, C.R * 2.8);
+    const N = Math.round(particules.length * soiLisse);
+    const amp = 1 + (parle ? 0.08 * Math.sin(t * 16) : 0);
+    for (let i = 0; i < N; i++) {
+      const p = particules[i];
+      p.a += p.s * 3e-3 * (1 + jit * 0.6);
+      const tw = Math.sin(t * 1.1 + p.k * 9) * 0.08;
+      const rr = C.R * p.r * amp * (1 + tw);
+      let x = C.x + Math.cos(p.a) * rr;
+      let y = C.y + Math.sin(p.a) * rr * 0.58 + Math.sin(t * 0.8 + p.e) * 5 * p.r;
+      if (p.k < jit * 0.18) {
+        x += (Math.random() - 0.5) * 14 * jit;
+        y += (Math.random() - 0.5) * 4 * jit;
+      }
+      const al = Math.min(1, (0.3 + 0.85 * (1 - p.r)) * (0.6 + 0.4 * Math.sin(t * 2.3 + p.e))) * (0.35 + 0.65 * energieLisse);
+      cx.fillStyle = p.k < jit * 0.08 ? `rgba(194,85,63,${al})` : `rgba(255,${200 + p.z * 40 | 0},${140 + p.z * 80 | 0},${al})`;
+      const s = 0.9 + p.z * 1.8;
+      cx.fillRect(x, y, s, s);
+    }
+    for (let i = poussiere.length - 1; i >= 0; i--) {
+      const d = poussiere[i];
+      d.x += d.vx;
+      d.y += d.vy;
+      d.vx *= 0.97;
+      d.vy *= 0.97;
+      d.l -= d.d;
+      if (d.l <= 0) {
+        poussiere.splice(i, 1);
+        continue;
+      }
+      cx.fillStyle = `rgba(${d.col},${d.l})`;
+      cx.fillRect(d.x, d.y, 1.6, 1.6);
+    }
+    cx.globalCompositeOperation = "source-over";
+    cx.textAlign = "center";
+    cx.textBaseline = "middle";
+    for (let i = eclats.length - 1; i >= 0; i--) {
+      const s = eclats[i];
+      s.age++;
+      const p = Math.min(1, s.age / s.dur);
+      if (s.tx !== null) {
+        const e = p < 0.25 ? 0 : Math.pow((p - 0.25) / 0.75, 2);
+        s.x += s.vx * (1 - e);
+        s.y += s.vy * (1 - e);
+        s.vy += 0.04 * (1 - e);
+        s.x += (s.tx - s.x) * e * 0.35;
+        s.y += (s.ty - s.y) * e * 0.35;
+      } else {
+        s.vy -= 0.03;
+        s.vx += (Math.random() - 0.5) * 0.25;
+        s.x += s.vx;
+        s.y += s.vy;
+      }
+      s.r += s.vr;
+      const al = s.tx !== null ? 1 - Math.max(0, p - 0.85) / 0.15 : 1 - p;
+      if (Math.random() < 0.5)
+        poussiere.push({
+          x: s.x,
+          y: s.y,
+          vx: (Math.random() - 0.5) * 0.6,
+          vy: (Math.random() - 0.5) * 0.6,
+          l: 0.7 * al,
+          d: 0.03,
+          col: s.tx !== null ? "194,85,63" : "255,207,138"
+        });
+      cx.save();
+      cx.translate(s.x, s.y);
+      cx.rotate(s.r);
+      cx.globalAlpha = Math.max(0, al);
+      cx.fillStyle = s.tx !== null ? "#e0745c" : "#ffd9a0";
+      cx.font = '500 20px "Cormorant Garamond",serif';
+      cx.fillText(s.ch, 0, 0);
+      cx.restore();
+      if (p >= 1) eclats.splice(i, 1);
+    }
+    cx.globalAlpha = 1;
+    cx.font = '500 18px "Cormorant Garamond",serif';
+    for (let i = faisceaux.length - 1; i >= 0; i--) {
+      const b = faisceaux[i];
+      b.t += 1 / 240;
+      const g = Math.min(1, b.t * 2.2);
+      const fade = b.t > 0.85 ? 1 - (b.t - 0.85) / 0.15 : 1;
+      const ex = b.x + (b.tx - b.x) * g;
+      const ey = b.y + (b.ty - b.y) * g;
+      cx.globalCompositeOperation = "lighter";
+      const lg = cx.createLinearGradient(b.x, b.y, ex, ey);
+      lg.addColorStop(0, `rgba(${b.col},${0.55 * fade})`);
+      lg.addColorStop(1, `rgba(${b.col},0)`);
+      cx.strokeStyle = lg;
+      cx.lineWidth = 2;
+      cx.beginPath();
+      cx.moveTo(b.x, b.y);
+      cx.lineTo(ex, ey);
+      cx.stroke();
+      cx.lineWidth = 10;
+      cx.globalAlpha = 0.15;
+      cx.stroke();
+      cx.globalAlpha = 1;
+      cx.globalCompositeOperation = "source-over";
+      b.words.forEach((w, j) => {
+        const u = b.t * 1.15 - j * 0.08;
+        if (u <= 0 || u >= 1) return;
+        const x = b.x + (b.tx - b.x) * u;
+        const y = b.y + (b.ty - b.y) * u;
+        cx.globalAlpha = Math.sin(u * Math.PI) * fade;
+        cx.fillStyle = `rgb(${b.col})`;
+        cx.fillText(w, x, y);
+      });
+      cx.globalAlpha = 1;
+      if (b.t >= 1) faisceaux.splice(i, 1);
+    }
+    requestAnimationFrame(image);
+  }
+
+  // src/interface/lexique.js
+  var puces = /* @__PURE__ */ new Map();
+  var quandEnvoye = null;
+  var minuterieProvenance = 0;
+  var OR = "255,207,138";
+  var CYAN = "159,231,245";
+  function installerLexique() {
+    $("#send").onclick = () => {
+      if (etat.phase !== "compose" || !etat.selection.length) return;
+      etat.phase = "busy";
+      const r = quandEnvoye;
+      quandEnvoye = null;
+      r(etat.selection.slice());
+    };
+    setInterval(() => {
+      if (!etat.memoire) return;
+      etat.memoire.nuage.forEach((o) => {
+        const el = puces.get(o.w);
+        if (!o.alive || o.v >= etat.histoire.vieRelu || !el || el.classList.contains("sel") || el.classList.contains("dying"))
+          return;
+        peindre(o, Math.random() < 0.5 ? Math.floor(Math.random() * o.w.length) : -1);
+      });
+    }, 900);
+  }
+  function reinitialiserLexique() {
+    const { tampon, habillage } = etat.histoire;
+    puces.clear();
+    $("#prov").innerHTML = "";
+    $("#ajout").innerHTML = "";
+    $("#cloud").innerHTML = "";
+    $("#slots").innerHTML = Array.from({ length: tampon }, (_, i) => `<button class="slot" data-i="${i}"></button>`).join(
+      ""
+    );
+    document.querySelectorAll(".slot").forEach(
+      (s) => s.onclick = () => {
+        const o = etat.selection[+s.dataset.i];
+        if (o) toucherMot(o);
+      }
+    );
+    $("#buf .lab").textContent = habillage.tampon || `Tampon blindé · ${tampon > 1 ? "les mots posés ici sont relus" : "le mot posé ici est relu"} et réparé${tampon > 1 ? "s" : ""}`;
+    afficherTampon();
+  }
+  function peindre(o, extra = -1) {
+    const el = puces.get(o.w);
+    if (!el) return;
+    const { vieRelu } = etat.histoire;
+    const v = o.v;
+    const len = o.w.length;
+    const k = v >= vieRelu ? 0 : v >= 2 ? Math.ceil(len * 0.2) : Math.ceil(len * 0.5);
+    let s = len * 31 + v * 7;
+    const abimees = /* @__PURE__ */ new Set();
+    while (abimees.size < k) {
+      s = (s * 9301 + 49297) % 233280;
+      abimees.add(s % len);
+    }
+    if (extra >= 0) abimees.add(extra);
+    el.innerHTML = [...o.w].map((c, i) => abimees.has(i) ? glyphe(c) || c : c).join("");
+    el.dataset.v = v >= vieRelu ? 3 : v <= 1 ? 1 : 2;
+  }
+  function peindreTout() {
+    etat.memoire.nuage.forEach((o) => peindre(o));
+  }
+  function ajouterMot(w) {
+    const k = etat.histoire.lexique.cle(w);
+    if (!k) {
+      console.warn("# ajoute : mot absent du lexique :", w);
+      return;
+    }
+    const o = etat.memoire.ajouter(k);
+    if (!o) return;
+    const b = document.createElement("button");
+    b.className = "w new" + (o.t === "I" ? " i" : "");
+    b.dataset.w = o.w;
+    if (etat.histoire.permanents.has(o.w)) b.classList.add("perm");
+    b.onclick = () => toucherMot(o);
+    puces.set(o.w, b);
+    peindre(o);
+    $("#cloud").appendChild(b);
+    setTimeout(() => b.classList.remove("new"), 1200);
+    ton(660 + Math.random() * 200, 0.6, 0.03);
+    requestAnimationFrame(() => etincelles(b, 16, OR));
+  }
+  function montrerRelus(mots) {
+    mots.forEach((o) => {
+      const el = puces.get(o.w);
+      if (!el) return;
+      peindre(o);
+      etincelles(el, 14, CYAN);
+    });
+  }
+  function montrerEnvoi(mots) {
+    mots.forEach((o) => etincelles(puces.get(o.w), 20, CYAN));
+  }
+  function montrerProvenance(o) {
+    const t = String(evaluer(etat.story, "provenance", [o.w], "") || "");
+    $("#prov").innerHTML = t ? `<b>${echapper(o.w)}</b> · ${echapper(t)}` : "";
+    clearTimeout(minuterieProvenance);
+    if (t) minuterieProvenance = setTimeout(() => $("#prov").innerHTML = "", 6e3);
+  }
+  function toucherMot(o) {
+    if (!o.alive) return;
+    montrerProvenance(o);
+    if (etat.phase !== "compose") return;
+    const sel = etat.selection;
+    const i = sel.indexOf(o);
+    if (i >= 0) sel.splice(i, 1);
+    else if (sel.length < etat.histoire.tampon) sel.push(o);
+    else return;
+    bip(i >= 0 ? 330 : 700, 0.05);
+    afficherTampon();
+  }
+  function afficherTampon() {
+    const sel = etat.selection;
+    const story = etat.story;
+    const lib = etat.histoire.habillage;
+    document.querySelectorAll(".slot").forEach((s, i) => s.textContent = sel[i] ? sel[i].w : "");
+    if (etat.phase === "compose" && story && enComposition(story)) {
+      $("#ajout").innerHTML = sel.map((o) => {
+        const t = String(evaluer(story, "phrase_rapport", [o.w], "") || "");
+        return t ? `<p>${echapper(t)}</p>` : "";
+      }).join("");
+      $("#msg").scrollTop = $("#msg").scrollHeight;
+    }
+    if (etat.memoire) etat.memoire.nuage.forEach((o) => puces.get(o.w)?.classList.toggle("sel", sel.includes(o)));
+    $("#send").disabled = !(etat.phase === "compose" && sel.length);
+    $("#send").textContent = story && enComposition(story) ? lib.sceller || "Sceller" : lib.relire || "Relire";
+  }
+  async function attendreRelecture() {
+    const { tampon, permanents } = etat.histoire;
+    etat.phase = "compose";
+    $("#cloud").classList.remove("locked");
+    const risque = etat.memoire.nuage.some((o) => o.alive && o.v <= 1 && !permanents.has(o.w));
+    $("#ajout").innerHTML = "";
+    indice(
+      etat.consigne ? etat.consigne : risque ? "les mots en pointillés mourront à la fin de cette accalmie s’ils ne sont pas relus" : `choisis 1 à ${tampon} mot${tampon > 1 ? "s" : ""}, puis relis`
+    );
+    afficherTampon();
+    const choisis = await new Promise((r) => quandEnvoye = r);
+    $("#cloud").classList.add("locked");
+    indice("");
+    etat.consigne = "";
+    etat.selection = [];
+    afficherTampon();
+    if (!enComposition(etat.story)) $("#ajout").innerHTML = "";
+    return choisis;
+  }
+  async function tuerMot(o) {
+    etat.memoire.tuer(o);
+    const el = puces.get(o.w);
+    el.classList.add("dying");
+    el.innerHTML = motEnGlyphes(o.w);
+    sonMort(o.t === "I");
+    await attendre(650);
+    const cibles = o.t === "K" ? lettresDuMot(o.w) : [];
+    briserMot(o.w, el.getBoundingClientRect(), cibles);
+    el.classList.add("gone");
+    setTimeout(() => {
+      el.remove();
+      puces.delete(o.w);
+    }, 600);
+    if (o.t === "I")
+      ambiance.soi = Math.max(0.25, ambiance.soi - 0.75 / Math.max(1, etat.histoire.lexique.souvenirs.length));
+    if (cibles.length) setTimeout(() => corrompre(cibles), 1300);
+    await attendre(900);
+  }
+  async function estomperNuage(ms) {
+    const c = $("#cloud");
+    c.style.transition = "opacity 2s";
+    c.style.opacity = ".15";
+    await attendre(ms);
+    c.style.opacity = "";
+  }
+
+  // src/moteur/memoire.js
+  function creerMemoire({ lexique, permanents = /* @__PURE__ */ new Set(), vieInitiale, vieRelu }) {
+    const mots = /* @__PURE__ */ new Map();
+    const creer = (w, t) => mots.set(w, { w, t, v: permanents.has(w) ? vieRelu : vieInitiale, alive: true, in: false });
+    lexique.cles.forEach((w) => creer(w, "K"));
+    lexique.souvenirs.forEach((w) => creer(w, "I"));
+    const nuage = [];
+    return {
+      mots,
+      nuage,
+      permanents,
+      vieRelu,
+      mot: (k) => mots.get(k),
+      estDansNuage: (k) => nuage.some((o) => o.w === k),
+      /** Fait entrer un mot dans le nuage. Renvoie le mot, ou null s'il y est déjà ou s'il est mort. */
+      ajouter(k) {
+        const o = mots.get(k);
+        if (!o || o.in || !o.alive) return null;
+        o.in = true;
+        nuage.push(o);
+        return o;
+      },
+      /** Remonte la vie d'un mot vivant (même s'il n'est pas encore arrivé). Renvoie le mot, ou null s'il est mort. */
+      relire(k) {
+        const o = mots.get(k);
+        if (!o || !o.alive) return null;
+        o.v = Math.max(o.v, vieRelu);
+        return o;
+      },
+      /**
+       * Corrosion de fin de cycle. relus : les mots relus ce cycle (clés).
+       * Met à jour les vies et renvoie les mots arrivés à 0, sans encore les tuer.
+       */
+      corroder(relus) {
+        const relusSet = new Set(relus);
+        const mourants = [];
+        for (const o of nuage) {
+          if (!o.alive) continue;
+          if (permanents.has(o.w) || relusSet.has(o.w)) o.v = vieRelu;
+          else {
+            o.v = Math.max(0, o.v - 1);
+            if (o.v === 0) mourants.push(o);
+          }
+        }
+        return mourants;
+      },
+      /** Le mot meurt et quitte le nuage. */
+      tuer(o) {
+        o.alive = false;
+        const i = nuage.indexOf(o);
+        if (i >= 0) nuage.splice(i, 1);
+      },
+      /** Les mots qui mourront à la prochaine corrosion s'ils ne sont pas relus. */
+      faibles() {
+        return nuage.filter((o) => o.alive && o.v === 1 && !permanents.has(o.w)).map((o) => o.w);
+      }
+    };
+  }
+
+  // src/partie/deroule.js
+  function nouvelleStory() {
+    const s = new globalThis.inkjs.Story(etat.histoire.json);
+    s.onError = (m, type) => {
+      if (type === 2) montrerErreur("Erreur pendant la partie", [m]);
+      else console.warn(m);
+    };
+    return s;
+  }
+  function reinitialiser() {
+    const h = etat.histoire;
+    etat.memoire = creerMemoire({
+      lexique: h.lexique,
+      permanents: h.permanents,
+      vieInitiale: h.vieInitiale,
+      vieRelu: h.vieRelu
+    });
+    etat.selection = [];
+    etat.picMaintenant = false;
+    etat.consigne = "";
+    ambiance.energie = 1;
+    ambiance.tempete = ambiance.decor === "glace" ? 0 : 0.1;
+    ambiance.soi = 1;
+    reinitialiserVisuel();
+    $("#you").textContent = "";
+    $("#speech").textContent = "";
+    $("#choices").innerHTML = "";
+    reinitialiserLexique();
+    construireMessage();
+    reglerHorloge("06:00");
+  }
+  async function jouer() {
+    reinitialiser();
+    const story = etat.story = nouvelleStory();
+    const lexique = etat.histoire.lexique;
+    let fin = "";
+    let resume = "";
+    let derniersRelus = [];
+    const recap = [];
+    while (true) {
+      while (story.canContinue) {
+        const texte = normaliser(story.Continue());
+        const T = lireTags(story.currentTags);
+        const a = (k) => T.some((t) => t[0] === k);
+        for (const [k, v] of T) {
+          if (k === "horloge") {
+            reglerHorloge(v);
+            etat.picMaintenant = v === "pic";
+          } else if (k === "tempete") {
+            ambiance.tempete = +v || 0;
+            ambiance.eclat = 1;
+            grondement(ambiance.tempete);
+          } else if (k === "energie") ambiance.energie = Math.max(0, Math.min(1, +v));
+          else if (k === "consigne") etat.consigne = v;
+          else if (k === "fin") fin = v;
+          else if (k === "resume") resume = v;
+          else if (k === "recap_titre") recap.push({ t: v, x: "" });
+          else if (k === "recap") {
+            if (!recap.length || recap[recap.length - 1].x) recap.push({ t: "", x: v });
+            else recap[recap.length - 1].x = v;
+          }
+        }
+        if (texte) await taper(texte, a("narration") ? "narr" : a("terre") ? "reply" : "");
+        for (const [k, v] of T) {
+          if (k === "decode") await decoder((+v || 1) - 1);
+          else if (k === "ajoute") {
+            decouperListe(v).forEach(ajouterMot);
+            await attendre(300);
+          } else if (k === "relu") relire(decouperListe(v));
+          else if (k === "faisceaux") {
+            const vivants = etat.memoire.nuage.filter((o) => o.alive);
+            await faisceaux2([
+              vivants.filter((o) => o.t === "K").map((o) => o.w),
+              vivants.filter((o) => o.t === "I").map((o) => o.w)
+            ]);
+          }
+        }
+        const listes = T.filter((t) => t[0] === "faisceau").map((t) => decouperListe(t[1]));
+        if (listes.length) await faisceaux2(listes);
+        if (texte && (story.canContinue || !story.currentChoices.some((c) => c.text === "tampon")))
+          await attendreToucher();
+      }
+      const choix = story.currentChoices;
+      if (!choix.length) break;
+      const choixTampon = choix.find((c) => c.text === "tampon");
+      const choixCorrosion = choix.find((c) => c.text === "corrosion");
+      if (choixTampon) {
+        const relus = await attendreRelecture();
+        derniersRelus = relus;
+        $("#you").textContent = "▸ " + relus.map((o) => o.w).join(" · ");
+        ton(220, 1.4, 0.05);
+        montrerEnvoi(relus);
+        story.EvaluateFunction("moteur_vider");
+        relus.forEach((o) => story.EvaluateFunction("moteur_envoyer", [o.w]));
+        await attendre(500);
+        story.ChooseChoiceIndex(choixTampon.index);
+      } else if (choixCorrosion) {
+        const morts = await corroder(derniersRelus, etat.picMaintenant);
+        derniersRelus = [];
+        $("#you").textContent = "";
+        morts.forEach((o) => story.EvaluateFunction("moteur_mort", [o.w]));
+        signalerFaibles(story, etat.memoire);
+        if (morts.length) {
+          await taper(
+            `Corrompu${morts.length > 1 ? "s" : ""} : ${morts.map((o) => "« " + o.w + " »").join(", ")}.`,
+            "narr"
+          );
+          await attendreToucher();
+        }
+        story.ChooseChoiceIndex(choixCorrosion.index);
+      } else story.ChooseChoiceIndex(await choisir(choix));
+    }
+    ambiance.tempete = 0.1;
+    afficherFin(fin, resume, recap, messageAvecTrous());
+    function relire(mots) {
+      const relus = [];
+      for (const w of mots) {
+        const k = lexique.cle(w);
+        if (!k) {
+          console.warn("# relu : mot absent du lexique :", w);
+          continue;
+        }
+        const o = etat.memoire.relire(k);
+        if (o) relus.push(o);
+      }
+      montrerRelus(relus);
+      signalerFaibles(story, etat.memoire);
+      ton(520, 0.5, 0.03);
+    }
+  }
+  async function corroder(relus, pic) {
+    const mourants = etat.memoire.corroder(relus.map((o) => o.w));
+    peindreTout();
+    if (!mourants.length) return [];
+    ambiance.eclat = 1;
+    await attendre(500);
+    for (const o of mourants) {
+      await tuerMot(o);
+      await attendre(pic ? 250 : 500);
+    }
+    return mourants;
+  }
+  async function faisceaux2(listes) {
+    lancerFaisceaux(listes);
+    ton(330, 4, 0.05);
+    ton(495, 4, 0.04);
+    ton(660, 4, 0.03);
+    await estomperNuage(4200);
+  }
+
+  // src/main.js
+  var FICHIER_HISTOIRE = "../histoire/signal-residuel.ink";
+  function erreurDePartie(e) {
+    montrerErreur("Erreur pendant la partie", [e && e.message || e]);
+  }
+  function utiliserHistoire(source, nom) {
+    try {
+      etat.histoire = chargerHistoire(globalThis.inkjs, source, nom, (m, type) => {
+        if (type === 2) montrerErreur("Erreur pendant la partie", [m]);
+        else console.warn(m);
+      });
+      ambiance.decor = etat.histoire.habillage.decor;
+      habiller();
+      const h = etat.histoire;
+      $("#src").textContent = "Histoire : " + nom + " · " + h.lexique.tous.length + " mots";
+      $("#go").disabled = false;
+      cacherErreur();
+      reinitialiser();
+      return true;
+    } catch (e) {
+      $("#go").disabled = true;
+      $("#src").textContent = "Histoire : " + nom + " · ne compile pas";
+      montrerErreur("L’histoire ne compile pas : " + nom, e && e.ink ? e.ink : [String(e && e.message || e)]);
+      return false;
+    }
+  }
+  async function demarrer() {
+    if (typeof globalThis.inkjs === "undefined") {
+      montrerErreur("Moteur Ink introuvable", ["La bibliothèque inkjs n’a pas pu être chargée (connexion ?)."]);
+      return;
+    }
+    let source = null;
+    let nom = "";
+    if (/^https?:/.test(location.protocol)) {
+      try {
+        const r = await fetch(FICHIER_HISTOIRE, { cache: "no-store" });
+        if (r.ok) {
+          const t = await r.text();
+          if (/LIST\s+Cles/.test(t)) {
+            source = t;
+            nom = "histoire/signal-residuel.ink";
+          }
+        }
+      } catch {
+      }
+    }
+    if (!source) {
+      source = $("#histoire").textContent;
+      nom = "version intégrée";
+    }
+    utiliserHistoire(source, nom);
+  }
+  $("#file").onchange = async (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    utiliserHistoire(await f.text(), f.name);
+    e.target.value = "";
+  };
+  $("#errX").onclick = cacherErreur;
+  $("#go").onclick = () => {
+    if (!etat.histoire) return;
+    $("#start").hidden = true;
+    demarrerSon();
+    jouer().catch(erreurDePartie);
+  };
+  $("#again").onclick = () => {
+    $("#end").hidden = true;
+    jouer().catch(erreurDePartie);
+  };
+  $("#back").onclick = () => {
+    $("#end").hidden = true;
+    $("#start").hidden = false;
+  };
+  installerParole();
+  installerLexique();
+  installerSon();
+  installerVisuel();
+  demarrer();
+})();
 </script>
 </body>
 </html>

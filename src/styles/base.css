@@ -1,0 +1,87 @@
+/* Styles communs : couleurs, police, boutons, animations.
+   VOICE: hard SF intime ; peu de couleurs, du noir, de la précision.
+   IDEA: le pupitre d'un relais interstellaire pendant une tempête de protons.
+   PICTURE: la naine brune en shader, la tempête qui balaie l'écran, MNÉMÉ en nuage de lumière, le message terrien en glyphes.
+   COLOUR and TYPE: noir spatial, or pâle pour MNÉMÉ, cyan pour le joueur, rouille pour la corrosion ; Cormorant pour sa voix, Plex Mono pour l'instrument.
+   LAYOUT: une colonne : en-tête, bandeau du message, cœur (MNÉMÉ + parole), lexique, tampon blindé. */
+:root {
+  color-scheme: dark;
+  --bg: #030508;
+  --ink: #d8d3c6;
+  --gold: #ffcf8a;
+  --cy: #9fe7f5;
+  --rust: #c2553f;
+  --dim: #6f6d68;
+  --line: #1b2027;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html,
+body {
+  height: 100%;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    15px/1.5 'IBM Plex Mono',
+    ui-monospace,
+    monospace;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#gl {
+  z-index: 0;
+}
+#fx {
+  z-index: 3;
+  pointer-events: none;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+button:focus-visible {
+  outline: 2px solid var(--cy);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+    filter: blur(6px);
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes shake {
+  25% {
+    transform: translate(-2px, 1px);
+  }
+  75% {
+    transform: translate(2px, -1px);
+  }
+}
+@keyframes flash {
+  0% {
+    color: #fff;
+    text-shadow: 0 0 12px var(--rust);
+  }
+}

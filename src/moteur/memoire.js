@@ -1,0 +1,76 @@
+// Les règles de la mémoire de MNÉMÉ : vie des mots, relecture, corrosion.
+// Module « pur » : le jeu (src/partie/deroule.js) et le simulateur (outils/simulation.js) appliquent
+// exactement ces règles. Toute modification se voit donc aussi dans les simulations et les tests.
+//
+// Chaque mot du lexique a une vie (v) :
+//   - au départ : vieInitiale (vieRelu pour les mots permanents) ;
+//   - relu (par le joueur ou par # relu) : remonte à vieRelu ;
+//   - à chaque corrosion, un mot du nuage qui n'a pas été relu perd 1 ; à 0, il meurt.
+// Les mots permanents ne perdent jamais de vie.
+
+export function creerMemoire({ lexique, permanents = new Set(), vieInitiale, vieRelu }) {
+  /** clé → { w: le mot, t: 'K' (mot-clé) ou 'I' (souvenir), v: vie, alive: vivant ?, in: arrivé dans le nuage ? } */
+  const mots = new Map();
+  const creer = (w, t) => mots.set(w, { w, t, v: permanents.has(w) ? vieRelu : vieInitiale, alive: true, in: false });
+  lexique.cles.forEach((w) => creer(w, 'K'));
+  lexique.souvenirs.forEach((w) => creer(w, 'I'));
+
+  /** Les mots vivants présents dans le nuage, dans leur ordre d'arrivée. */
+  const nuage = [];
+
+  return {
+    mots,
+    nuage,
+    permanents,
+    vieRelu,
+    mot: (k) => mots.get(k),
+    estDansNuage: (k) => nuage.some((o) => o.w === k),
+
+    /** Fait entrer un mot dans le nuage. Renvoie le mot, ou null s'il y est déjà ou s'il est mort. */
+    ajouter(k) {
+      const o = mots.get(k);
+      if (!o || o.in || !o.alive) return null;
+      o.in = true;
+      nuage.push(o);
+      return o;
+    },
+
+    /** Remonte la vie d'un mot vivant (même s'il n'est pas encore arrivé). Renvoie le mot, ou null s'il est mort. */
+    relire(k) {
+      const o = mots.get(k);
+      if (!o || !o.alive) return null;
+      o.v = Math.max(o.v, vieRelu);
+      return o;
+    },
+
+    /**
+     * Corrosion de fin de cycle. relus : les mots relus ce cycle (clés).
+     * Met à jour les vies et renvoie les mots arrivés à 0, sans encore les tuer.
+     */
+    corroder(relus) {
+      const relusSet = new Set(relus);
+      const mourants = [];
+      for (const o of nuage) {
+        if (!o.alive) continue;
+        if (permanents.has(o.w) || relusSet.has(o.w)) o.v = vieRelu;
+        else {
+          o.v = Math.max(0, o.v - 1);
+          if (o.v === 0) mourants.push(o);
+        }
+      }
+      return mourants;
+    },
+
+    /** Le mot meurt et quitte le nuage. */
+    tuer(o) {
+      o.alive = false;
+      const i = nuage.indexOf(o);
+      if (i >= 0) nuage.splice(i, 1);
+    },
+
+    /** Les mots qui mourront à la prochaine corrosion s'ils ne sont pas relus. */
+    faibles() {
+      return nuage.filter((o) => o.alive && o.v === 1 && !permanents.has(o.w)).map((o) => o.w);
+    },
+  };
+}

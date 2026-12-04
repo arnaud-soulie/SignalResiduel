@@ -1,0 +1,126 @@
+// Le son : nappe de fond, bips, grondement de la tempête, mort d'un mot. Tout est synthétisé (Web Audio), sans fichier.
+
+import { $ } from '../utilitaires.js';
+
+let AC, master, noiseG;
+let muet = false;
+
+/** Démarre le son (à appeler sur un geste du joueur : les navigateurs l'exigent). */
+export function demarrerSon() {
+  if (AC) return;
+  try {
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    master = AC.createGain();
+    master.gain.value = 0.85;
+    master.connect(AC.destination);
+    // Nappe : quatre oscillateurs graves, légèrement désaccordés, filtrés.
+    const lp = AC.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 380;
+    const g = AC.createGain();
+    g.gain.value = 0.07;
+    lp.connect(g).connect(master);
+    [41.2, 61.7, 82.4, 123.5].forEach((f, i) => {
+      const o = AC.createOscillator();
+      o.type = i % 2 ? 'triangle' : 'sine';
+      o.frequency.value = f;
+      const l = AC.createOscillator();
+      l.frequency.value = 0.05 + i * 0.02;
+      const lg = AC.createGain();
+      lg.gain.value = 5;
+      l.connect(lg).connect(o.detune);
+      o.connect(lp);
+      o.start();
+      l.start();
+    });
+    // Souffle de la tempête : bruit blanc filtré, volume réglé par grondement().
+    const b = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate);
+    const d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const n = AC.createBufferSource();
+    n.buffer = b;
+    n.loop = true;
+    const bp = AC.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 2400;
+    bp.Q.value = 0.6;
+    noiseG = AC.createGain();
+    noiseG.gain.value = 0.003;
+    n.connect(bp).connect(noiseG).connect(master);
+    n.start();
+  } catch {
+    AC = null;
+  }
+}
+
+/** Une note : fréquence (Hz), durée (s), volume, forme d'onde. */
+export function ton(f, duree, volume, forme) {
+  if (!AC) return;
+  const t = AC.currentTime;
+  const o = AC.createOscillator();
+  const g = AC.createGain();
+  o.type = forme || 'sine';
+  o.frequency.value = f;
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(volume, t + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+  o.connect(g).connect(master);
+  o.start(t);
+  o.stop(t + duree + 0.05);
+}
+
+/** Bip très court (frappe, sélection). */
+export const bip = (f, volume) => ton(f, 0.07, volume);
+
+/** Crépitement de décodage du message terrien. */
+export function cliquetis() {
+  for (let i = 0; i < 14; i++) setTimeout(() => bip(900 + Math.random() * 600, 0.012), i * 90);
+}
+
+/** La tempête monte ou descend (force de 0 à ~1,4). */
+export function grondement(tempete) {
+  if (!AC) return;
+  noiseG.gain.setTargetAtTime(0.003 + Math.min(tempete, 1.4) * 0.016, AC.currentTime, 1.2);
+  ton(55, 2.5, 0.08, 'triangle');
+}
+
+/** Un mot meurt : glissando descendant puis grésillement. Plus aigu pour un souvenir. */
+export function sonMort(estSouvenir) {
+  if (!AC) return;
+  const t = AC.currentTime;
+  const base = estSouvenir ? 392 : 262;
+  [1, 1.5, 2.01].forEach((m, i) => {
+    const os = AC.createOscillator();
+    const g = AC.createGain();
+    os.type = i ? 'triangle' : 'sine';
+    os.frequency.setValueAtTime(base * m, t);
+    os.frequency.exponentialRampToValueAtTime(base * m * 0.42, t + 1.1);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.05 / (i + 1), t + 0.05);
+    g.gain.setValueAtTime(0.05 / (i + 1), t + 0.55);
+    g.gain.linearRampToValueAtTime(0, t + 0.58);
+    os.connect(g).connect(master);
+    os.start(t);
+    os.stop(t + 0.6);
+  });
+  const b = AC.createBuffer(1, AC.sampleRate * 0.4, AC.sampleRate);
+  const d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++)
+    d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3) * (Math.random() < 0.3 ? 1 : 0.2);
+  const s = AC.createBufferSource();
+  s.buffer = b;
+  const g = AC.createGain();
+  g.gain.value = 0.07;
+  s.connect(g).connect(master);
+  s.start(t + 0.58);
+}
+
+/** Branche le bouton « son : oui / non ». */
+export function installerSon() {
+  $('#mute').onclick = () => {
+    muet = !muet;
+    $('#mute').textContent = muet ? 'son : non' : 'son : oui';
+    $('#mute').setAttribute('aria-pressed', muet);
+    if (master) master.gain.value = muet ? 0 : 0.85;
+  };
+}

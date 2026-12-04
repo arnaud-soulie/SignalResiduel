@@ -1,0 +1,142 @@
+/* Les écrans par-dessus le jeu : titre, fin, message d'erreur. */
+.ov {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(3, 5, 8, 0.9);
+  backdrop-filter: blur(6px);
+  text-align: center;
+  overflow: auto;
+}
+.ov[hidden] {
+  display: none;
+}
+.ov h1 {
+  font:
+    500 clamp(40px, 8vw, 66px)/1.05 'Cormorant Garamond',
+    serif;
+  margin: 0 0 14px;
+  color: #f3ead8;
+}
+.ov p {
+  max-width: 35em;
+  margin: 0 auto 10px;
+}
+.ov small {
+  display: block;
+  color: var(--dim);
+  margin-top: 16px;
+  font-size: 12px;
+}
+.big {
+  margin-top: 18px;
+  min-height: 48px;
+  padding: 0 26px;
+  border: 1px solid var(--gold);
+  border-radius: 24px;
+  color: var(--gold);
+  font-size: 16px;
+}
+.big:hover {
+  background: rgba(255, 207, 138, 0.1);
+}
+#tr {
+  display: grid;
+  gap: 12px;
+  margin: 14px auto 0;
+  max-width: 36em;
+  text-align: left;
+  font-size: 13px;
+}
+#tr div {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+#tr b {
+  display: block;
+  font-weight: 500;
+  color: var(--dim);
+  margin-bottom: 4px;
+}
+#go:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.load {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px dashed #2b333d;
+  border-radius: 22px;
+  color: var(--dim);
+  font-size: 12px;
+  cursor: pointer;
+}
+.load:hover {
+  color: var(--ink);
+  border-color: var(--dim);
+}
+.load input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+#src {
+  display: block;
+  color: var(--dim);
+  font-size: 11px;
+  margin-top: 8px;
+}
+#err {
+  position: fixed;
+  z-index: 20;
+  left: 50%;
+  top: 16px;
+  transform: translateX(-50%);
+  width: min(680px, calc(100% - 24px));
+  max-height: 70vh;
+  overflow: auto;
+  background: #140c0b;
+  border: 1px solid var(--rust);
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 13px;
+}
+#err[hidden] {
+  display: none;
+}
+#err h2 {
+  font:
+    500 14px 'IBM Plex Mono',
+    monospace;
+  color: #f0a493;
+  margin: 0 36px 8px 0;
+}
+#err ul {
+  margin: 0;
+  padding-left: 18px;
+}
+#err li {
+  margin: 4px 0;
+}
+#err b {
+  color: #f0a493;
+  font-weight: 500;
+}
+#errX {
+  position: absolute;
+  right: 6px;
+  top: 4px;
+  min-width: 40px;
+  min-height: 40px;
+  color: var(--dim);
+  font-size: 18px;
+}

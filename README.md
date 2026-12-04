@@ -22,16 +22,24 @@ Tout le texte est dans `histoire/signal-residuel.ink`. Le guide `docs/03-guide-e
 | `histoire/transcriptions/` | Une partie complète pour chacune des quatre fins, en texte. |
 | `histoire/atelier/` | La méthode d’écriture : brief, critiques, arbitrages. |
 | `histoire/calculs/` | Les calculs physiques qui justifient les chiffres de l’histoire. |
-| `jeu/index.html` | Le jeu : il lit l’histoire, affiche le décor, le nuage de mots, le rapport et le son. |
-| `outils/` | Pour qui code : `simuler.js` joue des milliers de parties pour vérifier les fins, `integrer-histoire.js` recopie l’histoire dans le jeu. |
+| `jeu/index.html` | **Le jeu, prêt à jouer**, en un seul fichier. Il est fabriqué automatiquement à partir de `src/` et de l’histoire : on ne le modifie pas à la main. |
+| `src/` | Le code du jeu, rangé par rôle : les règles, l’affichage, le décor animé, le son, les styles. |
+| `outils/` | Pour qui code : fabriquer le jeu, le tester, simuler des milliers de parties. |
+| `tests/` | Les vérifications automatiques. |
 | `docs/03-guide-edition-texte.md` | Le guide d’écriture. |
+| `docs/contrat-ink.md` | Pour qui code : ce que le jeu attend du fichier d’histoire. |
+| `AGENTS.md` | Les règles de travail pour les agents et les développeurs. |
 | `docs/01-document-de-conception.md`, `docs/02-direction-narrative.md` | Les documents de départ (première et deuxième versions de l’histoire), gardés pour mémoire. |
 | `prototypes/v1`, `prototypes/v2` | Les premiers prototypes, gardés pour mémoire. |
 
 ## Pour qui code
 
+Il faut [Node.js](https://nodejs.org) (version 20 ou plus). Les règles de travail, la carte du code et les conventions sont dans `AGENTS.md`.
+
 ```sh
-cd outils && npm install          # une seule fois
-node simuler.js                   # 2 000 parties : répartition des fins, erreurs
-node integrer-histoire.js         # recopier l’histoire dans jeu/index.html
+npm install                # une seule fois
+npm run dev                # jouer à partir des sources : http://localhost:8000/src/
+npm run construire         # refabriquer jeu/index.html après une modification
+npm run verifier           # toutes les vérifications, avant de proposer une modification
+npm run simuler            # 2 000 parties : répartition des fins, erreurs de texte
 ```

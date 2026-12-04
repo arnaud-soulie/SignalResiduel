@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signal Résiduel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script src="../jeu/lib/ink-full.js"></script>
+<script>window.inkjs||document.write('<script src="https://cdn.jsdelivr.net/npm/inkjs@2.4.0/dist/ink-full.js"><\/script>')</script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/jeu.css">
+<link rel="stylesheet" href="styles/ecrans.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="fx"></canvas>
+<div id="app">
+  <header><span id="lieu">Thulé · relais de l’Anabasis</span><span id="clock">Pic de la tempête dans <b>06:00</b></span><button id="mute" aria-pressed="false">son : oui</button></header>
+  <section id="msg"><div class="lab" id="bandeau">Message de la Terre · émis il y a 40 ans</div><div id="lines"></div><div id="ajout"></div></section>
+  <section id="core" aria-live="polite"><div id="you"></div><div id="speech"></div><div id="choices"></div><div id="next">toucher pour continuer ▸</div></section>
+  <div id="prov" aria-live="polite"></div><section id="cloud" class="locked" aria-label="Le lexique de MNÉMÉ"></section>
+  <footer id="tx"><div id="buf"><div class="lab">Tampon blindé · les mots posés ici sont relus et réparés</div><div id="slots"></div></div><button id="send" disabled>Relire</button></footer>
+</div>
+<div class="ov" id="start"><div>
+  <h1 id="sT">Signal Résiduel</h1>
+  <div id="sP"></div>
+  <button class="big" id="go" disabled>Se réveiller</button><br>
+  <label class="load">Charger une autre histoire (.ink ou .json d’Inky)<input type="file" id="file" accept=".ink,.json,text/plain,application/json"></label>
+  <span id="src">Histoire : chargement…</span>
+  <small id="sM"></small>
+</div></div>
+<div class="ov" id="end" hidden><div>
+  <h1 id="eT"></h1><p id="eD"></p><div id="tr"></div>
+  <button class="big" id="again">Recommencer</button> <button class="big" id="back">Autre histoire</button>
+  <small id="eM"></small>
+</div></div>
+<div id="err" role="alert" hidden><button id="errX" aria-label="Fermer">×</button><h2 id="errT"></h2><ul id="errL"></ul></div>
+<!-- L'histoire est recopiée ici par « npm run construire » (pour jeu/index.html). Servie par « npm run dev », la page lit directement histoire/signal-residuel.ink. -->
+<script type="text/x-ink" id="histoire"></script>
+<script type="module" src="main.js"></script>
+</body>
+</html>
