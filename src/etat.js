@@ -16,6 +16,8 @@ export const etat = {
   consigne: '',
   /** Vrai pendant le pic de la tempête (tag # horloge: pic) : les mots meurent plus vite à l'écran. */
   picMaintenant: false,
+  /** Vrai après la coupure (tag # horloge: calme) : la mémoire vive est éteinte. */
+  calme: false,
 };
 
 /** Ce que le décor et le son ont besoin de savoir. Écrit par le déroulé, lu par visuel/ et son/. */

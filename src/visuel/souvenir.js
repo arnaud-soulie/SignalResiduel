@@ -1,20 +1,20 @@
-// Le souvenir rappelé, dans l'iris de MNÉMÉ (canvas #souvenir) : une image par mot, abîmée selon la vie du mot.
-// Frais, le souvenir garde ses vraies couleurs, à peine teintées d'aurore ; en s'usant, il vire aux couleurs
-// de l'aurore boréale et se dissout en grains transparents, à travers lesquels on voit l'iris.
+// Le souvenir rappelé, dans l'iris de MNÉMÉ (canvas #souvenir) : une image par mot, recadrée en 1:1
+// sans déformation, puis usée en douceur selon la vie du mot (grain argentique fin, vignettage givré
+// et désaturation froide progressive, sans scanlines dures).
 // Lit ambiance.souvenir (le mot rappelé : { w, v, alive }) et ambiance.vieMax ; ne connaît pas l'histoire.
-// Les images viennent de src/images/souvenirs/ (une par mot, nommée comme lui, sans accent ni majuscule),
-// embarquées dans images-souvenirs.js : depuis un fichier ouvert en double-clic, le navigateur interdit
-// de lire les pixels d'une image chargée à côté.
 import { $ } from '../utilitaires.js';
 import { ambiance } from '../etat.js';
 import { IMAGES_SOUVENIRS } from './images-souvenirs.js';
 
-const L = 480;
-const H = 320;
+const TAILLE = 320;
 const calme = matchMedia('(prefers-reduced-motion: reduce)');
 
 /** « Somnifère » → « somnifere » : la clé d'une image. */
-const cle = (mot) => String(mot).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const cle = (mot) =>
+  String(mot)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
 
 const images = {};
 for (const [nom, donnees] of Object.entries(IMAGES_SOUVENIRS)) {
@@ -24,60 +24,81 @@ for (const [nom, donnees] of Object.entries(IMAGES_SOUVENIRS)) {
 }
 const pixels = {};
 
+/** Distance normalisée au centre (0 au centre, 1 au bord du disque) : calculée une fois pour le vignettage givré. */
+const RAYON = (() => {
+  const table = new Float32Array(TAILLE * TAILLE);
+  const demi = TAILLE / 2;
+  for (let y = 0; y < TAILLE; y++) {
+    const dy = (y + 0.5 - demi) / demi;
+    for (let x = 0; x < TAILLE; x++) {
+      const dx = (x + 0.5 - demi) / demi;
+      table[y * TAILLE + x] = Math.min(1.25, Math.hypot(dx, dy));
+    }
+  }
+  return table;
+})();
+
 /** Vrai si ce mot a une image de souvenir. */
 export const aUnSouvenir = (mot) => cle(mot) in images;
 
-/** Les pixels d'une image (couleurs et luminosité), lus une fois puis gardés ; null si elle n'est pas prête. */
+/** Les pixels carrés (recadrage centré 1:1) d'une image, lus une fois puis gardés ; null si pas prête. */
 function lire(mot) {
   const k = cle(mot);
   if (pixels[k]) return pixels[k];
   const img = images[k];
   if (!img || !img.complete || !img.naturalWidth) return null;
   const cv = document.createElement('canvas');
-  cv.width = L;
-  cv.height = H;
+  cv.width = TAILLE;
+  cv.height = TAILLE;
   const c = cv.getContext('2d');
-  c.drawImage(img, 0, 0, L, H);
-  const rgb = c.getImageData(0, 0, L, H).data;
-  const lum = new Float32Array(L * H);
-  for (let i = 0; i < L * H; i++) lum[i] = (0.299 * rgb[i * 4] + 0.587 * rgb[i * 4 + 1] + 0.114 * rgb[i * 4 + 2]) / 255;
+  const cote = Math.min(img.naturalWidth, img.naturalHeight);
+  const sx = (img.naturalWidth - cote) / 2;
+  const sy = (img.naturalHeight - cote) / 2;
+  c.drawImage(img, sx, sy, cote, cote, 0, 0, TAILLE, TAILLE);
+  const rgb = c.getImageData(0, 0, TAILLE, TAILLE).data;
+  const lum = new Float32Array(TAILLE * TAILLE);
+  for (let i = 0; i < TAILLE * TAILLE; i++)
+    lum[i] = (0.299 * rgb[i * 4] + 0.587 * rgb[i * 4 + 1] + 0.114 * rgb[i * 4 + 2]) / 255;
   return (pixels[k] = { rgb, lum });
 }
 
-/** La palette de l'aurore : la luminosité (0 à 255) devient une couleur. */
-const AURORE = (() => {
-  const paliers = ['#050717', '#1d1659', '#7a2a9c', '#1fb5b0', '#7dffc4', '#f4fffb'].map((h) =>
-    [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)),
-  );
-  const table = new Uint8Array(256 * 3);
-  for (let i = 0; i < 256; i++) {
-    const k = (i / 255) * (paliers.length - 1);
-    const a = Math.min(paliers.length - 2, Math.floor(k));
-    for (let c = 0; c < 3; c++) table[i * 3 + c] = paliers[a][c] + (paliers[a + 1][c] - paliers[a][c]) * (k - a);
-  }
-  return table;
-})();
-
-/** Dessine l'image dans out (RGBA), abîmée selon usure (0 net, 1 perdu) ; t en secondes (reflet, grains). */
+/**
+ * Dessine l'image dans out (RGBA), avec une usure photographique froide selon usure (0 frais, 1 perdu) :
+ * léger vignettage optique, désaturation vers le bleu ardoise/givre, grain argentique subtil et voile qui gagne le bord.
+ */
 function traiter({ rgb, lum }, out, usure, t) {
-  const balayage = (t * 60) % (H * 1.6);
-  const teinte = 0.3 + usure * 0.7;
-  const temps = Math.floor(t * 3);
-  for (let y = 0; y < H; y++) {
-    const reflet = Math.max(0, 1 - Math.abs(y - H * 1.3 + balayage) / 26) * 0.35;
-    const ligne = y % 3 === 0 ? 200 : 255;
-    for (let x = 0; x < L; x++) {
-      const i = y * L + x;
+  const desat = 0.08 + usure * 0.72;
+  const ampGrain = 6 + usure * 22;
+  const voile = usure * 0.32;
+  const temps = Math.floor(t * 4);
+  const onde = 0.5 + 0.5 * Math.sin(t * 0.9);
+  for (let y = 0; y < TAILLE; y++) {
+    for (let x = 0; x < TAILLE; x++) {
+      const i = y * TAILLE + x;
       const o = i * 4;
-      let v = Math.min(1, lum[i] * 1.1 + reflet);
-      v = v * (1 - usure * 0.45) + usure * 0.12;
-      const k = Math.round(v * 255) * 3;
-      for (let c = 0; c < 3; c++) {
-        const vrai = Math.min(255, rgb[o + c] * 1.08 + reflet * 255);
-        out[o + c] = vrai * (1 - teinte) + AURORE[k + c] * teinte;
-      }
-      const grain = ((x * 73856093) ^ (y * 19349663) ^ temps) & 1023;
-      out[o + 3] = grain / 1023 < usure * 0.85 ? 0 : ligne;
+      const dist = RAYON[i];
+      // Vignettage optique sobre, qui se resserre doucement quand le souvenir s'use
+      const vig = Math.max(0.18, 1 - Math.pow(dist, 2.2) * (0.34 + usure * 0.34));
+      // Grain argentique fin (hash rapide déterministe par image)
+      const h = (((x * 374761393) ^ (y * 668265263) ^ (temps * 1274126177)) >>> 0) & 255;
+      const grain = (h / 255 - 0.5) * ampGrain;
+      // Teinte froide de repli (ardoise polaire → givre pâle)
+      const l = lum[i] * (1 - usure * 0.25) + usure * 0.08;
+      const frR = (18 + l * 168) * (1 - voile) + 172 * voile;
+      const frG = (28 + l * 188) * (1 - voile) + 198 * voile;
+      const frB = (42 + l * 204) * (1 - voile) + 216 * voile;
+
+      const r = (rgb[o] * (1 - desat) + frR * desat) * vig + grain;
+      const g = (rgb[o + 1] * (1 - desat) + frG * desat) * vig + grain;
+      const b = (rgb[o + 2] * (1 - desat) + frB * desat) * vig + grain;
+
+      out[o] = r < 0 ? 0 : r > 255 ? 255 : r;
+      out[o + 1] = g < 0 ? 0 : g > 255 ? 255 : g;
+      out[o + 2] = b < 0 ? 0 : b > 255 ? 255 : b;
+      // Légère transparence sur le bord quand le souvenir s'efface, laissant deviner l'optique derrière
+      const bord = Math.max(0, dist - (0.86 - usure * 0.36));
+      const alpha = 255 * Math.max(0.22, 1 - usure * 0.32 - bord * (0.45 + usure * 0.9) - usure * 0.06 * onde);
+      out[o + 3] = alpha < 0 ? 0 : alpha > 255 ? 255 : alpha;
     }
   }
 }
@@ -89,16 +110,16 @@ let dernier = 0;
 /** Lance le dessin du souvenir (une dizaine d'images par seconde suffit). */
 export function installerSouvenir() {
   const canvas = $('#souvenir');
-  canvas.width = L;
-  canvas.height = H;
+  canvas.width = TAILLE;
+  canvas.height = TAILLE;
   cx = canvas.getContext('2d');
-  sortie = cx.createImageData(L, H);
+  sortie = cx.createImageData(TAILLE, TAILLE);
   requestAnimationFrame(boucle);
 }
 
 function boucle(ms) {
   requestAnimationFrame(boucle);
-  if (ms - dernier < 90) return;
+  if (ms - dernier < 110) return;
   dernier = ms;
   const canvas = cx.canvas;
   const mot = ambiance.souvenir;

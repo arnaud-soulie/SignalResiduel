@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script src="../jeu/lib/ink-full.js"></script>
 <script>window.inkjs||document.write('<script src="https://cdn.jsdelivr.net/npm/inkjs@2.4.0/dist/ink-full.js"><\/script>')</script>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@200;300;400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,300;1,6..72,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles/base.css">
 <link rel="stylesheet" href="styles/jeu.css">
 <link rel="stylesheet" href="styles/ecrans.css">
@@ -26,7 +26,7 @@
     <button id="mute" aria-pressed="false">son : oui</button>
   </header>
   <section id="memoire" aria-label="La mémoire de MNÉMÉ">
-    <svg id="liens" aria-hidden="true"><defs><linearGradient id="fil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6dffb8"/><stop offset="1" stop-color="#ff5cc0"/></linearGradient></defs></svg>
+    <svg id="liens" aria-hidden="true"><defs><linearGradient id="fil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#84d8c8"/><stop offset="1" stop-color="#e68fa8"/></linearGradient></defs></svg>
     <div id="iris">
       <div class="halo"></div>
       <img src="images/iris.jpg" alt="">
@@ -47,17 +47,43 @@
   <div id="lines"></div>
 </aside>
 <div class="ov" id="start"><div>
+  <span class="surtitre" id="sLieu"></span>
   <h1 id="sT">Signal Résiduel</h1>
   <div id="sP"></div>
-  <button class="big" id="go" disabled>Se réveiller</button>
-  <small id="sM"></small>
-  <label class="load">Charger une autre histoire (.ink ou .json d’Inky)<input type="file" id="file" accept=".ink,.json,text/plain,application/json"></label>
-  <span id="src">Histoire : chargement…</span>
+  <div class="actions-titre">
+    <button class="big primaire" id="go" disabled>Se réveiller</button>
+    <small id="sM"></small>
+  </div>
+  <div class="meta-titre">
+    <label class="load">Charger une autre histoire (.ink ou .json d’Inky)<input type="file" id="file" accept=".ink,.json,text/plain,application/json"></label>
+    <span id="src">Histoire : chargement…</span>
+  </div>
 </div></div>
+<div class="ov" id="ouverture" hidden aria-label="Ouverture">
+  <div class="plans" aria-hidden="true">
+    <img class="plan" id="plan-a" alt="">
+    <img class="plan" id="plan-b" alt="">
+  </div>
+  <figure class="cadre-optique" id="cadre-optique" hidden>
+    <img id="cadre-img" alt="">
+  </figure>
+  <div class="voile-ouverture" aria-hidden="true"></div>
+  <div class="barre-ouverture">
+    <span class="surtitre" id="ov-surtitre"></span>
+    <button class="discret-ouv" id="passer-ouverture" type="button">Passer</button>
+  </div>
+  <div class="legende-ouverture">
+    <p id="ov-texte" aria-live="polite"></p>
+    <span class="suite-ouverture" id="ov-suite">toucher pour continuer</span>
+  </div>
+</div>
 <div class="ov" id="end" hidden><div>
   <span class="fin-nom">Fin</span>
   <h1 id="eT"></h1><p id="eD"></p><div id="tr"></div>
-  <button class="big" id="again">Recommencer</button> <button class="big discret" id="back">Autre histoire</button>
+  <div class="actions-fin">
+    <button class="big primaire" id="again">Recommencer</button>
+    <button class="big discret" id="back">Autre histoire</button>
+  </div>
   <small id="eM"></small>
 </div></div>
 <div id="err" role="alert" hidden><button id="errX" aria-label="Fermer">×</button><h2 id="errT"></h2><ul id="errL"></ul></div>

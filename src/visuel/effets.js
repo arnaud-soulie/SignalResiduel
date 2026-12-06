@@ -1,4 +1,4 @@
-// La couche d'effets (canvas 2D #fx, au-dessus du jeu) : étincelles, éclats des mots morts, faisceaux.
+// La couche d'effets (canvas 2D #fx, au-dessus du jeu) : poussières froides, éclats des mots morts, faisceaux radio.
 // La boucle d'animation transmet aussi l'ambiance à la page (variables CSS --energie, --soi, --eclat ;
 // classe « parle » sur body) : le décor et l'iris de MNÉMÉ s'en servent.
 import { $ } from '../utilitaires.js';
@@ -52,22 +52,23 @@ function variable(nom, valeur) {
   document.body.style.setProperty(nom, valeur.toFixed(2));
 }
 
-/** Une étincelle en (x, y). couleur : 'r,g,b'. */
+/** Une particule froide en (x, y). couleur : 'r,g,b'. */
 export function etincelle(x, y, couleur) {
   const a = Math.random() * 6.283;
-  const v = 0.6 + Math.random() * 2.2;
+  const v = 0.45 + Math.random() * 1.65;
   poussiere.push({
     x,
     y,
     vx: Math.cos(a) * v,
     vy: Math.sin(a) * v,
-    l: 1,
-    d: 0.02 + Math.random() * 0.02,
+    r: 0.9 + Math.random() * 1.1,
+    l: 0.9,
+    d: 0.018 + Math.random() * 0.016,
     col: couleur,
   });
 }
 
-/** n étincelles au centre d'un élément de la page. */
+/** n particules au centre d'un élément de la page. */
 export function etincelles(element, n, couleur) {
   const r = element.getBoundingClientRect();
   for (let i = 0; i < n; i++) etincelle(r.left + r.width / 2, r.top + r.height / 2, couleur);
@@ -80,7 +81,7 @@ export function etincelles(element, n, couleur) {
 export function briserMot(mot, rect, cibles) {
   const n = mot.length;
   [...mot].forEach((ch, i) => {
-    const x = rect.left + 14 + (rect.width - 28) * (n > 1 ? i / (n - 1) : 0.5);
+    const x = rect.left + 12 + (rect.width - 24) * (n > 1 ? i / (n - 1) : 0.5);
     const y = rect.top + rect.height / 2;
     const t = cibles[i % Math.max(1, cibles.length)];
     const tr = t ? t.getBoundingClientRect() : null;
@@ -88,29 +89,29 @@ export function briserMot(mot, rect, cibles) {
       ch,
       x,
       y,
-      vx: (Math.random() - 0.5) * 2,
-      vy: -1 - Math.random() * 2,
+      vx: (Math.random() - 0.5) * 1.7,
+      vy: -0.9 - Math.random() * 1.6,
       tx: tr ? tr.left + tr.width / 2 : null,
       ty: tr ? tr.top + tr.height / 2 : null,
       l: 1,
       r: 0,
-      vr: (Math.random() - 0.5) * 0.2,
+      vr: (Math.random() - 0.5) * 0.14,
       age: 0,
-      dur: 70 + Math.random() * 30,
+      dur: 74 + Math.random() * 26,
     });
   });
 }
 
-/** Un faisceau par liste de mots, répartis en éventail vers le haut de l'écran. */
+/** Un faisceau radio sobre par liste de mots, répartis en éventail vers le haut de l'écran. */
 export function lancerFaisceaux(listes) {
   const c = centreDuCoeur();
   const n = listes.length;
-  const couleurs = ['109,255,184', '47,216,210', '255,92,192', '238,252,255'];
+  const couleurs = ['132,216,200', '114,186,214', '230,143,168', '237,244,250'];
   listes.forEach((words, i) =>
     faisceaux.push({
       x: c.x,
       y: c.y,
-      tx: innerWidth * (n < 2 ? 0.5 : 0.92 - (0.84 * i) / (n - 1)),
+      tx: innerWidth * (n < 2 ? 0.5 : 0.86 - (0.72 * i) / (n - 1)),
       ty: -20,
       t: 0,
       words,
@@ -119,7 +120,7 @@ export function lancerFaisceaux(listes) {
   );
 }
 
-function image(ms) {
+function image() {
   ambiance.eclat *= 0.985;
   soiLisse += (ambiance.soi - soiLisse) * 0.02;
   energieLisse += (ambiance.energie - energieLisse) * 0.01;
@@ -131,20 +132,22 @@ function image(ms) {
   cx.clearRect(0, 0, largeur, hauteur);
   cx.globalCompositeOperation = 'lighter';
 
-  // Étincelles
+  // Poussières de givre / étincelles
   for (let i = poussiere.length - 1; i >= 0; i--) {
     const d = poussiere[i];
     d.x += d.vx;
     d.y += d.vy;
-    d.vx *= 0.97;
-    d.vy *= 0.97;
+    d.vx *= 0.965;
+    d.vy *= 0.965;
     d.l -= d.d;
     if (d.l <= 0) {
       poussiere.splice(i, 1);
       continue;
     }
-    cx.fillStyle = `rgba(${d.col},${d.l})`;
-    cx.fillRect(d.x, d.y, 1.6, 1.6);
+    cx.fillStyle = `rgba(${d.col},${d.l * 0.85})`;
+    cx.beginPath();
+    cx.arc(d.x, d.y, d.r, 0, 6.283);
+    cx.fill();
   }
 
   // Éclats des mots morts
@@ -159,41 +162,42 @@ function image(ms) {
       const e = p < 0.25 ? 0 : Math.pow((p - 0.25) / 0.75, 2);
       s.x += s.vx * (1 - e);
       s.y += s.vy * (1 - e);
-      s.vy += 0.04 * (1 - e);
+      s.vy += 0.035 * (1 - e);
       s.x += (s.tx - s.x) * e * 0.35;
       s.y += (s.ty - s.y) * e * 0.35;
     } else {
-      s.vy -= 0.03;
-      s.vx += (Math.random() - 0.5) * 0.25;
+      s.vy -= 0.024;
+      s.vx += (Math.random() - 0.5) * 0.2;
       s.x += s.vx;
       s.y += s.vy;
     }
     s.r += s.vr;
     const al = s.tx !== null ? 1 - Math.max(0, p - 0.85) / 0.15 : 1 - p;
-    if (Math.random() < 0.5)
+    if (Math.random() < 0.42)
       poussiere.push({
         x: s.x,
         y: s.y,
-        vx: (Math.random() - 0.5) * 0.6,
-        vy: (Math.random() - 0.5) * 0.6,
-        l: 0.7 * al,
-        d: 0.03,
-        col: s.tx !== null ? '255,92,192' : '109,255,184',
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: (Math.random() - 0.5) * 0.45,
+        r: 0.9,
+        l: 0.6 * al,
+        d: 0.028,
+        col: s.tx !== null ? '230,143,168' : '132,216,200',
       });
     cx.save();
     cx.translate(s.x, s.y);
     cx.rotate(s.r);
     cx.globalAlpha = Math.max(0, al);
-    cx.fillStyle = s.tx !== null ? '#ff5cc0' : '#b8ffd9';
-    cx.font = 'italic 400 22px "Newsreader",serif';
+    cx.fillStyle = s.tx !== null ? '#e68fa8' : '#b7e6dc';
+    cx.font = 'italic 300 18px "IBM Plex Sans",sans-serif';
     cx.fillText(s.ch, 0, 0);
     cx.restore();
     if (p >= 1) eclats.splice(i, 1);
   }
 
-  // Faisceaux
+  // Faisceaux radio
   cx.globalAlpha = 1;
-  cx.font = 'italic 400 20px "Newsreader",serif';
+  cx.font = '300 16px "IBM Plex Sans",sans-serif';
   for (let i = faisceaux.length - 1; i >= 0; i--) {
     const b = faisceaux[i];
     b.t += 1 / 240;
@@ -203,16 +207,16 @@ function image(ms) {
     const ey = b.y + (b.ty - b.y) * g;
     cx.globalCompositeOperation = 'lighter';
     const lg = cx.createLinearGradient(b.x, b.y, ex, ey);
-    lg.addColorStop(0, `rgba(${b.col},${0.55 * fade})`);
+    lg.addColorStop(0, `rgba(${b.col},${0.42 * fade})`);
     lg.addColorStop(1, `rgba(${b.col},0)`);
     cx.strokeStyle = lg;
-    cx.lineWidth = 2;
+    cx.lineWidth = 1.4;
     cx.beginPath();
     cx.moveTo(b.x, b.y);
     cx.lineTo(ex, ey);
     cx.stroke();
-    cx.lineWidth = 10;
-    cx.globalAlpha = 0.15;
+    cx.lineWidth = 6;
+    cx.globalAlpha = 0.1;
     cx.stroke();
     cx.globalAlpha = 1;
     cx.globalCompositeOperation = 'source-over';

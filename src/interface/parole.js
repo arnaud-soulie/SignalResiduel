@@ -4,7 +4,7 @@
 import { $, attendre } from '../utilitaires.js';
 import { ambiance, etat } from '../etat.js';
 import { segmenter } from '../moteur/texte.js';
-import { motEnGlyphes } from './glyphes.js';
+import { motAbime, motEnGlyphes } from './glyphes.js';
 import { bip } from '../son/son.js';
 
 let enTrainDeTaper = false;
@@ -40,17 +40,43 @@ export function installerParole() {
   });
 }
 
+/** Découpe un texte normal de MNÉMÉ pour abîmer en rose tout mot du lexique déjà éteint. */
+function abimerMotsMorts(texte) {
+  const morts = etat.histoire.lexique.tous.filter((k) => {
+    const o = etat.memoire.mot(k);
+    return o && !o.alive;
+  });
+  if (!morts.length) return [{ t: texte }];
+  const echap = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const motif = morts
+    .slice()
+    .sort((a, b) => b.length - a.length)
+    .map(echap)
+    .join('|');
+  const re = new RegExp(`(?<![\\p{L}\\p{N}])(${motif})(?![\\p{L}\\p{N}])`, 'giu');
+  const out = [];
+  let debut = 0;
+  for (const m of texte.matchAll(re)) {
+    if (m.index > debut) out.push({ t: texte.slice(debut, m.index) });
+    out.push({ t: m[0], c: 'lost', g: 2 });
+    debut = m.index + m[0].length;
+  }
+  if (debut < texte.length) out.push({ t: texte.slice(debut) });
+  return out;
+}
+
 /** Morceaux d'une ligne, avec le style de chaque mot du lexique selon qu'il vit ou non. */
-function morceaux(ligne) {
+function morceaux(ligne, mode) {
   const { lexique } = etat.histoire;
-  return segmenter(ligne).map(({ texte, mot, remplacant }) => {
-    if (mot === undefined) return { t: texte };
+  const veroler = !mode && !etat.calme;
+  return segmenter(ligne).flatMap(({ texte, mot, remplacant }) => {
+    if (mot === undefined) return veroler ? abimerMotsMorts(texte) : [{ t: texte }];
     const k = lexique.cle(mot);
     const o = k && etat.memoire.mot(k);
-    if (!o) return { t: mot };
-    if (o.alive) return { t: mot, c: 'kw' };
-    if (remplacant !== undefined) return { t: remplacant, c: 'lost' };
-    return { t: mot, c: 'lost', g: 1 };
+    if (!o) return [{ t: mot }];
+    if (o.alive) return [{ t: mot, c: 'kw' }];
+    if (remplacant !== undefined) return [{ t: remplacant, c: 'lost' }];
+    return [{ t: mot, c: 'lost', g: 1 }];
   });
 }
 
@@ -58,7 +84,7 @@ function morceaux(ligne) {
 export async function taper(ligne, mode) {
   const sp = $('#speech');
   sp.className = mode || '';
-  const segs = morceaux(ligne);
+  const segs = morceaux(ligne, mode);
   sp.innerHTML = '';
   const els = segs.map((s) => {
     const e = document.createElement('span');
@@ -72,7 +98,7 @@ export async function taper(ligne, mode) {
   dehors: for (let i = 0; i < segs.length; i++) {
     const s = segs[i];
     if (s.g) {
-      els[i].innerHTML = motEnGlyphes(s.t);
+      els[i].innerHTML = s.g === 2 ? motAbime(s.t) : motEnGlyphes(s.t);
       continue;
     }
     for (let j = 1; j <= s.t.length; j++) {
@@ -83,7 +109,7 @@ export async function taper(ligne, mode) {
     }
   }
   segs.forEach((s, i) => {
-    if (s.g) els[i].innerHTML = motEnGlyphes(s.t);
+    if (s.g) els[i].innerHTML = s.g === 2 ? motAbime(s.t) : motEnGlyphes(s.t);
     else els[i].textContent = s.t;
   });
   enTrainDeTaper = false;

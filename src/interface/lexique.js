@@ -17,8 +17,8 @@ const puces = new Map();
 let quandEnvoye = null;
 let minuterieProvenance = 0;
 
-const VERT = '109,255,184';
-const CYAN = '47,216,210';
+const VERT = '132,216,200';
+const CYAN = '114,186,214';
 
 export function installerLexique() {
   $('#send').onclick = () => {
@@ -28,9 +28,9 @@ export function installerLexique() {
     quandEnvoye = null;
     r(etat.selection.slice());
   };
-  // Les mots fragiles grésillent : une lettre au hasard passe en glyphe, puis revient.
+  // Les mots fragiles grésillent brièvement : une seule lettre intérieure passe en glyphe puis revient, sans gêner la lecture.
   setInterval(() => {
-    if (!etat.memoire) return;
+    if (!etat.memoire || etat.phase === 'corrode') return;
     etat.memoire.nuage.forEach((o) => {
       const el = puces.get(o.w);
       if (
@@ -42,9 +42,11 @@ export function installerLexique() {
         el.classList.contains('dying')
       )
         return;
-      peindre(o, Math.random() < 0.5 ? Math.floor(Math.random() * o.w.length) : -1);
+      const chance = o.v <= 1 ? 0.38 : 0.14;
+      const idx = o.w.length > 2 ? 1 + Math.floor(Math.random() * (o.w.length - 1)) : -1;
+      peindre(o, Math.random() < chance ? idx : -1);
     });
-  }, 900);
+  }, 1300);
 }
 
 /** Vide le nuage et prépare les cases du tampon (nouvelle partie). */
@@ -73,24 +75,16 @@ export function reinitialiserLexique() {
   afficherTampon();
 }
 
-/** Dessine un mot selon sa vie : intact, un peu abîmé, très abîmé. extra : une lettre de plus en glyphe (grésillement). */
+/** Dessine un mot selon sa vie : toujours lisible d'un coup d'œil, avec un grésillement ponctuel sur au plus une lettre. */
 export function peindre(o, extra = -1) {
   const puce = puces.get(o.w);
   if (!puce) return;
   const el = puce.querySelector('.nom');
   const { vieRelu } = etat.histoire;
   const v = o.v;
-  const len = o.w.length;
-  const k = v >= vieRelu ? 0 : v >= 2 ? Math.ceil(len * 0.2) : Math.ceil(len * 0.5);
-  let s = len * 31 + v * 7;
-  const abimees = new Set();
-  while (abimees.size < k) {
-    s = (s * 9301 + 49297) % 233280;
-    abimees.add(s % len);
-  }
-  if (extra >= 0) abimees.add(extra);
-  el.innerHTML = [...o.w].map((c, i) => (abimees.has(i) ? glyphe(c) || c : c)).join('');
   const perm = etat.histoire.permanents.has(o.w);
+  const abimee = !perm && v < vieRelu && extra > 0 && extra < o.w.length ? extra : -1;
+  el.innerHTML = [...o.w].map((c, i) => (i === abimee ? glyphe(c) || c : c)).join('');
   puce.dataset.v = perm || v >= vieRelu ? 3 : v <= 1 ? 1 : 2;
   const allumes = perm ? 3 : Math.min(3, v);
   puce.querySelectorAll('.points i').forEach((p, i) => p.classList.toggle('on', i < allumes));

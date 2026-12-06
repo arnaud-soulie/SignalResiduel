@@ -45,6 +45,9 @@ Ce fichier décrit ce que le jeu (`src/`) attend de l'histoire (`histoire/signal
 
 | Tag | Effet |
 | --- | --- |
+| `plan: fichier.jpg` | Affiche la ligne dans la séquence d’ouverture plein écran avec ce décor (`src/images/<fichier>`). Tant que les lignes portent `plan:`, le jeu reste sur l’ouverture (avec bouton « Passer ») ; la première ligne sans `plan:` ouvre l’iris. |
+| `cadre: mot` | Facultatif avec `plan:` : affiche en surimpression centrale nette l’image-souvenir de ce mot (`src/images/souvenirs/<mot>.jpg`) dans un cadre optique. |
+| `surtitre: texte` | Facultatif avec `plan:` : affiche un court repère de lieu ou d’heure en haut de l’écran d’ouverture. |
 | `narration` | Ligne de narration (police machine, grise). |
 | `terre` | Réplique en cyan (ancienne version). |
 | `ajoute: a, b` | Ces mots arrivent autour de l'iris. |

@@ -1,5 +1,5 @@
 // L'iris de MNÉMÉ et l'orbite des mots : taille de l'iris selon la place, position des mots sur une
-// ellipse autour de lui, fils de lumière vers les mots posés, anneau d'énergie (dix arcs).
+// ellipse autour de lui, fils optiques vers les mots posés, anneau d'énergie (dix arcs + graduations).
 // Sur téléphone (≤ 760 px), les mots se rangent en lignes sous l'iris : seul l'anneau est dessiné ici.
 import { $ } from '../utilitaires.js';
 
@@ -15,55 +15,79 @@ export function installerOrbite() {
 /** Taille l'iris et place chaque mot vivant sur l'ellipse, en partant du haut. */
 export function placerMots() {
   const mots = [...document.querySelectorAll('#cloud .w:not(.gone)')];
-  mots.forEach((m, i) => (m.querySelector('.flotte').style.animationDelay = `${-i * 0.8}s`));
+  mots.forEach((m, i) => (m.querySelector('.flotte').style.animationDelay = `${-i * 0.9}s`));
   if (etroit.matches) return tracerLiens();
   const zone = $('#memoire');
   const l = zone.clientWidth;
   const h = zone.clientHeight;
-  const d = Math.max(160, Math.min(h * 0.56, l * 0.34, 400));
+  const d = Math.max(160, Math.min(h * 0.54, l * 0.32, 370));
   $('#iris').style.width = `${d}px`;
-  // La légende d'un mot (#prov) occupe le bas de la zone : les mots restent au-dessus.
-  const rx = Math.min(l * 0.44, d * 1.1);
-  const ry = Math.max(d * 0.55, Math.min(h / 2 - 50, d * 0.74));
+  // La légende d'un mot (#prov) occupe le bas de la zone : l'ellipse est légèrement remontée pour la dégager.
+  const cy = h / 2 - 6;
+  const rx = Math.min(l * 0.43, d * 1.16);
+  const ry = Math.max(d * 0.56, Math.min(cy - 38, d * 0.75));
   mots.forEach((m, i) => {
     const angle = -Math.PI / 2 + ((i + 0.5) / mots.length) * Math.PI * 2;
     m.style.left = `${l / 2 + Math.cos(angle) * rx}px`;
-    m.style.top = `${h / 2 + Math.sin(angle) * ry}px`;
+    m.style.top = `${cy + Math.sin(angle) * ry}px`;
   });
   // Les mots glissent vers leur place (transition CSS) : les fils suivent à la fin du mouvement.
   tracerLiens();
-  setTimeout(tracerLiens, 850);
+  setTimeout(tracerLiens, 800);
 }
 
-/** Un fil de lumière relie à l'iris chaque mot posé dans les cases de rappel. */
+/** Un fil fin relie le bord de l'anneau au bord de chaque puce posée dans les cases de rappel. */
 export function tracerLiens() {
   const svg = $('#liens');
   svg.querySelectorAll('line').forEach((l) => l.remove());
   if (etroit.matches) return;
   const zone = $('#memoire').getBoundingClientRect();
+  const iris = $('#iris').getBoundingClientRect();
+  const cx = iris.left + iris.width / 2 - zone.left;
+  const cy = iris.top + iris.height / 2 - zone.top;
+  const rIris = (iris.width / 2) * 1.09;
   for (const m of document.querySelectorAll('#cloud .w.sel')) {
     const r = m.getBoundingClientRect();
+    const mx = r.left + r.width / 2 - zone.left;
+    const my = r.top + r.height / 2 - zone.top;
+    const dx = mx - cx;
+    const dy = my - cy;
+    const dist = Math.hypot(dx, dy);
+    if (dist <= rIris + 8) continue;
+    const ux = dx / dist;
+    const uy = dy / dist;
+    // Arrêt propre au bord de la puce (approximation elliptique du bouton)
+    const rxMot = r.width / 2 + 4;
+    const ryMot = r.height / 2 + 4;
+    const decalMot = 1 / Math.hypot(ux / rxMot, uy / ryMot);
+    if (dist <= rIris + decalMot) continue;
     const fil = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-    fil.setAttribute('x1', r.left + r.width / 2 - zone.left);
-    fil.setAttribute('y1', r.top + r.height / 2 - zone.top);
-    fil.setAttribute('x2', zone.width / 2);
-    fil.setAttribute('y2', zone.height / 2);
+    fil.setAttribute('x1', cx + ux * rIris);
+    fil.setAttribute('y1', cy + uy * rIris);
+    fil.setAttribute('x2', mx - ux * decalMot);
+    fil.setAttribute('y2', my - uy * decalMot);
     svg.append(fil);
   }
 }
 
 let arcsAllumes = -1;
-/** L'anneau autour de l'iris : dix arcs, allumés selon l'énergie du relais (0 à 1). */
+/** L'anneau autour de l'iris : cadran fin + dix arcs d'énergie (allumés selon l'énergie du relais, 0 à 1). */
 export function dessinerAnneau(energie) {
   const n = Math.max(0, Math.min(10, Math.round(energie * 10)));
   if (n === arcsAllumes) return;
   arcsAllumes = n;
-  const point = (a) => `${50 + Math.cos(a) * 48} ${50 + Math.sin(a) * 48}`;
-  let arcs = '';
-  for (let i = 0; i < 10; i++) {
-    const a0 = -Math.PI / 2 + (i / 10) * Math.PI * 2 + 0.06;
-    const a1 = -Math.PI / 2 + ((i + 1) / 10) * Math.PI * 2 - 0.06;
-    arcs += `<path class="${i < n ? 'on' : 'off'}" d="M ${point(a0)} A 48 48 0 0 1 ${point(a1)}"/>`;
+  const pt = (a, rad) => `${(50 + Math.cos(a) * rad).toFixed(2)} ${(50 + Math.sin(a) * rad).toFixed(2)}`;
+  let svg = '<circle class="piste-ext" cx="50" cy="50" r="49.4"/>';
+  for (let i = 0; i < 20; i++) {
+    const a = -Math.PI / 2 + (i / 20) * Math.PI * 2;
+    const r0 = i % 2 === 0 ? 48.2 : 48.8;
+    svg += `<line class="grad" x1="${(50 + Math.cos(a) * r0).toFixed(2)}" y1="${(50 + Math.sin(a) * r0).toFixed(2)}" x2="${(50 + Math.cos(a) * 49.4).toFixed(2)}" y2="${(50 + Math.sin(a) * 49.4).toFixed(2)}"/>`;
   }
-  $('#anneau').innerHTML = arcs;
+  const classeActif = n <= 2 ? 'crit' : 'on';
+  for (let i = 0; i < 10; i++) {
+    const a0 = -Math.PI / 2 + (i / 10) * Math.PI * 2 + 0.055;
+    const a1 = -Math.PI / 2 + ((i + 1) / 10) * Math.PI * 2 - 0.055;
+    svg += `<path class="${i < n ? classeActif : 'off'}" d="M ${pt(a0, 46.8)} A 46.8 46.8 0 0 1 ${pt(a1, 46.8)}"/>`;
+  }
+  $('#anneau').innerHTML = svg;
 }

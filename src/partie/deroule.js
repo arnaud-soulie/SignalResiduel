@@ -24,6 +24,7 @@ import {
 } from '../interface/lexique.js';
 import { construireMessage, decoder, messageAvecTrous } from '../interface/message.js';
 import { dessinerAnneau } from '../interface/orbite.js';
+import { afficherPlan, ouverturePassee, quitterOuverture, reinitialiserOuverture } from '../interface/ouverture.js';
 import { fermerRapport } from '../interface/rapport.js';
 import { attendreToucher, choisir, taper } from '../interface/parole.js';
 import { grondement, ton } from '../son/son.js';
@@ -51,12 +52,14 @@ export function reinitialiser() {
   });
   etat.selection = [];
   etat.picMaintenant = false;
+  etat.calme = false;
   etat.consigne = '';
   ambiance.energie = 1;
   ambiance.tempete = ambiance.decor === 'glace' ? 0 : 0.1;
   ambiance.soi = 1;
   ambiance.vieMax = h.vieRelu;
   reinitialiserVisuel();
+  reinitialiserOuverture();
   dessinerAnneau(1);
   fermerRapport();
   $('#you').textContent = '';
@@ -82,12 +85,14 @@ export async function jouer() {
       const texte = normaliser(story.Continue());
       const T = lireTags(story.currentTags);
       const a = (k) => T.some((t) => t[0] === k);
+      const valeur = (k) => T.find((t) => t[0] === k)?.[1] || '';
 
       // Tags qui agissent avant la ligne
       for (const [k, v] of T) {
         if (k === 'horloge') {
           reglerHorloge(v);
           etat.picMaintenant = v === 'pic';
+          if (v === 'calme') etat.calme = true;
         } else if (k === 'tempete') {
           ambiance.tempete = +v || 0;
           ambiance.eclat = 1;
@@ -104,6 +109,16 @@ export async function jouer() {
           else recap[recap.length - 1].x = v;
         }
       }
+
+      const plan = valeur('plan');
+      if (plan) {
+        if (!ouverturePassee()) {
+          await afficherPlan({ image: plan, cadre: valeur('cadre'), surtitre: valeur('surtitre'), texte });
+        }
+        continue;
+      }
+
+      quitterOuverture();
 
       if (texte) await taper(texte, a('narration') ? 'narr' : a('terre') ? 'reply' : '');
 
@@ -132,6 +147,7 @@ export async function jouer() {
 
     const choix = story.currentChoices;
     if (!choix.length) break;
+    quitterOuverture();
     const choixTampon = choix.find((c) => c.text === 'tampon');
     const choixCorrosion = choix.find((c) => c.text === 'corrosion');
 
@@ -142,6 +158,8 @@ export async function jouer() {
       $('#you').textContent = '▸ ' + relus.map((o) => o.w).join(' · ');
       ton(220, 1.4, 0.05);
       montrerEnvoi(relus);
+      relus.forEach((o) => etat.memoire.relire(o.w));
+      peindreTout();
       // Le premier mot rappelé qui a une image devient le souvenir de l'iris.
       ambiance.souvenir = relus.find((o) => aUnSouvenir(o.w)) || ambiance.souvenir;
       story.EvaluateFunction('moteur_vider');
@@ -187,17 +205,21 @@ export async function jouer() {
   }
 }
 
-/** La corrosion, à l'écran : les mots s'abîment, puis ceux arrivés à zéro meurent un par un. */
+/** La corrosion, à l'écran : les mots perdus meurent d'abord un par un, puis les survivants s'abîment. */
 async function corroder(relus, pic) {
+  const phaseAvant = etat.phase;
+  etat.phase = 'corrode';
   const mourants = etat.memoire.corroder(relus.map((o) => o.w));
-  peindreTout();
-  if (!mourants.length) return [];
-  ambiance.eclat = 1;
-  await attendre(500);
-  for (const o of mourants) {
-    await tuerMot(o);
-    await attendre(pic ? 250 : 500);
+  if (mourants.length) {
+    ambiance.eclat = 1;
+    await attendre(500);
+    for (const o of mourants) {
+      await tuerMot(o);
+      await attendre(pic ? 250 : 500);
+    }
   }
+  peindreTout();
+  etat.phase = phaseAvant;
   return mourants;
 }
 

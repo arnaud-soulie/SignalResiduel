@@ -1,22 +1,27 @@
 /* Styles communs : couleurs, polices, décors, boutons, animations.
-   DIRECTION « Aurore » : Thulé est un relais pris dans la glace d'une lune, sous une planète à anneaux.
-   On joue dans MNÉMÉ : au centre, son iris, où les souvenirs remontent ; autour, les mots en orbite.
-   COULEURS : nuit indigo, vert et cyan d'aurore pour ce qui vit, rose pour ce qui s'use ou se perd, givre pour le texte.
-   POLICES : Unbounded pour l'instrument (heure, mots, boutons), Newsreader en italique pour la voix de MNÉMÉ.
+   DIRECTION « Console polaire » : Thulé est un relais radio ancré dans un bloc de glace errant.
+   On joue face à MNÉMÉ : au centre, son optique d'iris où les souvenirs remontent ; autour, les mots en orbite.
+   COULEURS : nuit ardoise profonde, accents glacier/menthe désaturés pour le vivant, rose pâle/poudré pour ce qui s'use ou se perd, givre pour le texte.
+   POLICES : IBM Plex Sans (Light pour la voix de MNÉMÉ, Regular/Medium pour l'interface et le rapport) et IBM Plex Mono pour l'horloge et les repères.
    L'ÉCRAN DE JEU se lit en trois bandes : l'état (heure, rapport), la mémoire (iris et mots), la parole et le geste. */
 :root {
   color-scheme: dark;
-  --ciel: #060920;
-  --vert: #6dffb8;
-  --cyan: #2fd8d2;
-  --rose: #ff5cc0;
-  --givre: #eefcff;
-  --pale: #b6cfe0;
-  --terne: #7f93b5;
-  --verre: rgba(9, 12, 38, 0.62);
-  --bord: rgba(238, 252, 255, 0.14);
-  --voix: 'Newsreader', Georgia, serif;
-  --instrument: 'Unbounded', system-ui, sans-serif;
+  --ciel: #060a12;
+  --nuit: #0b111d;
+  --vert: #84d8c8;
+  --cyan: #72bad6;
+  --rose: #e68fa8;
+  --rose-pale: #f3c4d3;
+  --givre: #edf4fa;
+  --pale: #b6c8da;
+  --terne: #8ca0b8;
+  --verre: rgba(9, 14, 24, 0.78);
+  --verre-fort: rgba(8, 12, 22, 0.92);
+  --bord: rgba(214, 232, 248, 0.14);
+  --bord-vif: rgba(132, 216, 200, 0.48);
+  --voix: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --instrument: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', monospace;
   /* Écrits par le visuel : énergie du relais (0 à 1), ce qui reste de MNÉMÉ (1 à 0,25), éclair (0 à 1). */
   --energie: 1;
   --soi: 1;
@@ -34,8 +39,9 @@ body {
   margin: 0;
   background: var(--ciel);
   color: var(--givre);
-  font: 300 14px/1.55 var(--instrument);
+  font: 400 14px/1.55 var(--instrument);
   overflow: hidden;
+  -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
 button {
@@ -49,10 +55,10 @@ button:focus-visible,
 .load:focus-within {
   outline: 2px solid var(--vert);
   outline-offset: 3px;
-  border-radius: 30px;
+  border-radius: 12px;
 }
 
-/* Les décors : une image par phase (titre, jeu, fin). Pendant la partie, le noyau s'assombrit avec l'énergie. */
+/* Les décors : une image par phase (titre, jeu, fin). Pendant la partie, le moyeu s'assombrit avec l'énergie. */
 .decor {
   position: fixed;
   inset: 0;
@@ -61,7 +67,7 @@ button:focus-visible,
   object-fit: cover;
   z-index: 0;
   opacity: 0;
-  transition: opacity 1.2s;
+  transition: opacity 1.2s ease;
   pointer-events: none;
 }
 body[data-ecran='titre'] #decor-titre,
@@ -69,19 +75,25 @@ body[data-ecran='jeu'] #decor-jeu,
 body[data-ecran='fin'] #decor-fin {
   opacity: 1;
 }
-#decor-jeu {
-  transform: scale(1.04);
-  filter: blur(4px) saturate(calc(0.35 + 0.6 * var(--energie)))
-    brightness(calc(0.2 + 0.3 * var(--energie) + 0.35 * var(--eclat)));
+#decor-titre {
+  object-position: 62% 48%;
 }
-/* Pendant la partie, un voile sombre sur les bords : le regard va à l'iris. */
+#decor-fin {
+  object-position: 56% 52%;
+}
+#decor-jeu {
+  transform: scale(1.03);
+  filter: blur(2px) saturate(calc(0.45 + 0.45 * var(--energie)))
+    brightness(calc(0.26 + 0.34 * var(--energie) + 0.24 * var(--eclat)));
+}
+/* Pendant la partie, un vignettage ardoise concentre le regard sur l'iris et détache les mots. */
 body[data-ecran='jeu']::before {
   content: '';
   position: fixed;
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: radial-gradient(70% 65% at 50% 45%, rgba(6, 9, 32, 0.1), rgba(6, 9, 32, 0.8));
+  background: radial-gradient(66% 62% at 50% 44%, rgba(6, 10, 18, 0.14), rgba(6, 10, 18, 0.84));
 }
 #fx {
   position: fixed;
@@ -92,14 +104,14 @@ body[data-ecran='jeu']::before {
   pointer-events: none;
 }
 
-/* Le verre : fond des barres et des panneaux */
+/* Le verre : surfaces sobres de console */
 .verre,
 #etat,
 #pupitre,
 #msg {
   background: var(--verre);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   box-shadow: inset 0 0 0 1px var(--bord);
 }
 
@@ -115,7 +127,7 @@ body[data-ecran='jeu']::before {
   height: 100%;
   stroke: currentColor;
   fill: none;
-  stroke-width: 0.9;
+  stroke-width: 1.05;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -123,13 +135,20 @@ body[data-ecran='jeu']::before {
 @keyframes arrive {
   from {
     opacity: 0;
-    transform: scale(0.5);
-    filter: blur(6px);
+    transform: translate(-50%, -50%) scale(0.76);
+    filter: blur(4px);
+  }
+}
+@keyframes arrive-mobile {
+  from {
+    opacity: 0;
+    transform: scale(0.84);
+    filter: blur(4px);
   }
 }
 @keyframes clignote {
   50% {
-    opacity: 0.35;
+    opacity: 0.45;
   }
 }
 @keyframes tremble {
@@ -142,18 +161,24 @@ body[data-ecran='jeu']::before {
 }
 @keyframes eclair {
   0% {
-    color: #fff;
-    text-shadow: 0 0 12px var(--rose);
+    color: var(--givre);
+    text-shadow: 0 0 10px var(--rose);
   }
 }
-@keyframes tourne {
-  to {
-    transform: rotate(1turn);
+@keyframes respire {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: calc(0.28 + 0.36 * var(--soi));
+  }
+  50% {
+    transform: scale(1.045);
+    opacity: calc(0.42 + 0.42 * var(--soi));
   }
 }
 @keyframes flotte {
   50% {
-    transform: translateY(-6px);
+    transform: translateY(-3px);
   }
 }
 @keyframes vacille {
@@ -161,25 +186,25 @@ body[data-ecran='jeu']::before {
   100% {
     opacity: 1;
   }
-  30% {
-    opacity: 0.45;
-  }
   45% {
-    opacity: 0.9;
+    opacity: 0.72;
   }
-  70% {
-    opacity: 0.3;
+  65% {
+    opacity: 0.92;
+  }
+  80% {
+    opacity: 0.62;
   }
 }
 @keyframes file {
   to {
-    stroke-dashoffset: -16;
+    stroke-dashoffset: -14;
   }
 }
 @keyframes appel {
   50% {
     box-shadow:
       inset 0 0 0 1px var(--rose),
-      0 0 24px -4px var(--rose);
+      0 0 16px -4px rgba(230, 143, 168, 0.7);
   }
 }

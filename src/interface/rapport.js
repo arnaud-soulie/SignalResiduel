@@ -35,5 +35,5 @@ export function signalerRapport() {
   b.classList.add('signal');
 }
 
-/** Vrai sur un écran assez large pour garder le rapport ouvert à côté du jeu. */
-export const ecranLarge = () => matchMedia('(min-width: 1000px)').matches;
+/** Vrai sur un écran assez large pour garder le rapport ouvert à côté du jeu centré sans couvrir les mots. */
+export const ecranLarge = () => matchMedia('(min-width: 1680px)').matches;

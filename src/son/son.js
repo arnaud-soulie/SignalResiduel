@@ -115,6 +115,23 @@ export function sonMort(estSouvenir) {
   s.start(t + 0.58);
 }
 
+/** Transition d'un plan d'ouverture : résonance froide douce, légèrement nuancée selon le rang du plan. */
+export function sonPlan(rang = 0) {
+  if (!AC) return;
+  const bases = [110, 98, 87.3, 82.4];
+  const f = bases[rang % bases.length];
+  ton(f, 2.4, 0.045, 'sine');
+  ton(f * 1.5, 1.8, 0.022, 'triangle');
+}
+
+/** Ouverture de l'iris de MNÉMÉ : bref accord clair qui annonce la console. */
+export function sonEveil() {
+  if (!AC) return;
+  ton(220, 1.6, 0.035, 'sine');
+  setTimeout(() => ton(330, 1.4, 0.026, 'sine'), 120);
+  setTimeout(() => ton(440, 1.2, 0.018, 'triangle'), 240);
+}
+
 /** Branche le bouton « son : oui / non ». */
 export function installerSon() {
   $('#mute').onclick = () => {
