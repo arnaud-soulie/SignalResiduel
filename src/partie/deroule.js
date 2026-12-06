@@ -51,6 +51,7 @@ export function reinitialiser() {
   });
   etat.selection = [];
   etat.picMaintenant = false;
+  etat.calme = false;
   etat.consigne = '';
   ambiance.energie = 1;
   ambiance.tempete = ambiance.decor === 'glace' ? 0 : 0.1;
@@ -88,6 +89,7 @@ export async function jouer() {
         if (k === 'horloge') {
           reglerHorloge(v);
           etat.picMaintenant = v === 'pic';
+          if (v === 'calme') etat.calme = true;
         } else if (k === 'tempete') {
           ambiance.tempete = +v || 0;
           ambiance.eclat = 1;
@@ -142,6 +144,8 @@ export async function jouer() {
       $('#you').textContent = '▸ ' + relus.map((o) => o.w).join(' · ');
       ton(220, 1.4, 0.05);
       montrerEnvoi(relus);
+      relus.forEach((o) => etat.memoire.relire(o.w));
+      peindreTout();
       // Le premier mot rappelé qui a une image devient le souvenir de l'iris.
       ambiance.souvenir = relus.find((o) => aUnSouvenir(o.w)) || ambiance.souvenir;
       story.EvaluateFunction('moteur_vider');
@@ -187,17 +191,21 @@ export async function jouer() {
   }
 }
 
-/** La corrosion, à l'écran : les mots s'abîment, puis ceux arrivés à zéro meurent un par un. */
+/** La corrosion, à l'écran : les mots perdus meurent d'abord un par un, puis les survivants s'abîment. */
 async function corroder(relus, pic) {
+  const phaseAvant = etat.phase;
+  etat.phase = 'corrode';
   const mourants = etat.memoire.corroder(relus.map((o) => o.w));
-  peindreTout();
-  if (!mourants.length) return [];
-  ambiance.eclat = 1;
-  await attendre(500);
-  for (const o of mourants) {
-    await tuerMot(o);
-    await attendre(pic ? 250 : 500);
+  if (mourants.length) {
+    ambiance.eclat = 1;
+    await attendre(500);
+    for (const o of mourants) {
+      await tuerMot(o);
+      await attendre(pic ? 250 : 500);
+    }
   }
+  peindreTout();
+  etat.phase = phaseAvant;
   return mourants;
 }
 

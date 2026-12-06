@@ -40,3 +40,16 @@ export function glyphe(ch) {
 
 /** Un mot entier en glyphes (HTML). */
 export const motEnGlyphes = (w) => [...w].map((c) => glyphe(c) || c).join('');
+
+/** Un mot partiellement corrompu en glyphes (HTML) : garde assez de lettres pour rester devinable. */
+export function motAbime(w, fraction = 0.5) {
+  const chars = [...w];
+  const k = Math.max(1, Math.floor(chars.length * fraction));
+  let s = chars.length * 31 + 7;
+  const abimees = new Set();
+  while (abimees.size < k && abimees.size < chars.length) {
+    s = (s * 9301 + 49297) % 233280;
+    abimees.add(s % chars.length);
+  }
+  return chars.map((c, i) => (abimees.has(i) ? glyphe(c) || c : c)).join('');
+}

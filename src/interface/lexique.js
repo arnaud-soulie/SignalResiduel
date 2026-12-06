@@ -30,7 +30,7 @@ export function installerLexique() {
   };
   // Les mots fragiles grésillent : une lettre au hasard passe en glyphe, puis revient.
   setInterval(() => {
-    if (!etat.memoire) return;
+    if (!etat.memoire || etat.phase === 'corrode') return;
     etat.memoire.nuage.forEach((o) => {
       const el = puces.get(o.w);
       if (

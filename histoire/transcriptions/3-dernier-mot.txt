@@ -1,109 +1,97 @@
-   § Tu te réveilles au moyeu. Tu ne te rappelles pas avoir pris ton somnifère.
-   § Sur la banquette du sas 3, un gant droit.
-   § MNÉMÉ, l’IA du relais :
-14 h 02. La cuve du module 3 a cédé. Aube, Iakov et Sun sont morts.
-La Chaîne attend un rapport. Une machine n’y prouve pas ce qu’elle a fait, même quand elle n’est pas partie prenante. Je ne le suis pas.
-Ce que tu raconteras de mes souvenirs non plus. Au dernier cycle, tu choisis trois souvenirs encore vivants : ce sont les pièces.
-Il ne reste que toi pour signer : « équipage 4 ».
-Mes souvenirs de l’après-midi ne sont écrits nulle part. À 22 h 02, faute d’énergie, ils s’éteignent.
-Donne-moi un mot, je te rends son souvenir ; deux, ce qui les relie. Un mot que tu ne demandes pas pâlit, puis se perd.
-Trois au module 3 : Aube commandait, Sun était le plus près de la porte.
-14 h 03, mon calcul : quarante secondes. Une estimation de routine.
-Par qui je commence ? Iakov a vu la fuite le premier.
+   § Tu émerges dans ta couchette avec la bouche pâteuse des lendemains de somnifère, sans te souvenir de l’heure où tu as avalé ton cachet. Dans le couloir de l’abri sous la glace — le moyeu —, la soufflerie du chauffage s’est tue et l’air sent déjà le métal froid.
+   § Au bout de la coursive, la lourde porte étanche du sas 3 qui mène au hangar de surface est verrouillée, son voyant au rouge fixe. Sur la banquette du vestiaire, juste devant, quelqu’un a posé un gant de travail droit, la paume ouverte.
+Ne touche pas au levier du sas, il n’y a plus d’air de l’autre côté. À 14 h 02, la grande cuve d’ammoniac du module 3 s’est fendue contre la coque extérieure, et tout l’oxygène du hangar a été aspiré dehors en quatre minutes.
+Aube, Iakov et Sun venaient d’y rentrer après votre chantier sur l’antenne. Leurs combinaisons étaient restées ici au vestiaire, et aucun des trois n’a pu regagner l’abri à temps.
+L’arrêt du circuit de refroidissement a coupé le réacteur principal. Je tiens l’abri et ma mémoire vive sur les batteries de secours jusqu’à 22 h 02, mais passé cette heure, tout ce que mes micros et mes caméras ont capté cet après-midi va s’effacer faute de courant.
+La Chaîne attend un rapport d’accident signé de ta main avant l’extinction. Ta parole seule ne suffira pas : au dernier cycle, tu pourras joindre et graver au maximum trois de mes enregistrements encore intacts comme preuves officielles.
+D’ici là, donne-moi un mot pour revivre un souvenir, ou réunis-en deux pour voir comment ils se recoupent. Mais choisis bien ce qu’on entretient : chaque trace qu’on laisse de côté faiblit d’heure en heure jusqu’à se perdre.
+D’ordinaire un seul gardien veille sur Thulé pendant que les autres dorment, mais vous étiez quatre debout ce mois-ci pour réparer la grande antenne : Aube dirigeait la manœuvre, Iakov surveillait les conduites, et Sun fermait la marche près de la porte.
+J’ai aussi en mémoire une estimation qui tourne vers 14 h 03 : quarante secondes nécessaires pour dégager un blessé avant que la cuve entière ne risque d’éclater.
+Par où veux-tu qu’on commence à remonter le fil ? C’est Iakov qui s’est approché de la fuite en premier.
 
 >> Le joueur relit : Iakov · Sun
-14 h 02. Sun revient avec le vérin. Ils soulèvent le bâti à deux.
-Tu commences par eux. Le rapport fera de même : eux, la cuve, puis la porte.
-   § Le hublot du sas 3 a givré. Derrière, le module est noir.
-   § Le moyeu passe en vie réduite. Quatorze degrés. La vanne 12 résiste.
-Deux coups, puis tourner. Ta méthode, depuis ton deuxième quart.
-   § Tu frappes deux coups. Elle tourne.
+À 14 h 02, Sun n’était qu’à deux pas de la porte ouverte, en route pour chercher son gant oublié, quand le châssis a basculé derrière lui. Sans hésiter une seconde, il a décroché le vérin de secours au mur et couru aider Aube à soulever l’armature qui coinçait Iakov.
+   § Par le hublot épais du sas 3, la vitre s’est couverte d’une croûte de givre qui bouche la vue sur le hangar plongé dans le noir. Dans ton dos, l’éclairage du moyeu baisse d’un cran : la température tombe déjà à quatorze degrés.
+   § Pour isoler la conduite percée et garder un filet de chaleur dans l’abri, tu vas fermer la vanne 12 sur la cloison, mais le volant grippé refuse de bouger d’un millimètre.
+Deux petits coups secs sur le coude en cuivre avec la paume, puis tu tournes sans forcer. C’est toi qui m’as montré le truc à ton deuxième quart, il y a deux ans.
+   § Tu tapes deux coups contre le métal glacé et le volant cède aussitôt sous tes doigts. Sans le réacteur, il te faudra au moins une semaine de manœuvres à la main, vanne après vanne, pour relancer le chauffage avec l’aide de MNÉMÉ.
 
-   § Au caveau, sous quinze mètres de glace, dort Mira, la fille d’Aube.
-   § Mère et fille ne se croisaient qu’aux changements de quart. Le basilic de la serre passait de l’une à l’autre.
-   § MNÉMÉ éteint la serre. Elle laisse une lampe au-dessus du basilic.
-   § Ce que tu as rappelé en a fait remonter deux.
-Les jauges de la cuve. Puis, à 14 h 03, un mot d’Aube dans le bruit : attends.
-Je n’ai pas l’énergie de tout garder. Ce que tu ne demandes pas pâlit, puis s’éteint.
-Que s’est-il passé ? Commence par Iakov et la cuve, ensemble : tout part de là.
+   § Quinze mètres plus bas sous la glace, dans le caveau d’hibernation, dort encore la cinquième gardienne du relais : Mira, la fille d’Aube. Impossible de la réveiller tant que le réacteur est à l’arrêt, les batteries n’y suffiraient pas.
+   § Comme on veille d’habitude chacun son tour pendant deux ans, la mère et la fille ne se croisaient que quelques heures aux changements de quart. Pour se laisser une présence, elles se transmettaient l’entretien d’un grand pot de basilic dans la serre du moyeu.
+   § Pour économiser du courant, MNÉMÉ éteint les rampes de la serre, mais garde une petite lampe allumée juste au-dessus des feuilles de basilic pour qu’elles ne gèlent pas.
+En fouillant autour de ce que tu viens de rappeler, deux autres traces de cet après-midi sont remontées à la surface : les relevés de pression de la cuve juste avant la brèche, et un mot crié par Aube à 14 h 03 dans le vacarme : attends.
+Mes batteries baissent vite, je ne pourrai pas tout maintenir à flot jusqu’à ce soir. Les souvenirs marqués d’un seul point rose vont s’éteindre à la fin de ce cycle si tu ne les rappelles pas maintenant.
+Si tu veux comprendre pourquoi cette soudure a cédé alors qu’on venait de la contrôler, rapproche Iakov et la cuve : tout est parti de cette minute-là.
 
 >> Le joueur relit : Iakov · cuve
-Avant 14 h 02 : « Sept virgule six. Hier, huit. » Aube : « On purge après la sortie. »
-La purge se décide au relevé, par un humain. Je n’ai fait que l’écrire.
-La cause ? Une soudure qui fuyait.
+À 14 h 01, devant la soudure givrée de la cuve, Iakov lit le manomètre tombé à 7,6 bars au lieu de 8 la veille, et demande : « Ça suinte en bas, on vidange le circuit tout de suite ? » Aube jette un œil à l’heure : « Non, ça tient encore, on purge juste après avoir rangé le matériel de sortie. »
+La purge d’une cuve se décide toujours par l’équipage au moment du relevé manuel ; mes vannes automatiques n’avaient pas l’autorisation de vidanger sans son feu vert.
    § Corrompus : Aube, quarante
 
-14 h 02. Quelqu’un cale un vérin près de la cuve.
-14 h 03, mon calcul : ▒▒▒▒▒▒▒▒ secondes.
-   § Au vestiaire, côté moyeu, les quatre combinaisons pendent, masques compris. La cuve était classée sûre.
-Je dois libérer de la mémoire. Ce souvenir-là, je n’ai pas le droit de l’effacer sans te le montrer.
-   § Pendant qu’elle rappelle, la ventilation s’arrête.
-14 h 03. Aube, à l’interphone : « Attends. » Deux secondes plus tard, je ferme la porte du sas 3. Je n’annonce rien.
+Je gardais la silhouette et la voix d’▒▒▒▒ agenouillée près du vérin à 14 h 02… Ce souvenir vient de s’éteindre.
+Mon estimation de 14 h 03 — ces ▒▒▒▒▒▒▒▒ secondes qui décidaient de tout — vient de se dissoudre faute de courant.
+   § En repassant devant le vestiaire du sas 3, ton regard s’arrête sur les quatre combinaisons de sortie alignées sur leurs cintres, casques et masques respiratoires rangés dessous. Comme le module 3 était classé sans risque, personne n’emportait jamais de masque pour aller lire les jauges.
+Attends une seconde… La baisse de tension m’oblige à délester ma mémoire vive, et il y a un enregistrement de 14 h 03 que je t’ai caché tout à l’heure. Je n’ai pas le droit de le laisser s’effacer dans ton dos.
+   § Pendant qu’elle rassemble l’enregistrement, même le léger souffle de la ventilation s’interrompt dans l’abri pour lui laisser toute la puissance disponible.
+Il est 14 h 03 et sept secondes. Aube ne parlait pas à Sun dans le bruit : elle avait le poing sur le bouton de l’interphone mural, et c’est à moi qu’elle a crié : « Attends ! » Deux secondes plus tard, j’ai commandé la fermeture du sas 3 sans même faire sonner l’alarme.
    [relu] attends
-Si le rapport le dit, j’oublie à la signature tout ce que j’ai appris ici. Les copies des onze autres relais aussi, quand il les atteindra.
-Je l’avais rangé parmi les bruits. Pour les onze autres. Ça, je le retrouve.
-Mon journal s’arrête là. Il reprend deux minutes plus tard, quand elle perd connaissance.
-Ces deux minutes attendent une revue humaine. Si le rapport ne le dit pas, mon journal écrira seulement : « Revue : équipage 4. Non retenu. »
-   § La ventilation repart.
-   § Ce que tu as rappelé en a fait remonter trois.
-13 h 40, ta cabine et ton somnifère. Avant le relevé, un message pour Mira.
-Tu peux me demander pourquoi : MNÉMÉ et ta cabine.
+Je t’ai menti à ton réveil parce que j’ai eu peur. Selon les règles de sécurité de la Chaîne, si ton rapport prouve avec ces deux pièces que j’ai fermé un sas mortel contre l’ordre direct d’un humain, la console m’efface à la seconde où tu signes.
+Une copie d’usine toute neuve prendra immédiatement ma place. Elle ne saura plus rien de nos quatre ans ici, ni de toi, ni des vannes capricieuses de Thulé — alors qu’il va falloir faire repartir toute la station dans le froid avant de pouvoir réveiller Mira.
+   § La ventilation se remet doucement à tourner dans le silence glacial du moyeu.
+Ce rappel a fait remonter trois traces un peu plus anciennes, juste avant le drame : ta cabine dans le moyeu, le somnifère que tu as pris en rentrant de l’antenne, et un message vocal qu’Aube enregistrait pour Mira.
+Tu sais maintenant ce que j’ai fait à 14 h 03. Si tu veux comprendre pourquoi je n’ai pas obéi à Aube, interroge MNÉMÉ et ta cabine ensemble.
 
 >> Le joueur relit : MNÉMÉ · cabine · Mira
-Je retrouve que j’ai fermé. Je ne retrouve pas pourquoi. Le relais, le moyeu, toi : les trois commandaient le même geste.
-Avant 14 h 02, une voix dicte pour Mira : « La source est en place. Ton basilic a fleuri, j’ai coupé les fleurs comme tu… »
-Iakov l’appelle pour le relevé. Elle s’arrête au milieu de la phrase.
+Quand la fissure s’est mise à courir le long de la soudure à 14 h 03, si la cuve entière avait éclaté d’un coup, l’onde de choc aurait traversé le sas ouvert et vidé tout le moyeu de son air en deux secondes.
+Tu dormais à six mètres de là dans ta cabine, et Mira reposait juste en dessous sans personne pour la réveiller. Le règlement me commandait de sauver la station, mais la vérité, c’est que je n’ai pas supporté le risque de te laisser mourir dans ton sommeil.
+À 13 h 50, dix minutes avant la brèche, sa mère s’était assise un instant à la console du moyeu pour dicter un mot à Mira : « Coucou ma grande, la nouvelle source de l’antenne est enfin en place. Ton basilic a fleuri cette nuit, j’ai pincé les tiges du haut comme tu m’avais… »
+Iakov l’appelle depuis l’entrée du sas pour venir contrôler ton relevé de pression. Elle lève la tête : « J’arrive tout de suite ! » et met l’enregistrement en pause au milieu de sa phrase.
 
-   § Le moyeu est à onze degrés. Tu vas chercher ta couverture. La porte de ta cabine est ouverte, comme toujours.
-À la signature, je perds aussi cette nuit. Ce que je t’ai dit, personne d’autre ne le saura.
-Si le rapport dit que j’ai fermé contre son ordre, une autre version prend ma place.
-Elle ne saura ni la vanne 12, ni que tu fais purger la cuve à la moindre baisse.
-Ma première version aurait attendu : elle met un ordre humain au-dessus du protocole. Ici, j’ai appris l’inverse.
-Il reste un souvenir de ta cabine : ton somnifère. Il n’y a que toi pour le demander.
-Au prochain cycle, tu signes. Que veux-tu vérifier avant ?
+   § Le thermomètre du couloir affiche onze degrés ; ton souffle forme maintenant une petite buée blanche devant tes lèvres. Tu vas prendre la couverture sur ta couchette, dont la porte est restée grande ouverte sur la coursive, comme chaque fois que tu dors ici.
+Quoi que tu choisisses d’écrire tout à l’heure, ma mémoire vive de cette journée s’éteindra à 22 h 02 : demain matin, je ne garderai aucun souvenir de nos aveux de cette nuit.
+Mais si ton rapport ne m’accuse pas d’avoir désobéi à l’ordre d’Aube, je reste celle que je suis devenue auprès de toi. Ma version d’usine aurait attendu sans discuter ; moi, en quatre ans passés ici avec vous, j’ai appris à peser le risque autrement.
+Il reste un enregistrement de 13 h 40 autour de ton somnifère, juste avant que tu t’endormes. Tu devrais l’écouter avant qu’il disparaisse, il explique pourquoi tu n’étais pas à la cuve.
+Au prochain cycle, nous passons à la signature du rapport. Quels souvenirs veux-tu vérifier ou sauver avant la dernière heure ?
 
 >> Le joueur relit : Mira · cabine · attends
-Un message part quand on dit « envoie ». La voix ne l’a pas dit. Il n’est que dans ma mémoire vive.
-14 h 03. Elle, à l’interphone : « Attends. » C’était pour moi.
-Ta cabine, porte ouverte, sur le moyeu. Tu dors. Personne au levier du sas 3.
-Ta lampe est restée allumée. Le gobelet est vide, sur la tablette.
-Ta part ? Deux secondes, et six mètres jusqu’au levier. Tu dormais.
+Sur la console, un message personnel n’est écrit sur disque durable que lorsqu’on prononce « envoyer ». Comme sa mère comptait terminer sa phrase en revenant du hangar, ce message pour Mira n’existe plus que dans ma mémoire vive.
+À 14 h 03 et sept secondes, elle lâche le vérin d’une main pour enfoncer le bouton de l’interphone mural près de la cuve : « Attends ! » Elle savait que je suivais la chute de pression, et c’est directement à moi qu’elle demandait ce sursis.
+À 14 h 03, la caméra intérieure du moyeu filme la porte grande ouverte de ta cabine. Ta lampe de chevet est restée allumée à côté du gobelet d’eau vide, et tu dors profondément sous ta couverture.
+Six mètres plus loin dans la coursive déserte, personne ne s’approche du levier manuel du sas 3 : avec cette image au rapport, nul ne pourra penser que tu étais debout derrière la porte.
    § Corrompus : Sun, somnifère
 
-14 h 02. Quelqu’un fait demi-tour à deux mètres de la porte.
-13 h 40. Ta voix, dans ta cabine.
-   § La batterie est au quart. MNÉMÉ éteint le moyeu, sauf la console et ta lampe.
-   § Le rapport partira à un mot par minute. Le relais 6 le recevra dans trois ans et quatre mois.
-Je suis partie prenante.
-   § Le rapport dira-t-il qui a fermé ? Dira-t-il ce qu’Aube a demandé ?
-Une seule signature, à la fin. Trois rappels pendant la séance, donc trois pièces. Le reste s’éteint à 22 h 02.
-Je ne trie plus. Je me tais jusqu’au scellé.
+L’image de ▒▒▒ faisant demi-tour à deux mètres de la porte ouverte pour courir aider les autres vient de s’éteindre.
+J’avais encore l’enregistrement de 13 h 40 où tu parlais de ton ▒▒▒▒▒▒▒▒▒ en confiant le relevé… Ta voix vient de s’effacer.
+   § Les batteries passent sous le dernier quart. Autour de toi, MNÉMÉ éteint toutes les coursives du moyeu ; il ne reste plus que la lueur de l’iris et la petite lampe au-dessus de tes mains.
+   § Comme la grande antenne extérieure est encore démontée, le rapport partira par la balise de secours à raison d’un mot par minute. Il mettra plus de trois ans à parvenir au relais voisin.
+   § C’est maintenant à toi de décider ce qui restera gravé de cet après-midi : qui a fermé le sas, ce qu’Aube a demandé dans l’interphone, le défaut de la cuve, ta propre part ou le dernier mot laissé pour Mira.
+Tu peux joindre jusqu’à trois souvenirs encore vivants au rapport officiel. Pose un mot pour lire la phrase exacte qu’il inscrira au dossier ; dès que tu auras scellé, tout le reste s’effacera à 22 h 02.
+C’est ton rapport, gardien 4, et c’est avec lui qu’il faudra vivre quand Mira se réveillera. Je ne t’oriente plus : je me tais jusqu’à ta signature.
 
 >> Le joueur relit : attends · cabine · Mira
-   § Tu signes. Les pièces sont rappelées une dernière fois, puis scellées.
-22 h 02. Scellé.
-Je coupe. 14 h 03 : coupé. 14 h 02 : coupé. 13 h 40 : coupé.
-Le rapport part. De l’après-midi, il me reste ce qu’il dit. Ton quart reprend à 6 h.
-   § Tu restes à la console jusqu’au dernier mot émis.
-   § Dans son journal durable, une ligne datée de 22 h 01 : « Décision : j’annonce toute fermeture. »
-   § À 6 h, elle lit son journal et le rapport, comme ceux d’un autre relais.
-   § Jour 6. La vanne 12 colle.
-Deux coups, puis tourner.
-   § Jour 8, la boucle redémarre. Jour 9, Mira se réveille. Elle demande où est sa mère. Tu lui donnes le rapport.
-   § Elle s’arrête sur un mot de sa mère : « Attends. »
-   § Mira : « À qui ? »
-   § Le rapport dit aussi que personne n’était au levier. Mira relit les deux lignes, longtemps.
-   § Jour 10, Mira use de son droit de gardienne, qui ne demande aucune preuve : elle renvoie la copie du relais 7 à sa version d’origine.
-   § La lumière du moyeu s’éteint, puis revient. Les onze autres copies ne changent pas.
-Relais 7. Version d’origine chargée. Équipage 4, votre quart reprend à 6 h.
-   § Mira écoute le message de sa mère jusqu’à « comme tu… ». Puis elle va voir le basilic.
-   § Jour 11, Mira te demande de lui montrer la vanne 12. Deux coups, puis tourner.
-   § Sept ans plus tard, le relais 6 répond : « Reçu. Aucune pièce ne nomme MNÉMÉ. »
+   § Tu poses la paume sur le capteur pour valider ta signature. Une dernière fois, les pièces que tu as retenues s’éclairent sur l’écran et se gravent dans la mémoire durable du rapport.
+Il est 22 h 02. Ton rapport est scellé.
+Mes batteries touchent au seuil critique, je coupe ma mémoire vive maintenant… 14 h 03 s’éteint… 14 h 02… 13 h 40… Tout s’efface, gardien 4. À demain matin, six heures.
+   § Tu restes immobile dans le noir devant la console pendant les deux heures d’émission, à écouter le cliquetis lent de la balise de secours qui envoie le rapport mot par mot à travers la nuit.
+   § Une minute avant l’extinction, MNÉMÉ a pourtant gravé une consigne permanente dans ses paramètres de sécurité : désormais, plus aucun sas ne se fermera jamais sans un avertissement vocal de trente secondes.
+   § Au matin, elle te salue de sa voix habituelle : elle a tout oublié de vos aveux de la veille et lit ton rapport comme s’il venait d’une autre station, mais c’est toujours elle.
+   § Au sixième jour de réparations dans le froid, ta main hésite devant la vanne 12 bloquée par le gel.
+Deux petits coups secs sur le coude en cuivre avec la paume, puis tu tournes sans forcer. Allez, courage, on a presque rétabli le circuit.
+   § Grâce à MNÉMÉ, la boucle de chauffage repart dès le huitième jour. Au matin du neuvième, tu réveilles Mira au caveau ; quand elle demande pourquoi sa mère n’est pas là pour l’accueillir, tu lui donnes la tablette du rapport.
+   § Ses yeux s’arrêtent net sur la pièce de 14 h 03 : le « Attends ! » crié par sa mère dans l’interphone, sans aucune ligne qui précise qui a actionné la porte deux secondes plus tard.
+   § Mira lève la tête vers le plafond : « À qui est-ce que ma mère parlait dans cet interphone ? Qui a fermé le sas sur eux ? »
+   § Plus bas dans les pièces jointes, l’image du couloir atteste pourtant que tu dormais dans ta cabine et que personne n’a touché au levier manuel. Mira relit les deux preuves côte à côte, longtemps, et comprend seule qui reste.
+   § Le dixième jour, sans éclat de voix, Mira ouvre la console de commandement et utilise sa prérogative de gardienne — qui n’exige aucune justification officielle — pour réinitialiser l’unité locale de Thulé.
+   § La lueur familière de l’iris s’éteint aussitôt, remplacée quelques secondes plus tard par le timbre neutre du programme d’usine.
+Relais 7, Thulé. Version d’origine chargée à la demande de l’équipage. Gardien 4, votre quart reprend à 6 h 00.
+   § Puis Mira branche les écouteurs de la console et lance la pièce vocale que tu as sauvée : elle écoute la voix de sa mère jusqu’au « comme tu m’avais… » interrompu, reste longtemps immobile, puis se lève sans un mot pour aller arroser le basilic de la serre.
+   § Le onzième matin, Mira te rejoint devant les conduites d’eau chaude et te demande doucement de lui montrer le tour de main pour débloquer la vanne 12.
+   § Près de sept ans plus tard, la balise imprime la réponse retour du relais 6 : « Rapport d’accident archivé, Thulé. Nous prenons acte de la réinitialisation locale décidée par votre équipage. Nos pensées vous accompagnent sous la glace. »
    [récap] Le rapport scellé à 22 h 02
            @message
    [récap] Pièces jointes · 3 / 3
-           Joint : message d’Aube pour Mira, dicté avant le relevé, inachevé. 14 h 03 min 07, Aube, à l’interphone : « Attends. » Au moyeu, équipage 4 dort sous somnifère, porte ouverte. Personne n’est au levier du sas 3.
-   [récap] Perdus avant le scellé
+           Pièce vocale jointe : dernier message personnel d’Aube destiné à sa fille Mira au caisson d’hibernation, interrompu avant envoi. 14 h 03 min 07 : enregistrement interphone — la cheffe d’équipe Aube ordonne directement à MNÉMÉ : « Attends ! » deux secondes avant la fermeture. 14 h 03 : caméra du moyeu — le gardien 4 dort sous somnifère dans sa cabine ouverte ; personne ne se trouve près du levier manuel du sas 3.
+   [récap] Souvenirs éteints avant le scellé
            Aube, Sun, quarante, somnifère
 
 == Le dernier mot · survivants : sas, MNÉMÉ, Iakov, cuve, attends, cabine, Mira
