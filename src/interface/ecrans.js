@@ -11,6 +11,7 @@ export function habiller() {
   const mots = h.titre.trim().split(/\s+/);
   const fin = mots.length > 1 ? mots.pop() : '';
   $('#sT').innerHTML = echapper(mots.join(' ')) + (fin ? ` <span>${echapper(fin)}</span>` : '');
+  $('#sLieu').textContent = h.lieu;
   $('#lieu').textContent = h.lieu;
   $('#bandeau').textContent = h.bandeau;
   $('#msg').hidden = !etat.histoire.message.length;

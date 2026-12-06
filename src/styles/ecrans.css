@@ -1,104 +1,172 @@
-/* Les écrans par-dessus le jeu : titre, fin (posés sur leur image de décor), message d'erreur. */
+/* Les écrans par-dessus le jeu : titre (composition cinématographique asymétrique sur PC), fin, erreurs. */
 .ov {
   position: fixed;
   inset: 0;
   z-index: 8;
   overflow: auto;
-  background: linear-gradient(180deg, rgba(6, 9, 32, 0) 35%, rgba(6, 9, 32, 0.88) 100%);
-  text-align: center;
 }
 .ov[hidden] {
   display: none;
 }
-.ov > div {
+
+/* ---------- Écran-titre ---------- */
+#start {
+  background: linear-gradient(
+    90deg,
+    rgba(6, 10, 18, 0.92) 0%,
+    rgba(6, 10, 18, 0.78) 40%,
+    rgba(6, 10, 18, 0.22) 72%,
+    rgba(6, 10, 18, 0.42) 100%
+  );
+  text-align: left;
+}
+#start > div {
   min-height: 100%;
+  max-width: 580px;
+  margin-left: clamp(24px, 6vw, 92px);
   display: grid;
-  align-content: end;
-  justify-items: center;
-  gap: 20px;
-  padding: 24px 22px max(6vh, env(safe-area-inset-bottom));
+  align-content: center;
+  justify-items: start;
+  gap: 18px;
+  padding: max(32px, env(safe-area-inset-top)) 24px max(32px, env(safe-area-inset-bottom));
 }
-.ov h1 {
+.surtitre {
+  font: 500 11.5px/1 var(--mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--vert);
+}
+.surtitre:empty {
+  display: none;
+}
+#start h1 {
   margin: 0;
-  font: 200 clamp(42px, 9vw, 116px) / 0.95 var(--instrument);
+  font: 300 clamp(42px, 5vw, 72px) / 1.02 var(--instrument);
   letter-spacing: -0.03em;
-  text-shadow: 0 0 40px rgba(6, 9, 32, 0.6);
+  color: var(--givre);
 }
-/* Le dernier mot du titre, en couleurs d'aurore */
-.ov h1 span {
+#start h1 span {
   display: block;
-  font-weight: 600;
-  background: linear-gradient(90deg, var(--vert), var(--cyan) 40%, var(--rose));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  font-weight: 500;
+  color: #b7d7eb;
 }
-#end h1 {
-  font-size: clamp(36px, 7vw, 88px);
-}
-#sP,
-#eD {
+#sP {
+  display: grid;
+  gap: 10px;
   max-width: 34em;
   margin: 0;
 }
 #sP p {
-  margin: 0 0 8px;
-  font: 300 13px/1.6 var(--instrument);
+  margin: 0;
+  font: 400 13.5px/1.6 var(--instrument);
   color: var(--pale);
-  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.8);
 }
-/* Le premier paragraphe (l'accroche) et le résumé de fin : la voix, en grand */
-#sP p:first-child,
-#eD {
-  margin-bottom: 14px;
-  font: italic 300 clamp(18px, 2.1vw, 22px) / 1.5 var(--voix);
-  color: #e3f4ff;
-  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.8);
+#sP p:first-child {
+  font: 300 clamp(16.5px, 1.55vw, 19px) / 1.54 var(--instrument);
+  color: var(--givre);
 }
+#sP p:nth-child(2) {
+  font: 400 14.5px/1.62 var(--instrument);
+  color: #cddceb;
+}
+/* Séparation visuelle sobre entre l'accroche narrative et les règles du jeu */
+#sP p:nth-child(3) {
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--bord);
+}
+#sP p:nth-child(n + 3) {
+  font-size: 13px;
+  color: var(--pale);
+  padding-left: 12px;
+  border-left: 2px solid rgba(132, 216, 200, 0.35);
+}
+#sP p:nth-child(3) {
+  border-left: 2px solid rgba(132, 216, 200, 0.35);
+}
+.actions-titre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 18px;
+  margin-top: 4px;
+}
+.meta-titre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(214, 232, 248, 0.09);
+  width: 100%;
+}
+
+/* ---------- Boutons des écrans ---------- */
 .big {
-  min-height: 50px;
-  padding: 0 34px;
-  border-radius: 40px;
-  font-size: 15px;
-  font-weight: 400;
-  background: rgba(238, 252, 255, 0.12);
+  min-height: 46px;
+  padding: 0 28px;
+  border-radius: 12px;
+  font: 500 14.5px/1 var(--instrument);
+  letter-spacing: 0.01em;
+  color: var(--givre);
+  background: rgba(214, 232, 248, 0.1);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  box-shadow:
-    inset 0 0 0 1px rgba(238, 252, 255, 0.45),
-    0 0 40px -6px rgba(109, 255, 184, 0.6);
+  box-shadow: inset 0 0 0 1px rgba(214, 232, 248, 0.3);
+  transition:
+    background 0.2s,
+    box-shadow 0.2s,
+    transform 0.15s;
 }
-.big:hover {
-  background: rgba(238, 252, 255, 0.2);
+.big:hover:not(:disabled) {
+  background: rgba(214, 232, 248, 0.18);
+}
+.big.primaire {
+  font-weight: 600;
+  color: #06131a;
+  background: var(--vert);
+  box-shadow: 0 8px 26px -10px rgba(132, 216, 200, 0.65);
+}
+.big.primaire:hover:not(:disabled) {
+  background: #9ae4d6;
 }
 .big.discret {
-  background: none;
+  background: rgba(9, 14, 24, 0.55);
   box-shadow: inset 0 0 0 1px var(--bord);
   color: var(--pale);
 }
+.big.discret:hover {
+  color: var(--givre);
+  background: rgba(214, 232, 248, 0.1);
+}
 #go:disabled {
-  opacity: 0.35;
+  opacity: 0.4;
   cursor: default;
 }
 .ov small {
   display: block;
-  font-size: 12px;
+  font: 400 12px/1.4 var(--mono);
   color: var(--pale);
 }
 .load {
   position: relative;
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
-  padding: 0 14px;
-  border-radius: 20px;
-  font-size: 11px;
-  color: var(--terne);
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font: 400 12px/1 var(--instrument);
+  color: var(--pale);
+  box-shadow: inset 0 0 0 1px rgba(214, 232, 248, 0.14);
   cursor: pointer;
+  transition:
+    color 0.2s,
+    background 0.2s;
 }
 .load:hover {
   color: var(--givre);
-  box-shadow: inset 0 0 0 1px var(--bord);
+  background: rgba(214, 232, 248, 0.08);
 }
 .load input {
   position: absolute;
@@ -107,40 +175,79 @@
   opacity: 0;
 }
 #src {
-  margin-top: -16px;
-  font-size: 10px;
+  font: 400 11px/1.3 var(--mono);
   color: var(--terne);
 }
+
+/* ---------- Écran de fin ---------- */
+#end {
+  background: linear-gradient(180deg, rgba(6, 10, 18, 0.52) 0%, rgba(6, 10, 18, 0.86) 65%, rgba(6, 10, 18, 0.94) 100%);
+  text-align: center;
+}
+#end > div {
+  min-height: 100%;
+  max-width: 700px;
+  margin: 0 auto;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: max(24px, env(safe-area-inset-top)) 22px max(24px, env(safe-area-inset-bottom));
+}
 .fin-nom {
-  font-size: 13px;
+  font: 500 11.5px/1 var(--mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
   color: var(--vert);
+}
+#end h1 {
+  margin: 0;
+  font: 300 clamp(32px, 4.4vw, 56px) / 1.04 var(--instrument);
+  letter-spacing: -0.025em;
+  color: var(--givre);
+}
+#eD {
+  max-width: 38em;
+  margin: 0 0 4px;
+  font: 300 clamp(16px, 1.55vw, 18.5px) / 1.54 var(--instrument);
+  color: #dce9f5;
 }
 #tr {
   display: grid;
   gap: 10px;
-  width: min(36em, 100%);
+  width: min(38em, 100%);
   text-align: left;
 }
 #tr:empty {
   display: none;
 }
 #tr div {
-  padding: 12px 16px;
-  border-radius: 18px;
-  font: 400 15px/1.5 var(--voix);
+  padding: 13px 16px;
+  border-radius: 14px;
+  font: 400 14.5px/1.56 var(--instrument);
+  color: #e4eef7;
   background: var(--verre);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   box-shadow: inset 0 0 0 1px var(--bord);
 }
 #tr b {
   display: block;
   margin-bottom: 4px;
-  font: 400 11px/1.4 var(--instrument);
+  font: 500 11px/1.3 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--vert);
 }
+.actions-fin {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+}
 
-/* Les erreurs (histoire qui ne compile pas, etc.) */
+/* ---------- Les erreurs ---------- */
 #err {
   position: fixed;
   z-index: 20;
@@ -152,7 +259,7 @@
   overflow: auto;
   padding: 12px 16px;
   border-radius: 14px;
-  background: #1a0b22;
+  background: #1b0e17;
   box-shadow: inset 0 0 0 1px var(--rose);
   font-size: 13px;
 }
@@ -161,8 +268,8 @@
 }
 #err h2 {
   margin: 0 36px 8px 0;
-  font: 400 14px var(--instrument);
-  color: #ffb3e1;
+  font: 500 14px var(--instrument);
+  color: var(--rose-pale);
 }
 #err ul {
   margin: 0;
@@ -172,8 +279,8 @@
   margin: 4px 0;
 }
 #err b {
-  font-weight: 400;
-  color: #ffb3e1;
+  font-weight: 500;
+  color: var(--rose-pale);
 }
 #errX {
   position: absolute;
@@ -184,8 +291,54 @@
   color: var(--pale);
   font-size: 18px;
 }
+
 @media (max-width: 760px) {
-  .ov > div {
-    gap: 16px;
+  #decor-titre {
+    object-position: 72% 24%;
+  }
+  #start {
+    background: linear-gradient(180deg, rgba(6, 10, 18, 0.25) 0%, rgba(6, 10, 18, 0.68) 28%, rgba(6, 10, 18, 0.94) 62%);
+  }
+  #start > div {
+    margin-left: 0;
+    max-width: 100%;
+    align-content: end;
+    gap: 13px;
+    padding: max(20px, env(safe-area-inset-top)) 18px max(22px, env(safe-area-inset-bottom));
+  }
+  #start h1 {
+    font-size: clamp(38px, 11vw, 52px);
+  }
+  #sP p:first-child {
+    font-size: 16.5px;
+  }
+  #sP p:nth-child(2) {
+    font-size: 13.5px;
+  }
+  #sP p:nth-child(n + 3) {
+    font-size: 12.5px;
+  }
+  .actions-titre {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .actions-titre .big {
+    width: 100%;
+  }
+  .actions-titre small {
+    text-align: center;
+  }
+  #end > div {
+    align-content: start;
+    gap: 12px;
+    padding: max(22px, env(safe-area-inset-top)) 16px max(26px, env(safe-area-inset-bottom));
+  }
+  .actions-fin {
+    width: 100%;
+  }
+  .actions-fin .big {
+    flex: 1 1 160px;
   }
 }
