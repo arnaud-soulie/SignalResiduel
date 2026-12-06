@@ -12,11 +12,13 @@ Ce fichier décrit ce que le jeu (`src/`) attend de l'histoire (`histoire/signal
 | `=== function moteur_cles() ===`, `moteur_souvenirs()` | Renvoient chaque liste sous forme de texte « a, b, c ». | `src/moteur/histoire.js` |
 | `VAR vie_initiale`, `VAR vie_relu` | Vie d'un mot à son arrivée, et après une relecture. | `src/moteur/histoire.js` |
 | `VAR taille_tampon` | Nombre de mots par relecture (6 au plus). | idem |
+| `VAR surcharges_initiales` | Nombre d'impulsions du condensateur de secours disponibles dans la partie (facultatif, défaut `0`). Permet de remonter un mot affaibli à `vie_relu` sans consommer de rappel. | idem |
 | `moteur_permanents()` | Les mots qui ne s'usent jamais (facultatif). | idem |
-| `VAR composition` | `true` pendant le tour du rapport : le bouton devient « Sceller » et `phrase_rapport(nom)` s'affiche au-dessus des cases de rappel. | `src/moteur/histoire.js` (`enComposition`) |
-| `phrase_rapport(nom)` | Phrase ajoutée au rapport par un mot scellé. | `src/interface/lexique.js` |
+| `VAR composition` | `true` pendant le tour du rapport : le bouton devient « Sceller » et `phrase_rapport(nom)` s'affiche au-dessus des cases de rappel (et en prévisualisation dans le volet Rapport). | `src/moteur/histoire.js` (`enComposition`) |
+| `phrase_rapport(nom)` | Phrase ajoutée au rapport par un mot scellé. | `src/interface/lexique.js`, `src/interface/message.js` |
 | `provenance(nom)` | Légende d'un mot, affichée quand on le touche. | `src/interface/lexique.js` |
-| `=== message_terrien ===` | Le texte du rapport (volet « Rapport »), ligne par ligne, en glyphes jusqu'au `# decode`. | `src/moteur/histoire.js` |
+| `a_un_lien(a, b)` | Facultatif : renvoie une valeur vraie (`1` / `true`) si les deux mots forment une paire écrite non encore révélée dans `reponse`. Permet l'indicateur de synergie sur le pupitre et l'orbite. | `src/interface/lexique.js`, `src/interface/orbite.js` |
+| `=== message_terrien ===` | Le texte structuré du rapport officiel (volet « Rapport »), ligne par ligne. Les lignes commençant par `:: ` sont des métadonnées d'en-tête ; celles commençant par `\#\# ` (échappées en Ink pour ne pas être lues comme tags `#`) sont des titres de section ; les autres sont des lignes de contenu en glyphes jusqu'au `# decode: N` (où `N` numérote les lignes de contenu à partir de 1). Les `[mot]` dans les lignes de contenu se corrompent en glyphes roses si le mot meurt. | `src/moteur/histoire.js`, `src/interface/message.js` |
 
 ## Ce que le moteur écrit dans l'histoire
 
@@ -24,7 +26,8 @@ Ce fichier décrit ce que le jeu (`src/`) attend de l'histoire (`histoire/signal
 | --- | --- |
 | `moteur_vider()` puis `moteur_envoyer(nom)` pour chaque mot | Le joueur vient de relire des mots (avant le choix « tampon »). |
 | `moteur_mort(nom)` | Un mot vient de mourir à la corrosion. |
-| `moteur_vider_faibles()` puis `moteur_faible(nom)` | Après chaque corrosion et chaque `# relu` : les mots qui n'ont plus qu'un point. |
+| `moteur_vider_faibles()` puis `moteur_faible(nom)` | Après chaque corrosion, chaque `# relu` et chaque surcharge : les mots qui n'ont plus qu'un point. |
+| `moteur_surcharge(nom)` | Facultatif : appelé quand le joueur utilise le condensateur de secours sur un mot affaibli. |
 
 ## Choix réservés
 
@@ -52,8 +55,8 @@ Ce fichier décrit ce que le jeu (`src/`) attend de l'histoire (`histoire/signal
 | `terre` | Réplique en cyan (ancienne version). |
 | `ajoute: a, b` | Ces mots arrivent autour de l'iris. |
 | `relu: a, b` | Ces mots remontent à `vie_relu`, comme une relecture. |
-| `decode: N` | La ligne N du message terrien devient lisible. |
-| `horloge: HH:MM`, `horloge: pic`, `horloge: calme` | L'horloge de l'en-tête. Pendant `pic`, les morts s'enchaînent plus vite. |
+| `decode: N` | La N-ième ligne de contenu de `message_terrien` devient lisible dans le volet Rapport. |
+| `horloge: HH:MM`, `horloge: pic`, `horloge: calme` | L'horloge de l'en-tête. Pendant `pic`, les mots meurent plus vite. |
 | `energie: 0..1` | Énergie du relais : les arcs allumés de l’anneau autour de l’iris ; assombrit le décor et l’iris. |
 | `tempete: 0..1.4` | Force de la tempête (traînées, souffle). |
 | `consigne: texte` | Remplace la consigne du prochain tour du joueur. |

@@ -25,6 +25,8 @@ export function preparer(fichier) {
   const vieInitiale = +s0.variablesState.$('vie_initiale') || 2;
   const vieRelu = +s0.variablesState.$('vie_relu') || 3;
   const tampon = +s0.variablesState.$('taille_tampon') || 3;
+  const rawSurcharges = +s0.variablesState.$('surcharges_initiales');
+  const surcharges = Number.isFinite(rawSurcharges) && rawSurcharges >= 0 ? Math.floor(rawSurcharges) : 0;
   let permanents = new Set();
   try {
     permanents = new Set(decouperListe(s0.EvaluateFunction('moteur_permanents')));
@@ -49,7 +51,7 @@ export function preparer(fichier) {
     s.onError = (m, t) => {
       if (t === 2) problemes.add('Erreur Ink : ' + m);
     };
-    const memoire = creerMemoire({ lexique, permanents, vieInitiale, vieRelu });
+    const memoire = creerMemoire({ lexique, permanents, vieInitiale, vieRelu, surcharges });
     const cle = (w) => lexique.cle(w);
     let fin = '(pas de # fin)';
     let relus = [];
@@ -148,7 +150,18 @@ export function preparer(fichier) {
     return { fin, survivants: memoire.nuage.map((o) => o.w), transcription };
   }
 
-  return { partie, lexique, vieInitiale, vieRelu, tampon, toutesLesFins, problemes, lignesVues, avertissements };
+  return {
+    partie,
+    lexique,
+    vieInitiale,
+    vieRelu,
+    tampon,
+    surcharges,
+    toutesLesFins,
+    problemes,
+    lignesVues,
+    avertissements,
+  };
 }
 
 /**

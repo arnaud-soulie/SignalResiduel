@@ -36,8 +36,37 @@ export function placerMots() {
   setTimeout(tracerLiens, 800);
 }
 
-/** Un fil fin relie le bord de l'anneau au bord de chaque puce posée dans les cases de rappel. */
-export function tracerLiens() {
+let dernierePaire = null;
+
+function relierPuces(svg, zone, rA, rB) {
+  const ax = rA.left + rA.width / 2 - zone.left;
+  const ay = rA.top + rA.height / 2 - zone.top;
+  const bx = rB.left + rB.width / 2 - zone.left;
+  const by = rB.top + rB.height / 2 - zone.top;
+  const dx = bx - ax;
+  const dy = by - ay;
+  const dist = Math.hypot(dx, dy);
+  if (dist <= 12) return;
+  const ux = dx / dist;
+  const uy = dy / dist;
+  const decA = 1 / Math.hypot(ux / (rA.width / 2 + 4), uy / (rA.height / 2 + 4));
+  const decB = 1 / Math.hypot(ux / (rB.width / 2 + 4), uy / (rB.height / 2 + 4));
+  if (dist <= decA + decB) return;
+  const fil = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  fil.setAttribute('class', 'synergie');
+  fil.setAttribute('x1', ax + ux * decA);
+  fil.setAttribute('y1', ay + uy * decA);
+  fil.setAttribute('x2', bx - ux * decB);
+  fil.setAttribute('y2', by - uy * decB);
+  svg.append(fil);
+}
+
+/**
+ * Un fil fin relie le bord de l'anneau au bord de chaque puce posée dans les cases de rappel.
+ * Si paireLiee contient 2 mots présents dans #cloud, trace en plus une ligne de synergie entre eux.
+ */
+export function tracerLiens(paireLiee = undefined) {
+  if (paireLiee !== undefined) dernierePaire = paireLiee;
   const svg = $('#liens');
   svg.querySelectorAll('line').forEach((l) => l.remove());
   if (etroit.matches) return;
@@ -67,6 +96,14 @@ export function tracerLiens() {
     fil.setAttribute('x2', mx - ux * decalMot);
     fil.setAttribute('y2', my - uy * decalMot);
     svg.append(fil);
+  }
+  if (Array.isArray(dernierePaire) && dernierePaire.length === 2) {
+    const cleA = typeof dernierePaire[0] === 'string' ? dernierePaire[0] : dernierePaire[0]?.w;
+    const cleB = typeof dernierePaire[1] === 'string' ? dernierePaire[1] : dernierePaire[1]?.w;
+    const pucesCloud = [...document.querySelectorAll('#cloud .w:not(.gone)')];
+    const puceA = pucesCloud.find((el) => el.dataset.w === cleA);
+    const puceB = pucesCloud.find((el) => el.dataset.w === cleB);
+    if (puceA && puceB) relierPuces(svg, zone, puceA.getBoundingClientRect(), puceB.getBoundingClientRect());
   }
 }
 

@@ -108,7 +108,8 @@ body[data-ecran='jeu']::before {
 .verre,
 #etat,
 #pupitre,
-#msg {
+#msg,
+#journal {
   background: var(--verre);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);

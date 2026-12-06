@@ -2,6 +2,7 @@
 // avec la croix ou Échap. Le jeu l'ouvre tout seul quand une ligne se décode, et fait clignoter
 // le bouton quand un mot perdu abîme le rapport alors que le volet est fermé.
 import { $ } from '../utilitaires.js';
+import { fermerJournal } from './journal.js';
 
 export function installerRapport() {
   $('#ouvrir-rapport').onclick = () => (rapportOuvert() ? fermerRapport() : ouvrirRapport());
@@ -17,6 +18,7 @@ export function installerRapport() {
 export const rapportOuvert = () => document.body.classList.contains('rapport-ouvert');
 
 export function ouvrirRapport() {
+  fermerJournal();
   document.body.classList.add('rapport-ouvert');
   $('#ouvrir-rapport').setAttribute('aria-expanded', 'true');
   $('#ouvrir-rapport').classList.remove('signal');

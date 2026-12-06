@@ -8,12 +8,15 @@
 //   - à chaque corrosion, un mot du nuage qui n'a pas été relu perd 1 ; à 0, il meurt.
 // Les mots permanents ne perdent jamais de vie.
 
-export function creerMemoire({ lexique, permanents = new Set(), vieInitiale, vieRelu }) {
+export function creerMemoire({ lexique, permanents = new Set(), vieInitiale, vieRelu, surcharges = 0 }) {
   /** clé → { w: le mot, t: 'K' (mot-clé) ou 'I' (souvenir), v: vie, alive: vivant ?, in: arrivé dans le nuage ? } */
   const mots = new Map();
   const creer = (w, t) => mots.set(w, { w, t, v: permanents.has(w) ? vieRelu : vieInitiale, alive: true, in: false });
   lexique.cles.forEach((w) => creer(w, 'K'));
   lexique.souvenirs.forEach((w) => creer(w, 'I'));
+
+  /** Nombre d'impulsions du condensateur de secours restantes. */
+  let restant = Math.max(0, Math.floor(+surcharges || 0));
 
   /** Les mots vivants présents dans le nuage, dans leur ordre d'arrivée. */
   const nuage = [];
@@ -25,6 +28,17 @@ export function creerMemoire({ lexique, permanents = new Set(), vieInitiale, vie
     vieRelu,
     mot: (k) => mots.get(k),
     estDansNuage: (k) => nuage.some((o) => o.w === k),
+    surchargesRestantes: () => restant,
+
+    /** Utilise le condensateur de secours sur un mot affaibli du nuage : le remonte à vieRelu. */
+    surcharger(k) {
+      if (restant <= 0) return null;
+      const o = mots.get(k);
+      if (!o || !o.alive || !o.in || permanents.has(k) || o.v >= vieRelu) return null;
+      restant -= 1;
+      o.v = vieRelu;
+      return o;
+    },
 
     /** Fait entrer un mot dans le nuage. Renvoie le mot, ou null s'il y est déjà ou s'il est mort. */
     ajouter(k) {

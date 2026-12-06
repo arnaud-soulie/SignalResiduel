@@ -22,6 +22,7 @@
   <header id="etat">
     <span id="lieu"></span>
     <div id="clock"><span id="heure"></span><div id="piste"><i></i></div><span id="heure-fin"></span></div>
+    <button id="ouvrir-journal" aria-controls="journal" aria-expanded="false"><span class="icone-journal" aria-hidden="true"><i></i><i></i></span>Journal<span class="compteur" hidden>0</span></button>
     <button id="ouvrir-rapport" aria-controls="msg" aria-expanded="false"><span class="lignes" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Rapport</button>
     <button id="mute" aria-pressed="false">son : oui</button>
   </header>
@@ -39,12 +40,26 @@
   <section id="pupitre">
     <div id="core" aria-live="polite"><div id="you"></div><div id="speech"></div><div id="choices"></div><div id="next">toucher pour continuer</div></div>
     <div id="ajout"></div>
-    <footer id="tx"><div id="buf"><div class="lab"></div><div id="slots"></div></div><button id="send" disabled>Relire</button></footer>
+    <footer id="tx"><div id="buf"><div class="lab"></div><div id="slots"></div></div><div class="actions-tx"><button id="surcharge" type="button" hidden>⚡ Condensateur</button><button id="send" disabled>Relire</button></div></footer>
   </section>
 </div>
 <aside id="msg" aria-label="Le rapport">
   <header><h2 id="bandeau"></h2><button id="fermer-rapport" aria-label="Fermer le rapport">×</button></header>
-  <div id="lines"></div>
+  <div class="rapport-corps">
+    <div id="lines"></div>
+    <div id="rapport-dossier"></div>
+  </div>
+</aside>
+<aside id="journal" aria-label="Journal d’enquête">
+  <header>
+    <div class="journal-onglets" role="tablist">
+      <button type="button" class="onglet actif" role="tab" aria-selected="true" data-onglet="chrono">Chronologie</button>
+      <button type="button" class="onglet" role="tab" aria-selected="false" data-onglet="notes">Notes</button>
+    </div>
+    <button id="fermer-journal" aria-label="Fermer le journal">×</button>
+  </header>
+  <div id="journal-chrono" class="journal-panneau" role="tabpanel"></div>
+  <div id="journal-notes" class="journal-panneau" role="tabpanel" hidden></div>
 </aside>
 <div class="ov" id="start"><div>
   <span class="surtitre" id="sLieu"></span>
