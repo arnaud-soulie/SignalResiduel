@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette C · Le dossier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Archivo+Narrow:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Direction C : le dossier. L'écran EST le rapport d'accident, un formulaire qu'on remplit sous nos yeux.
+   MNÉMÉ parle dans la marge, au crayon bleu ; les souvenirs sont des tirages photocopiés agrafés au dossier ;
+   les mots sont des étiquettes. Sceller, c'est tamponner. */
+:root {
+  --papier: #dfe3da;
+  --papier-clair: #eceee6;
+  --carbone: #233a8c;
+  --graphite: #1c2234;
+  --tampon: #b3122b;
+  --gris: #7b8279;
+  --bureau: #2a2e2b;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; overflow-x: hidden; }
+body {
+  background: var(--bureau) radial-gradient(70% 60% at 50% 0%, #3b413c, transparent);
+  color: var(--graphite);
+  font: 400 15px/1.55 'Courier Prime', monospace;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+button:focus-visible { outline: 2px dashed var(--carbone); outline-offset: 3px; }
+.ecran { display: none; padding: clamp(10px, 3vw, 36px) clamp(8px, 3vw, 36px) 60px; }
+body[data-ecran='titre'] #titre, body[data-ecran='jeu'] #jeu { display: block; }
+
+.feuille {
+  position: relative;
+  max-width: 1000px;
+  margin: 0 auto;
+  background: var(--papier) linear-gradient(90deg, rgba(0,0,0,.03), transparent 6%, transparent 94%, rgba(0,0,0,.04));
+  box-shadow: 0 1px 0 #fff4 inset, 0 30px 60px rgba(0,0,0,.45), 0 2px 4px rgba(0,0,0,.4);
+  padding: clamp(18px, 4vw, 44px);
+}
+
+/* En-tête du formulaire */
+.formulaire { display: grid; grid-template-columns: 1fr auto; gap: 4px 24px; border-bottom: 2px solid var(--graphite); padding-bottom: 12px; }
+.formulaire h1 { margin: 0; font: 700 clamp(19px, 2.6vw, 26px)/1.15 'Archivo Narrow', sans-serif; letter-spacing: .01em; }
+.formulaire .ref { font-size: 13px; color: #4b5250; }
+.case { text-align: right; font-size: 13px; }
+.case b { display: block; font: 700 30px/1 'Courier Prime'; }
+.case .rouge { color: var(--tampon); }
+
+/* Corps : le rapport à gauche, la marge de MNÉMÉ à droite */
+.corps { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 0 34px; margin-top: 22px; }
+.rubrique { font: 700 12px/1 'Archivo Narrow'; color: #4b5250; margin: 0 0 8px; letter-spacing: .02em; }
+.lignes p { margin: 0; padding: 4px 0; border-bottom: 1px solid #b9bfb3; }
+.lignes .vide { color: transparent; }
+.lignes .censure { background: var(--graphite); color: transparent; display: inline-block; width: 70%; height: 1em; vertical-align: -2px; }
+
+/* La marge : la voix de MNÉMÉ au crayon carbone */
+.marge { position: relative; border-left: 1px solid #c25a5a; padding-left: 20px; }
+.marge .replique { font: italic 400 21px/1.42 'Courier Prime'; color: var(--carbone); margin: 0 0 6px; }
+.marge .replique .lu { text-decoration: underline wavy rgba(35,58,140,.45); text-underline-offset: 5px; }
+.marge .signe { font: 700 12px 'Archivo Narrow'; color: var(--carbone); }
+
+/* Les pièces agrafées : les souvenirs */
+.pieces { display: flex; gap: 22px; margin: 26px 0 8px; align-items: flex-start; flex-wrap: wrap; }
+.piece { position: relative; background: #f4f5ef; padding: 10px 10px 8px; box-shadow: 0 6px 14px rgba(0,0,0,.18); transform: rotate(-1.4deg); width: min(400px, 100%); }
+.piece:nth-child(2) { transform: rotate(1.2deg); }
+.piece canvas { width: 100%; display: block; image-rendering: pixelated; }
+.piece figcaption { font-size: 12px; margin-top: 6px; display: flex; justify-content: space-between; }
+.piece::before { content: ''; position: absolute; top: -9px; left: 34px; width: 48px; height: 14px; border: 3px solid #8c938f; border-bottom: 0; border-radius: 3px 3px 0 0; }
+
+/* Les étiquettes : un mot par étiquette, la vie en encoches */
+.etiquettes { display: flex; flex-wrap: wrap; gap: 10px 12px; margin: 8px 0 22px; }
+.etiq {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 7px 12px 7px 14px;
+  background: var(--graphite); color: #f1f2ec;
+  font: 700 15px/1 'Courier Prime';
+  border-radius: 3px;
+  box-shadow: 0 2px 0 #0007;
+}
+.etiq.souvenir { background: #f4f5ef; color: var(--graphite); font-style: italic; box-shadow: 0 0 0 1px #9aa197, 0 2px 0 #0003; }
+.etiq .encoches { display: inline-flex; gap: 3px; }
+.etiq .encoches i { width: 5px; height: 12px; background: currentColor; opacity: .9; }
+.etiq .encoches i.off { opacity: .18; }
+.etiq.faible { color: #f0c2b5; }
+.etiq.souvenir.faible { color: #a14a3a; }
+.etiq.mort { background: transparent; color: var(--gris); box-shadow: 0 0 0 1px dashed; border: 1px dashed var(--gris); text-decoration: line-through; cursor: default; }
+.etiq.pose { outline: 3px solid var(--carbone); outline-offset: 2px; }
+
+/* La zone à remplir et le tampon */
+.saisie { display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 14px; align-items: end; border-top: 2px solid var(--graphite); padding-top: 16px; }
+.champ { font-size: 11px; color: #4b5250; }
+.champ div { height: 38px; border-bottom: 1.5px solid var(--graphite); font: 700 18px/38px 'Courier Prime'; color: var(--carbone); }
+.tamponner {
+  font: 700 17px/1 'Archivo Narrow'; letter-spacing: .06em;
+  color: var(--tampon); border: 3px solid var(--tampon); border-radius: 6px;
+  padding: 12px 22px; transform: rotate(-3deg);
+}
+.tamponner:disabled { color: #a9aea6; border-color: #b9bfb3; cursor: default; }
+.bas { display: flex; justify-content: space-between; margin-top: 18px; font-size: 13px; }
+.bas button { text-decoration: underline; text-underline-offset: 4px; color: #4b5250; }
+
+/* L'empreinte qui apparaît au rappel */
+.empreinte { position: absolute; right: 8%; top: 120px; font: 700 34px/1 'Archivo Narrow'; color: var(--tampon); border: 4px double var(--tampon); padding: 8px 16px; transform: rotate(-12deg) scale(1.6); opacity: 0; mix-blend-mode: multiply; pointer-events: none; }
+.empreinte.frappe { animation: frappe .5s ease-out forwards; }
+@keyframes frappe { to { opacity: .85; transform: rotate(-12deg) scale(1); } }
+
+/* Couverture du dossier */
+.chemise { max-width: 720px; margin: 6vh auto 0; background: #b9a46a linear-gradient(160deg, #c7b27a, #a89159); color: #2b2416; padding: 30px clamp(20px, 5vw, 54px) 46px; position: relative; box-shadow: 0 30px 60px rgba(0,0,0,.5); }
+.chemise .onglet { position: absolute; top: -26px; left: 0; width: 220px; height: 28px; background: #c7b27a; border-radius: 6px 6px 0 0; }
+.chemise .numero { display: flex; justify-content: space-between; font-size: 13px; border-bottom: 1px solid #2b241666; padding-bottom: 8px; }
+.chemise h1 { font: 700 clamp(46px, 9vw, 96px)/.92 'Archivo Narrow'; letter-spacing: -0.02em; margin: 26vh 0 14px; text-transform: none; }
+.chemise p { max-width: 30em; font-size: 15px; }
+.chemise .classe { position: absolute; right: 30px; top: 90px; color: var(--tampon); border: 4px solid var(--tampon); border-radius: 6px; font: 700 22px/1 'Archivo Narrow'; padding: 10px 16px; transform: rotate(8deg); opacity: .85; mix-blend-mode: multiply; }
+.chemise .ouvrir { margin-top: 18px; background: #2b2416; color: #e9dfc0; padding: 13px 26px; font: 700 15px 'Archivo Narrow'; letter-spacing: .04em; border-radius: 3px; }
+
+.navmaquette { position: fixed; right: 10px; bottom: 10px; display: flex; gap: 6px; z-index: 9; }
+.navmaquette a, .navmaquette button { font: 400 11px 'Courier Prime'; color: #d3d7cf; background: #1c1f1dcc; border: 1px solid #555; padding: 5px 8px; border-radius: 3px; text-decoration: none; }
+
+@media (max-width: 760px) {
+  .corps { grid-template-columns: 1fr; }
+  .formulaire { grid-template-columns: 1fr; }
+  .case { text-align: left; }
+  .marge { order: -1; border-left: 0; border-top: 1px solid #c25a5a; padding: 14px 0 0; margin-bottom: 18px; }
+  .marge .replique { font-size: 19px; }
+  .saisie { grid-template-columns: repeat(3, 1fr); }
+  .tamponner { grid-column: 1 / -1; justify-self: center; margin-top: 8px; }
+  .empreinte { top: 40px; right: 4%; font-size: 26px; }
+  .chemise .classe { top: 70px; font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .empreinte.frappe { animation: none; opacity: .85; transform: rotate(-12deg); } }
+</style>
+</head>
+<body data-ecran="titre">
+
+<section class="ecran" id="titre">
+  <div class="chemise">
+    <div class="onglet"></div>
+    <div class="numero"><span>La Chaîne, relais 7</span><span>Dossier 7-0412</span></div>
+    <div class="classe">À sceller avant 22 h 02</div>
+    <h1>Signal Résiduel</h1>
+    <p>Thulé, un relais radio ancré dans un bloc de glace, à trois années-lumière de tout. Il y a deux heures, une cuve a cédé. Trois morts. Tu dormais. MNÉMÉ, l’IA du relais, a tout vu.</p>
+    <button class="ouvrir" id="reveil">Ouvrir le dossier</button>
+  </div>
+</section>
+
+<section class="ecran" id="jeu">
+  <div class="feuille">
+    <div class="formulaire">
+      <div>
+        <h1>Rapport d’accident à la Chaîne</h1>
+        <div class="ref">Relais 7, Thulé. Module 3, accumulateur de la boucle des radiateurs.</div>
+      </div>
+      <div class="case">il est <b id="heure">16:02</b><span class="rouge">mémoire perdue à 22:02</span></div>
+    </div>
+
+    <div class="corps">
+      <div>
+        <p class="rubrique">Déroulé établi</p>
+        <div class="lignes" id="rapport"></div>
+
+        <figure class="pieces">
+          <div class="piece"><canvas id="souvenir" aria-label="Le souvenir rappelé"></canvas><figcaption><span id="piece-nom"></span><span id="piece-vie"></span></figcaption></div>
+        </figure>
+
+        <p class="rubrique">Pièces que MNÉMÉ peut encore rappeler</p>
+        <div class="etiquettes" id="etiquettes"></div>
+      </div>
+
+      <aside class="marge">
+        <p class="rubrique">Témoignage de MNÉMÉ</p>
+        <p class="replique" id="replique" aria-live="polite"></p>
+        <span class="signe">MNÉMÉ, en marge</span>
+      </aside>
+    </div>
+
+    <div class="saisie">
+      <div class="champ">Pièce 1<div id="f0"></div></div>
+      <div class="champ">Pièce 2<div id="f1"></div></div>
+      <div class="champ">Pièce 3<div id="f2"></div></div>
+      <button class="tamponner" id="rappeler" disabled>Rappeler</button>
+    </div>
+    <div class="bas"><span>Cycle <b id="cycle-num">2</b> sur 5</span><button id="cycle">Laisser passer un cycle</button></div>
+
+    <div class="empreinte" id="empreinte">Rappelé</div>
+  </div>
+</section>
+
+<nav class="navmaquette"><a href="index.html">Maquettes</a><button id="basculer">Titre / jeu</button></nav>
+
+<script src="commun/souvenirs.js"></script>
+<script src="commun/partie.js"></script>
+<script>
+(function () {
+  const $ = (s) => document.querySelector(s);
+
+  function afficher(p) {
+    const e = $('#etiquettes');
+    e.innerHTML = '';
+    for (const m of p.mots) {
+      const b = document.createElement('button');
+      const etat = m.vie <= 0 ? 'mort' : m.vie === 1 ? 'faible' : '';
+      b.className = `etiq ${m.type} ${etat} ${p.tampon.includes(m.nom) ? 'pose' : ''}`;
+      b.disabled = m.vie <= 0;
+      const enc = m.permanent ? '' : `<span class="encoches">${[1, 2, 3].map((i) => `<i class="${i <= m.vie ? '' : 'off'}"></i>`).join('')}</span>`;
+      b.innerHTML = `${m.vie <= 0 ? Partie.brouiller(m.nom) : m.nom}${enc}`;
+      b.setAttribute('aria-label', m.vie <= 0 ? 'pièce perdue' : `${m.nom}, ${m.vie} sur 3`);
+      b.onclick = () => p.basculer(m.nom);
+      e.append(b);
+    }
+    for (let i = 0; i < 3; i++) $('#f' + i).textContent = p.tampon[i] || '';
+    $('#rappeler').disabled = !p.tampon.length;
+    $('#heure').textContent = p.heure;
+    $('#cycle-num').textContent = Math.min(5, p.cycle);
+    const vivants = p.mots.filter((m) => m.vie > 0).map((m) => m.nom);
+    $('#replique').innerHTML = p.replique.replace(/[\p{L}’]+/gu, (w) => (vivants.includes(w) ? `<span class="lu">${w}</span>` : w));
+    $('#rapport').innerHTML =
+      p.rapport.map((l) => `<p>${l}</p>`).join('') + '<p>14 h 03 : <span class="censure"></span></p><p class="vide">.</p>';
+    $('#piece-nom').textContent = `Pièce : ${p.motDuSouvenir}`;
+    $('#piece-vie').textContent = ['perdue', 'illisible', 'pâlie', 'nette'][p.vieDuSouvenir()];
+    Souvenirs.dessiner($('#souvenir'), p.sceneDuSouvenir(), p.vieDuSouvenir(), 'dossier');
+    if (p.evenement === 'rappel') {
+      const t = $('#empreinte');
+      t.classList.remove('frappe');
+      void t.offsetWidth;
+      t.classList.add('frappe');
+    }
+  }
+
+  const partie = Partie.creer(afficher);
+  afficher(partie);
+  $('#rappeler').onclick = () => partie.rappeler();
+  $('#cycle').onclick = () => partie.corroder();
+  $('#reveil').onclick = () => (document.body.dataset.ecran = 'jeu');
+  $('#basculer').onclick = () => (document.body.dataset.ecran = document.body.dataset.ecran === 'jeu' ? 'titre' : 'jeu');
+  if (location.hash === '#jeu') document.body.dataset.ecran = 'jeu';
+})();
+</script>
+</body>
+</html>
