@@ -8,15 +8,15 @@ Ce fichier décrit ce que le jeu (`src/`) attend de l'histoire (`histoire/signal
 
 | Élément Ink | Rôle | Lu par |
 | --- | --- | --- |
-| `LIST Cles`, `LIST Souvenirs` | Le lexique : mots-clés (dorés, liés au rapport) et souvenirs (police à empattements). | `moteur_cles()`, `moteur_souvenirs()` |
+| `LIST Cles`, `LIST Souvenirs` | Le lexique : mots-clés (liés au rapport) et souvenirs (en italique) ; un mot peut avoir une image de souvenir, `src/images/souvenirs/<mot sans accent>.jpg`. | `moteur_cles()`, `moteur_souvenirs()` |
 | `=== function moteur_cles() ===`, `moteur_souvenirs()` | Renvoient chaque liste sous forme de texte « a, b, c ». | `src/moteur/histoire.js` |
 | `VAR vie_initiale`, `VAR vie_relu` | Vie d'un mot à son arrivée, et après une relecture. | `src/moteur/histoire.js` |
 | `VAR taille_tampon` | Nombre de mots par relecture (6 au plus). | idem |
 | `moteur_permanents()` | Les mots qui ne s'usent jamais (facultatif). | idem |
-| `VAR composition` | `true` pendant le tour du rapport : le bouton devient « Sceller » et `phrase_rapport(nom)` s'affiche sous le bandeau. | `src/moteur/histoire.js` (`enComposition`) |
+| `VAR composition` | `true` pendant le tour du rapport : le bouton devient « Sceller » et `phrase_rapport(nom)` s'affiche au-dessus des cases de rappel. | `src/moteur/histoire.js` (`enComposition`) |
 | `phrase_rapport(nom)` | Phrase ajoutée au rapport par un mot scellé. | `src/interface/lexique.js` |
 | `provenance(nom)` | Légende d'un mot, affichée quand on le touche. | `src/interface/lexique.js` |
-| `=== message_terrien ===` | Le texte du bandeau du haut, ligne par ligne, en glyphes jusqu'au `# decode`. | `src/moteur/histoire.js` |
+| `=== message_terrien ===` | Le texte du rapport (volet « Rapport »), ligne par ligne, en glyphes jusqu'au `# decode`. | `src/moteur/histoire.js` |
 
 ## Ce que le moteur écrit dans l'histoire
 
@@ -34,12 +34,12 @@ Ce fichier décrit ce que le jeu (`src/`) attend de l'histoire (`histoire/signal
 
 ## Dans le texte
 
-- `[mot]` : un mot du lexique, en or s'il vit, en glyphes rouille s'il est mort.
+- `[mot]` : un mot du lexique, en vert s'il vit, en glyphes roses s'il est mort.
 - `[mot/autre]` : affiche « autre » si le mot est mort.
 
 ## Tags
 
-**En tête du fichier (tags globaux)** : `titre`, `lieu`, `bandeau`, `horloge_avant`, `horloge_pic`, `horloge_calme`, `pitch` (plusieurs), `regle` (plusieurs), `bouton`, `bouton_relire`, `bouton_sceller`, `tampon`, `mention`, `mention_fin`, `decor` (`glace` ou `naine`). Lus par `lireHabillage` dans `src/moteur/histoire.js`.
+**En tête du fichier (tags globaux)** : `titre`, `lieu`, `bandeau`, `horloge_avant`, `horloge_pic`, `horloge_calme`, `horloge_debut` et `horloge_fin` (les heures `HH:MM` aux deux bouts de la piste du temps ; sans elles, pas de piste), `pitch` (plusieurs), `regle` (plusieurs), `bouton`, `bouton_relire`, `bouton_sceller`, `tampon`, `mention`, `mention_fin`, `decor` (sans effet depuis la direction « Aurore » : les décors sont des images). Lus par `lireHabillage` dans `src/moteur/histoire.js`.
 
 **Sur une ligne** (traités par `src/partie/deroule.js`) :
 
@@ -47,17 +47,17 @@ Ce fichier décrit ce que le jeu (`src/`) attend de l'histoire (`histoire/signal
 | --- | --- |
 | `narration` | Ligne de narration (police machine, grise). |
 | `terre` | Réplique en cyan (ancienne version). |
-| `ajoute: a, b` | Ces mots arrivent dans le nuage. |
+| `ajoute: a, b` | Ces mots arrivent autour de l'iris. |
 | `relu: a, b` | Ces mots remontent à `vie_relu`, comme une relecture. |
 | `decode: N` | La ligne N du message terrien devient lisible. |
 | `horloge: HH:MM`, `horloge: pic`, `horloge: calme` | L'horloge de l'en-tête. Pendant `pic`, les morts s'enchaînent plus vite. |
-| `energie: 0..1` | Énergie du relais : assombrit le décor et MNÉMÉ. |
+| `energie: 0..1` | Énergie du relais : les arcs allumés de l’anneau autour de l’iris ; assombrit le décor et l’iris. |
 | `tempete: 0..1.4` | Force de la tempête (traînées, souffle). |
 | `consigne: texte` | Remplace la consigne du prochain tour du joueur. |
 | `faisceaux` | Deux faisceaux : mots-clés vivants et souvenirs vivants. |
 | `faisceau: a, b` | Un faisceau avec ces mots (un tag par faisceau). |
 | `fin: Titre`, `resume: texte` | Titre et sous-titre de l'écran de fin. |
-| `recap_titre: …`, `recap: …` | Blocs de l'écran de fin ; `@message` y est remplacé par le bandeau avec ses trous. |
+| `recap_titre: …`, `recap: …` | Blocs de l'écran de fin ; `@message` y est remplacé par le rapport avec ses trous. |
 
 ## Comment vérifier
 

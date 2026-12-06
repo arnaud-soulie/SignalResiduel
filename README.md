@@ -6,7 +6,7 @@ Thulé, un relais radio ancré dans un bloc de glace, à trois années-lumière 
 
 ## Jouer
 
-Ouvre `jeu/index.html` dans un navigateur. Il n’y a rien à installer.
+Ouvre `jeu/index.html` dans un navigateur. Il n’y a rien à installer. Pour donner le jeu à quelqu’un, donne tout le dossier `jeu/` : les images du décor sont à côté de la page.
 
 ## Écrire
 
@@ -22,8 +22,10 @@ Tout le texte est dans `histoire/signal-residuel.ink`. Le guide `docs/03-guide-e
 | `histoire/transcriptions/` | Une partie complète pour chacune des quatre fins, en texte. |
 | `histoire/atelier/` | La méthode d’écriture : brief, critiques, arbitrages. |
 | `histoire/calculs/` | Les calculs physiques qui justifient les chiffres de l’histoire. |
-| `jeu/index.html` | **Le jeu, prêt à jouer**, en un seul fichier. Il est fabriqué automatiquement à partir de `src/` et de l’histoire : on ne le modifie pas à la main. |
-| `src/` | Le code du jeu, rangé par rôle : les règles, l’affichage, le décor animé, le son, les styles. |
+| `jeu/index.html` | **Le jeu, prêt à jouer**. Il est fabriqué automatiquement à partir de `src/` et de l’histoire : on ne le modifie pas à la main. À côté : `jeu/images/` (les décors) et `jeu/lib/` (le moteur d’histoire). |
+| `src/` | Le code du jeu, rangé par rôle : les règles, l’affichage, les effets, le son, les styles. |
+| `src/images/` | Les images du jeu : les décors (écran titre, noyau de MNÉMÉ, fin, iris) et, dans `souvenirs/`, un souvenir par mot. |
+| `maquettes/` | Les maquettes visuelles qui ont servi à choisir la direction « Aurore ». |
 | `outils/` | Pour qui code : fabriquer le jeu, le tester, simuler des milliers de parties. |
 | `tests/` | Les vérifications automatiques. |
 | `docs/03-guide-edition-texte.md` | Le guide d’écriture. |

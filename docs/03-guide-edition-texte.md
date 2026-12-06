@@ -15,8 +15,8 @@ Pour comprendre l'histoire elle-même (les faits, les personnages, les chiffres)
 
 Le joueur se réveille sur Thulé deux heures après l'accident. MNÉMÉ, l'IA du relais, a tout vu, mais ses souvenirs de l'après-midi s'éteignent à 22 h 02.
 
-1. **Le prologue** pose la situation et décode le début du rapport dans le bandeau du haut.
-2. **Cinq cycles**, de 16 h 02 à 20 h 50. À chaque cycle, MNÉMÉ parle un peu, puis le joueur choisit un à trois mots dans le nuage et appuie sur « Rappeler ».
+1. **Le prologue** pose la situation et décode le début du rapport, dans le volet qui s'ouvre sur le côté.
+2. **Cinq cycles**, de 16 h 02 à 20 h 50. À chaque cycle, MNÉMÉ parle un peu, puis le joueur choisit un à trois mots parmi ceux qui tournent autour de l'iris de MNÉMÉ et appuie sur « Rappeler ».
    - Un mot seul : MNÉMÉ raconte le souvenir lié à ce mot.
    - Deux mots qui vont ensemble (par exemple « Iakov » et « cuve ») : elle raconte ce qui les relie. Si la paire n'a pas de texte prévu, elle raconte chaque mot séparément.
    - Ensuite, elle réagit parfois en une ligne à ce que le joueur semble chercher.
@@ -58,7 +58,7 @@ Le fichier est découpé en parties numérotées, avec un titre en commentaire. 
 | --- | --- | --- |
 | Les textes de l'interface (titre, pitch, boutons, horloge) | partie 0, tout en haut | `# titre:` |
 | La liste des mots | partie 1 | `LIST Cles` et `LIST Souvenirs` |
-| Le début du rapport, dans le bandeau | partie 2 | `=== message_terrien ===` (le nom vient d'une ancienne version, il est gardé pour le moteur) |
+| Le début du rapport, dans le volet « Rapport » | partie 2 | `=== message_terrien ===` (le nom vient d'une ancienne version, il est gardé pour le moteur) |
 | Le réveil | partie 3 | `=== prologue ===` |
 | Ce que dit MNÉMÉ à chaque cycle | partie 3 | `=== cycle_1 ===` à `=== cycle_5 ===` |
 | L'aveu de MNÉMÉ | partie 3 | `=== aveu_texte ===` |
@@ -80,10 +80,10 @@ Le fichier est découpé en parties numérotées, avec un titre en commentaire. 
 | --- | --- |
 | `// …` | Un commentaire, pour les auteurs. Le joueur ne le voit jamais. |
 | `… # narration` | Cette ligne n'est pas dite par MNÉMÉ : c'est de la narration, affichée en petite police. |
-| `[Aube]` | Le mot est l'un des onze : il s'affiche en doré. S'il est déjà éteint, il s'affiche en signes illisibles. |
+| `[Aube]` | Le mot est l'un des onze : il s'affiche en vert. S'il est déjà éteint, il s'affiche en signes illisibles. |
 | `[Aube/une voix]` | Si le mot « Aube » est éteint, MNÉMÉ dit « une voix » à la place. C'est ainsi qu'un souvenir perdu se voit dans le texte. |
-| `… # ajoute: cuve, attends` | Après cette ligne, ces mots apparaissent dans le nuage. |
-| `… # consigne: …` | Remplace la petite consigne affichée sous le nuage, pour le prochain rappel. |
+| `… # ajoute: cuve, attends` | Après cette ligne, ces mots apparaissent autour de l'iris. |
+| `… # consigne: …` | Remplace la petite consigne affichée sous la réplique, pour le prochain rappel. |
 | `# horloge: 17:14` | L'heure affichée en haut de l'écran. |
 | `# energie: 0.7` | La lumière du décor, de 1 (pleine) à 0 (éteinte). Elle baisse à chaque cycle. |
 | `{ vivants ? Mira: … }` | « Si le mot Mira n'est pas éteint, afficher … ». `morts ? Mira` veut dire l'inverse. |
@@ -145,14 +145,15 @@ Tout en haut du fichier, chaque ligne `# nom: texte` règle un texte fixe de l'�
 | --- | --- |
 | `# titre:` | Le titre de l'écran d'accueil et de l'onglet. |
 | `# lieu:` | En haut à gauche pendant la partie. |
-| `# bandeau:` | Au-dessus du rapport, en haut de l'écran. |
+| `# bandeau:` | Le titre du rapport, dans le volet qui s'ouvre avec le bouton « Rapport ». |
 | `# horloge_avant:`, `# horloge_pic:`, `# horloge_calme:` | L'horloge : le texte devant l'heure, le texte à 22 h 02, le texte après. |
+| `# horloge_debut:`, `# horloge_fin:` | Les deux heures aux bouts de la barre du temps, en haut de l'écran (par exemple 14:02 et 22:02). |
 | `# pitch:`, `# regle:` | Les paragraphes de l'écran d'accueil (on peut en mettre plusieurs). |
 | `# bouton:` | Le bouton qui lance la partie. |
 | `# bouton_relire:`, `# bouton_sceller:` | Le bouton d'envoi des mots, aux cycles 1 à 4 puis au cycle 5. |
 | `# tampon:` | Le texte au-dessus des trois cases de rappel. |
 | `# mention:`, `# mention_fin:` | Les petites mentions en bas de l'écran d'accueil et de l'écran final. |
-| `# decor: glace` | Le décor : le bloc de glace. (`naine` remet le décor de l'ancienne version.) |
+| `# decor: glace` | Réglage de l'ancienne version, sans effet aujourd'hui : les décors sont des images (dossier `src/images/`). |
 
 Ces lignes doivent rester tout en haut, avant le premier texte de l'histoire.
 
@@ -178,7 +179,7 @@ Certains noms du fichier datent des premières versions. Voici ce qu'ils désign
 | `faibles` | Les mots qui n'ont plus qu'un point (pâles). |
 | `permanents` | Les mots qui ne s'éteignent jamais : sas et MNÉMÉ. |
 | `composition`, `rapport` | Le cinquième cycle, et les mots scellés. |
-| `message_terrien`, `# decode:` | Le début du rapport affiché dans le bandeau, et le moment où une ligne devient lisible. |
+| `message_terrien`, `# decode:` | Le début du rapport affiché dans le volet « Rapport », et le moment où une ligne devient lisible. |
 | `deuils` | Ce que MNÉMÉ dit au début d'un cycle des mots perdus au cycle précédent. |
 | nœud | Une partie du fichier qui commence par `=== nom ===`. |
 | tag | Une indication pour le jeu, après `#` : elle ne s'affiche pas telle quelle. |
@@ -199,7 +200,7 @@ Le détail technique de ce que le jeu attend du fichier (fonctions, variables, t
 
 **Tous les tags reconnus par le moteur** :
 
-- En haut du fichier : `titre`, `lieu`, `bandeau`, `horloge_avant`, `horloge_pic`, `horloge_calme`, `pitch`, `regle`, `bouton`, `bouton_relire`, `bouton_sceller`, `tampon`, `mention`, `mention_fin`, `decor` (`glace` ou `naine`).
-- Sur une ligne : `narration`, `terre` (réplique en cyan, d'une ancienne version), `ajoute: a, b`, `relu: a, b` (remet ces mots à 3 points, comme un rappel fait devant le joueur), `decode: N`, `horloge: HH:MM` (ou `pic`, `calme`), `energie: 0..1`, `tempete: 0..1.4` (traînées de l'ancien décor), `consigne: …`, `faisceau: a, b` (un faisceau de transmission par tag), `fin: …`, `resume: …`, `recap_titre: …` et `recap: …` (blocs de l'écran final ; `@message` y est remplacé par le bandeau).
+- En haut du fichier : `titre`, `lieu`, `bandeau`, `horloge_avant`, `horloge_pic`, `horloge_calme`, `horloge_debut`, `horloge_fin`, `pitch`, `regle`, `bouton`, `bouton_relire`, `bouton_sceller`, `tampon`, `mention`, `mention_fin`, `decor` (sans effet aujourd'hui).
+- Sur une ligne : `narration`, `terre` (réplique en cyan, d'une ancienne version), `ajoute: a, b`, `relu: a, b` (remet ces mots à 3 points, comme un rappel fait devant le joueur), `decode: N`, `horloge: HH:MM` (ou `pic`, `calme`), `energie: 0..1` (l'anneau autour de l'iris et la lumière du décor), `tempete: 0..1.4` (un grondement ; les traînées de l'ancien décor ont disparu), `consigne: …`, `faisceau: a, b` (un faisceau de transmission par tag), `fin: …`, `resume: …`, `recap_titre: …` et `recap: …` (blocs de l'écran final ; `@message` y est remplacé par le bandeau).
 
 **Ce que le moteur lit ou écrit dans l'Ink** : `vie_initiale`, `vie_relu`, `taille_tampon`, `permanents`, `composition` ; il écrit `vivants`, `morts`, `morts_recents`, `envoyes`, `faibles` via les fonctions `moteur_*`, et appelle `phrase_rapport(nom)` et `provenance(nom)`. Les choix nommés exactement « tampon » et « corrosion » lui sont réservés ; tout autre choix Ink s'affiche en bouton.
