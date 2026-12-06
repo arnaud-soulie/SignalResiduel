@@ -54,3 +54,30 @@ test('relire un mot pas encore arrivé : il arrive réparé', () => {
   m.ajouter('Lise');
   assert.equal(m.mot('Lise').v, 3);
 });
+
+test('surcharger : remonte un mot affaibli du nuage et décrémente les surcharges', () => {
+  const m = creerMemoire({
+    lexique: creerLexique(['sas', 'cuve', 'MNÉMÉ'], ['Lise']),
+    permanents: new Set(['MNÉMÉ']),
+    vieInitiale: 2,
+    vieRelu: 3,
+    surcharges: 1,
+  });
+  assert.equal(m.surchargesRestantes(), 1);
+  m.ajouter('sas');
+  m.ajouter('MNÉMÉ');
+  // Un mot pas encore dans le nuage ou permanent ne peut pas être surchargé
+  assert.equal(m.surcharger('cuve'), null);
+  assert.equal(m.surcharger('MNÉMÉ'), null);
+  assert.equal(m.surchargesRestantes(), 1);
+
+  // sas est à 2 (< vieRelu=3) et dans le nuage : éligible
+  const res = m.surcharger('sas');
+  assert.ok(res);
+  assert.equal(res.v, 3);
+  assert.equal(m.surchargesRestantes(), 0);
+
+  // Plus de surcharges disponibles
+  m.ajouter('cuve');
+  assert.equal(m.surcharger('cuve'), null);
+});

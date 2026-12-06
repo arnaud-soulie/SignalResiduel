@@ -132,6 +132,35 @@ export function sonEveil() {
   setTimeout(() => ton(440, 1.2, 0.018, 'triangle'), 240);
 }
 
+/** Décharge du condensateur de secours : impulsion électrique grave + harmonique claire. */
+export function sonSurcharge() {
+  if (!AC) return;
+  const t = AC.currentTime;
+  const o = AC.createOscillator();
+  const g = AC.createGain();
+  const lp = AC.createBiquadFilter();
+  o.type = 'sawtooth';
+  o.frequency.setValueAtTime(140, t);
+  o.frequency.exponentialRampToValueAtTime(55, t + 0.35);
+  lp.type = 'lowpass';
+  lp.frequency.value = 420;
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(0.08, t + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.38);
+  o.connect(lp).connect(g).connect(master);
+  o.start(t);
+  o.stop(t + 0.4);
+  ton(523.25, 0.7, 0.04, 'sine');
+  setTimeout(() => ton(784, 0.85, 0.03, 'triangle'), 60);
+}
+
+/** Détection d'un lien inédit entre deux mots : très doux tintement cristallin. */
+export function sonLien() {
+  if (!AC) return;
+  ton(880, 0.35, 0.018, 'sine');
+  setTimeout(() => ton(1318.5, 0.45, 0.014, 'sine'), 55);
+}
+
 /** Branche le bouton « son : oui / non ». */
 export function installerSon() {
   $('#mute').onclick = () => {

@@ -9,9 +9,10 @@
 import { $, attendre } from '../utilitaires.js';
 import { ambiance, etat } from '../etat.js';
 import { creerMemoire } from '../moteur/memoire.js';
-import { signalerFaibles } from '../moteur/histoire.js';
+import { enComposition, signalerFaibles } from '../moteur/histoire.js';
 import { decouperListe, lireTags, normaliser } from '../moteur/texte.js';
 import { afficherFin, montrerErreur, reglerHorloge } from '../interface/ecrans.js';
+import { noterChoix, noterCycle, noterLigne, noterRappel, reinitialiserJournal } from '../interface/journal.js';
 import {
   ajouterMot,
   attendreRelecture,
@@ -22,7 +23,7 @@ import {
   reinitialiserLexique,
   tuerMot,
 } from '../interface/lexique.js';
-import { construireMessage, decoder, messageAvecTrous } from '../interface/message.js';
+import { construireMessage, decoder, messageAvecTrous, mettreAJourDossierRapport } from '../interface/message.js';
 import { dessinerAnneau } from '../interface/orbite.js';
 import { afficherPlan, ouverturePassee, quitterOuverture, reinitialiserOuverture } from '../interface/ouverture.js';
 import { fermerRapport } from '../interface/rapport.js';
@@ -49,6 +50,7 @@ export function reinitialiser() {
     permanents: h.permanents,
     vieInitiale: h.vieInitiale,
     vieRelu: h.vieRelu,
+    surcharges: h.surcharges,
   });
   etat.selection = [];
   etat.picMaintenant = false;
@@ -62,6 +64,7 @@ export function reinitialiser() {
   reinitialiserOuverture();
   dessinerAnneau(1);
   fermerRapport();
+  reinitialiserJournal();
   $('#you').textContent = '';
   $('#speech').textContent = '';
   $('#choices').innerHTML = '';
@@ -91,6 +94,7 @@ export async function jouer() {
       for (const [k, v] of T) {
         if (k === 'horloge') {
           reglerHorloge(v);
+          noterCycle(v);
           etat.picMaintenant = v === 'pic';
           if (v === 'calme') etat.calme = true;
         } else if (k === 'tempete') {
@@ -120,7 +124,11 @@ export async function jouer() {
 
       quitterOuverture();
 
-      if (texte) await taper(texte, a('narration') ? 'narr' : a('terre') ? 'reply' : '');
+      if (texte) {
+        const mode = a('narration') ? 'narr' : a('terre') ? 'reply' : '';
+        await taper(texte, mode);
+        noterLigne(texte, mode);
+      }
 
       // Tags qui agissent après la ligne
       for (const [k, v] of T) {
@@ -140,9 +148,9 @@ export async function jouer() {
       const listes = T.filter((t) => t[0] === 'faisceau').map((t) => decouperListe(t[1]));
       if (listes.length) await faisceaux(listes);
 
-      // Pause, sauf juste avant le tour du joueur
-      if (texte && (story.canContinue || !story.currentChoices.some((c) => c.text === 'tampon')))
-        await attendreToucher();
+      // Pause, sauf juste avant une action du joueur (rappel ou choix de dialogue)
+      const avantCorrosion = story.currentChoices.some((c) => c.text === 'corrosion');
+      if (texte && (story.canContinue || !story.currentChoices.length || avantCorrosion)) await attendreToucher();
     }
 
     const choix = story.currentChoices;
@@ -154,7 +162,10 @@ export async function jouer() {
     if (choixTampon) {
       // Le joueur relit des mots ; Ink les reçoit par moteur_vider puis moteur_envoyer(mot).
       const relus = await attendreRelecture();
+      const etaitComposition = enComposition(story);
       derniersRelus = relus;
+      noterRappel(relus);
+      if (etaitComposition) mettreAJourDossierRapport(relus, true);
       $('#you').textContent = '▸ ' + relus.map((o) => o.w).join(' · ');
       ton(220, 1.4, 0.05);
       montrerEnvoi(relus);
@@ -174,14 +185,18 @@ export async function jouer() {
       morts.forEach((o) => story.EvaluateFunction('moteur_mort', [o.w]));
       signalerFaibles(story, etat.memoire);
       if (morts.length) {
-        await taper(
-          `Corrompu${morts.length > 1 ? 's' : ''} : ${morts.map((o) => '« ' + o.w + ' »').join(', ')}.`,
-          'narr',
-        );
+        const msgMorts = `Corrompu${morts.length > 1 ? 's' : ''} : ${morts.map((o) => '« ' + o.w + ' »').join(', ')}.`;
+        await taper(msgMorts, 'narr');
+        noterLigne(msgMorts, 'narr');
         await attendreToucher();
       }
       story.ChooseChoiceIndex(choixCorrosion.index);
-    } else story.ChooseChoiceIndex(await choisir(choix));
+    } else {
+      const idx = await choisir(choix);
+      const choisi = choix.find((c) => c.index === idx);
+      if (choisi) noterChoix(choisi.text);
+      story.ChooseChoiceIndex(idx);
+    }
   }
 
   ambiance.tempete = 0.1;

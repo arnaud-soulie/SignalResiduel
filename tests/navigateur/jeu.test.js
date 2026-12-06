@@ -1,4 +1,5 @@
-// Essai dans un vrai navigateur : ouverture plein écran, passage à la console, choix incarné et premier cycle, sans erreur.
+// Essai dans un vrai navigateur : ouverture plein écran, passage à la console, choix incarné,
+// cycle 1, volets Rapport et Journal, détection de synergie et décharge du condensateur, sans erreur.
 // Nécessite Playwright (npm install --no-save playwright && npx playwright install chromium).
 // S'il n'est pas installé, l'essai est sauté. Lancer : npm run test:navigateur
 import { test } from 'node:test';
@@ -20,58 +21,103 @@ const ECRANS = {
 };
 
 for (const [nom, options] of Object.entries(ECRANS)) {
-  test(`jeu/index.html démarre (${nom})`, { skip: !chromium && 'Playwright n’est pas installé' }, async () => {
-    const navigateur = await chromium.launch();
-    try {
-      const page = await navigateur.newPage(options);
-      const erreurs = [];
-      page.on('pageerror', (e) => erreurs.push(e.message));
-      await page.goto(pathToFileURL(path.join(RACINE, 'jeu', 'index.html')).href);
-      await page.waitForFunction(() => !document.querySelector('#go').disabled, null, { timeout: 15000 });
-      assert.match(await page.textContent('#src'), /version intégrée · \d+ mots/);
-      await page.click('#go');
-      // Séquence d'ouverture plein écran : vérifier qu'un tableau s'affiche puis avancer jusqu'à l'iris.
-      await page.waitForFunction(() => document.body.dataset.ecran === 'ouverture', null, { timeout: 10000 });
-      await page.waitForFunction(() => document.querySelector('#ov-texte').textContent.length > 10, null, {
-        timeout: 10000,
-      });
-      // Avancer deux plans puis passer pour rejoindre la console.
-      await page.click('#ouverture');
-      await page.waitForTimeout(100);
-      await page.click('#ouverture');
-      await page.waitForTimeout(200);
-      await page.click('#passer-ouverture');
-      await page.waitForFunction(
-        () => document.body.dataset.ecran === 'jeu' && document.querySelector('#speech').textContent.length > 10,
-        null,
-        { timeout: 15000 },
-      );
-      // Avancer jusqu'au choix incarné du prologue et cliquer le premier choix.
-      for (let i = 0; i < 6; i++) {
-        if ((await page.locator('#choices .ch').count()) > 0) break;
-        await page.click('#speech');
-        await page.waitForTimeout(150);
-      }
-      assert.ok((await page.locator('#choices .ch').count()) > 0, 'choix incarné du prologue affiché');
-      await page.click('#choices .ch >> nth=0');
-      await page.waitForTimeout(200);
-      // Continuer jusqu'au premier rappel autour de l'iris (en laissant le temps aux lignes # decode).
-      for (let i = 0; i < 12; i++) {
+  test(
+    `jeu/index.html parcourt ouverture, volets, synergie et condensateur (${nom})`,
+    { skip: !chromium && 'Playwright n’est pas installé' },
+    async () => {
+      const navigateur = await chromium.launch();
+      try {
+        const page = await navigateur.newPage(options);
+        const erreurs = [];
+        page.on('pageerror', (e) => erreurs.push(e.message));
+        await page.goto(pathToFileURL(path.join(RACINE, 'jeu', 'index.html')).href);
+        await page.waitForFunction(() => !document.querySelector('#go').disabled, null, { timeout: 15000 });
+        assert.match(await page.textContent('#src'), /version intégrée · \d+ mots/);
+        await page.click('#go');
+
+        // Séquence d'ouverture plein écran : vérifier qu'un tableau s'affiche puis passer pour rejoindre la console.
+        await page.waitForFunction(() => document.body.dataset.ecran === 'ouverture', null, { timeout: 10000 });
+        await page.waitForFunction(() => document.querySelector('#ov-texte').textContent.length > 10, null, {
+          timeout: 10000,
+        });
+        await page.click('#ouverture');
+        await page.waitForTimeout(100);
+        await page.click('#ouverture');
+        await page.waitForTimeout(200);
+        await page.click('#passer-ouverture');
         await page.waitForFunction(
-          () =>
-            !document.querySelector('#cloud').classList.contains('locked') ||
-            document.querySelector('#next').classList.contains('on'),
+          () => document.body.dataset.ecran === 'jeu' && document.querySelector('#speech').textContent.length > 10,
           null,
-          { timeout: 10000 },
+          { timeout: 15000 },
         );
-        if (await page.evaluate(() => !document.querySelector('#cloud').classList.contains('locked'))) break;
-        await page.click('#speech');
+
+        // Avancer jusqu'au choix incarné du prologue et cliquer le premier choix.
+        for (let i = 0; i < 6; i++) {
+          if ((await page.locator('#choices .ch').count()) > 0) break;
+          await page.click('#speech');
+          await page.waitForTimeout(150);
+        }
+        assert.ok((await page.locator('#choices .ch').count()) > 0, 'choix incarné du prologue affiché');
+        await page.click('#choices .ch >> nth=0');
+        await page.waitForTimeout(200);
+
+        // Continuer jusqu'au premier rappel autour de l'iris (cycle 1).
+        for (let i = 0; i < 12; i++) {
+          await page.waitForFunction(
+            () =>
+              !document.querySelector('#cloud').classList.contains('locked') ||
+              document.querySelector('#next').classList.contains('on'),
+            null,
+            { timeout: 10000 },
+          );
+          if (await page.evaluate(() => !document.querySelector('#cloud').classList.contains('locked'))) break;
+          await page.click('#speech');
+        }
+        assert.ok((await page.locator('#cloud .w').count()) >= 6, 'mots affichés autour de l’iris au cycle 1');
+
+        // Volet Rapport : métadonnées, sections et dossier R7-1402.
+        await page.click('#ouvrir-rapport');
+        await page.waitForFunction(() => document.body.classList.contains('rapport-ouvert'), null, { timeout: 5000 });
+        assert.ok((await page.locator('#lines .rapport-meta').count()) >= 2, 'métadonnées .rapport-meta présentes');
+        assert.ok((await page.locator('#lines .rapport-section').count()) >= 6, 'sections .rapport-section présentes');
+        assert.equal(await page.isVisible('#rapport-dossier'), true, '#rapport-dossier visible');
+        assert.match(await page.textContent('#rapport-dossier'), /PIÈCES JOINTES/);
+        await page.click('#fermer-rapport');
+        await page.waitForFunction(() => !document.body.classList.contains('rapport-ouvert'), null, { timeout: 5000 });
+
+        // Volet Journal : onglets Chronologie et Notes.
+        await page.click('#ouvrir-journal');
+        await page.waitForFunction(() => document.body.classList.contains('journal-ouvert'), null, { timeout: 5000 });
+        assert.equal(await page.isVisible('#journal-chrono'), true, 'onglet Chronologie visible par défaut');
+        assert.ok((await page.locator('#journal-chrono .chrono-item').count()) >= 1, 'repères horaires extraits');
+        await page.click('#journal .onglet[data-onglet="notes"]');
+        assert.equal(await page.isVisible('#journal-notes'), true, 'onglet Notes affiché après clic');
+        assert.equal(await page.isVisible('#journal-chrono'), false, 'onglet Chronologie masqué');
+        assert.ok((await page.locator('#journal-notes .note-item').count()) >= 1, 'notes de partie enregistrées');
+        await page.click('#fermer-journal');
+        await page.waitForFunction(() => !document.body.classList.contains('journal-ouvert'), null, { timeout: 5000 });
+
+        // Pose de 2 mots liés (Iakov + Aube) → indicateur .synergie dans #ajout.
+        await page.click('#cloud .w[data-w="Iakov"]');
+        await page.click('#cloud .w[data-w="Aube"]');
+        assert.equal(await page.isVisible('#ajout .synergie'), true, 'indicateur .synergie visible');
+        assert.match(await page.textContent('#ajout .synergie'), /Iakov.*Aube|Aube.*Iakov/);
+
+        // Bouton Condensateur (#surcharge) sur un mot à 2 points (Iakov) → décharge et libère la case.
+        assert.equal(await page.isVisible('#surcharge'), true, 'bouton Condensateur visible');
+        assert.equal(await page.isDisabled('#surcharge'), false, 'bouton Condensateur actif sur mot à 2 points');
+        await page.click('#surcharge');
+        assert.equal(await page.isVisible('#surcharge'), false, 'bouton Condensateur masqué après décharge unique');
+        assert.equal(await page.getAttribute('#cloud .w[data-w="Iakov"]', 'data-v'), '3', 'Iakov stabilisé à 3 points');
+        assert.equal(await page.textContent('#slots .slot >> nth=0'), 'Aube', 'case libérée après décharge');
+        assert.equal(await page.textContent('#slots .slot >> nth=1'), '', 'deuxième case vide');
+        assert.match(await page.textContent('#prov'), /Condensateur déchargé/);
+
+        assert.equal(await page.isVisible('#err'), false, 'message d’erreur affiché');
+        assert.deepEqual(erreurs, []);
+      } finally {
+        await navigateur.close();
       }
-      assert.ok((await page.locator('#cloud .w').count()) >= 6, 'mots affichés autour de l’iris au cycle 1');
-      assert.equal(await page.isVisible('#err'), false, 'message d’erreur affiché');
-      assert.deepEqual(erreurs, []);
-    } finally {
-      await navigateur.close();
-    }
-  });
+    },
+  );
 }

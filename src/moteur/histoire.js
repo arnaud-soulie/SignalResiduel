@@ -78,6 +78,13 @@ export function chargerHistoire(ink, source, nom, surErreur) {
   const vieInitiale = nombre('vie_initiale', 2);
   const vieRelu = nombre('vie_relu', 3);
   const tampon = Math.min(6, nombre('taille_tampon', 3));
+  let surcharges = 0;
+  try {
+    const x = +variables.$('surcharges_initiales');
+    if (Number.isFinite(x) && x >= 0) surcharges = Math.floor(x);
+  } catch {
+    surcharges = 0;
+  }
 
   const permanents = new Set();
   try {
@@ -86,14 +93,17 @@ export function chargerHistoire(ink, source, nom, surErreur) {
     // pas de mots permanents dans cette histoire
   }
 
-  // Le message de la Terre (nœud message_terrien) : une liste de lignes, chaque ligne une liste de morceaux.
-  // Un morceau est soit du texte, soit { k: clé du lexique, d: mot tel qu'écrit }.
+  // Le message de la Terre (nœud message_terrien) : entrées structurées ('meta', 'section' ou 'ligne').
+  // Pour 'ligne', morceaux est une liste de textes simples ou { k: clé du lexique, d: mot tel qu'écrit }.
   const message = [];
   try {
     s.ChoosePathString('message_terrien');
     while (s.canContinue) {
       const t = s.Continue().trim();
-      if (t) message.push(morceauxDuMessage(t, lexique));
+      if (!t) continue;
+      if (t.startsWith(':: ')) message.push({ type: 'meta', texte: t.slice(3).trim() });
+      else if (t.startsWith('## ')) message.push({ type: 'section', texte: t.slice(3).trim() });
+      else message.push({ type: 'ligne', morceaux: morceauxDuMessage(t, lexique) });
     }
   } catch (e) {
     console.warn('message_terrien', e);
@@ -106,6 +116,7 @@ export function chargerHistoire(ink, source, nom, surErreur) {
     vieInitiale,
     vieRelu,
     tampon,
+    surcharges,
     permanents,
     message,
     habillage: lireHabillage(s.globalTags || []),

@@ -1,6 +1,6 @@
 # Signal Résiduel : guide d'écriture
 
-Pour l'histoire actuelle, « Le témoin ». Mis à jour le 3 décembre 2026.
+Pour l'histoire actuelle, « Le témoin ». Mis à jour le 6 décembre 2026.
 
 ## En bref
 
@@ -9,44 +9,48 @@ Pour l'histoire actuelle, « Le témoin ». Mis à jour le 3 décembre 2026.
 - **Pour voir le résultat dans le vrai jeu**, ouvre `jeu/index.html` dans un navigateur, clique « Charger une autre histoire » sur l'écran titre et choisis ton fichier. Si quelque chose ne va pas, le jeu affiche le numéro de la ligne fautive.
 - **Pour que le jeu garde ta nouvelle version**, il faut le refabriquer (voir l'annexe, ou demande-le à Claude) : `jeu/index.html` contient une copie de l'histoire, qui ne se met pas à jour toute seule.
 
-Pour comprendre l'histoire elle-même (les faits, les personnages, les chiffres), lis plutôt `histoire/bible.md` et `histoire/choix.md`. Ce guide ne parle que de la façon de modifier le texte.
+Pour comprendre l'histoire elle-même (les faits, les personnages, les chiffres), lis plutôt `histoire/bible.md`. Ce guide ne parle que de la façon de modifier le texte.
 
 ## Comment se déroule une partie
 
 Le joueur se réveille sur Thulé deux heures après l'accident. MNÉMÉ, l'IA du relais, a tout vu, mais ses souvenirs de l'après-midi s'éteignent à 22 h 02.
 
-1. **Le prologue** pose la situation et décode le début du rapport, dans le volet qui s'ouvre sur le côté.
-2. **Cinq cycles**, de 16 h 02 à 20 h 50. À chaque cycle, MNÉMÉ parle un peu, puis le joueur choisit un à trois mots parmi ceux qui tournent autour de l'iris de MNÉMÉ et appuie sur « Rappeler ».
+1. **Le prologue** pose la situation (avec des tableaux d'ouverture plein écran puis un premier choix) et décode le début du rapport, dans le volet qui s'ouvre sur le côté.
+2. **Six cycles**, de 16 h 02 à 22 h 02. À chacun des cinq premiers cycles, un petit choix se présente dans la station, puis le joueur choisit un à trois mots parmi ceux qui tournent autour de l'iris de MNÉMÉ et appuie sur « Rappeler ».
    - Un mot seul : MNÉMÉ raconte le souvenir lié à ce mot.
-   - Deux mots qui vont ensemble (par exemple « Iakov » et « cuve ») : elle raconte ce qui les relie. Si la paire n'a pas de texte prévu, elle raconte chaque mot séparément.
+   - Deux mots qui vont ensemble (par exemple « Iakov » et « cuve ») : l'écran signale le lien et elle raconte ce qui les relie. Si la paire n'a pas de texte prévu, elle raconte chaque mot séparément.
    - Ensuite, elle réagit parfois en une ligne à ce que le joueur semble chercher.
+   - Une fois par partie, le bouton du condensateur (`⚡`) permet de stabiliser un mot affaibli sans utiliser le rappel.
 3. **Les mots qu'on ne demande pas pâlissent**, puis s'éteignent pour de bon. Au début du cycle suivant, MNÉMÉ dit ce qu'il lui reste d'un mot perdu. « sas » et « MNÉMÉ » ne s'éteignent jamais.
-4. **Au cinquième cycle**, le bouton devient « Sceller ». Le joueur choisit jusqu'à trois mots : chacun ajoute une phrase au rapport. Ces mots décident de la fin.
+4. **Au sixième cycle** (21 h 12), le bouton devient « Sceller ». Le joueur choisit jusqu'à trois mots : chacun ajoute une phrase au rapport. Ces mots décident de la fin.
 5. **La fin** raconte les jours qui suivent, puis un écran récapitule le rapport, les pièces jointes et les souvenirs perdus.
 
-### Les onze mots
+### Les treize mots
 
 | Mot | Apparaît | Ce qu'il rappelle |
 | --- | --- | --- |
 | sas | prologue | la porte du sas 3 (ne s'éteint jamais) |
 | MNÉMÉ | prologue | ses propres actes (ne s'éteint jamais) |
-| Aube, Iakov, Sun | cycle 1 | les trois morts |
+| Aube, Iakov, Sun | cycle 1 | les trois coéquipiers disparus |
 | quarante | cycle 1 | le calcul de MNÉMÉ : quarante secondes |
 | cuve | cycle 2 | la cuve d'ammoniac qui a cédé (et le défaut de série pour le relais 6) |
-| attends | cycle 2 | le dernier mot d'Aube |
+| carnet | cycle 2 | le carnet papier de Iakov et les trois mois de baisse de pression |
 | Mira | cycle 2 | la fille d'Aube, et le message de sa mère |
-| somnifère, cabine | cycle 3 | ce que faisait le joueur |
+| attends | cycle 3 | le dernier mot d'Aube dans l'interphone |
+| somnifère, cabine | cycle 4 | ce que faisait le joueur et pourquoi MNÉMÉ a fermé |
+| silence | cycle 5 | les deux heures de veille de MNÉMÉ et son hésitation de 14 h 47 |
 
-### Les quatre fins
+### Les cinq fins
 
-Elles dépendent seulement des mots scellés au cinquième cycle :
+Elles dépendent seulement des mots scellés au sixième cycle :
 
 | Mots scellés | Fin |
 | --- | --- |
-| « MNÉMÉ » et « attends » | La vérité |
+| « MNÉMÉ », « attends » et « silence » | Le témoin intègre |
+| « MNÉMÉ » et « attends » (sans « silence ») | La vérité |
 | « MNÉMÉ » sans « attends » | Le protocole |
 | « attends » sans « MNÉMÉ » | Le dernier mot |
-| ni l'un ni l'autre | La cuve |
+| ni « MNÉMÉ » ni « attends » | La cuve |
 
 Les autres mots scellés changent des détails de la fin (ce que Mira lit, ce que répond le relais 6).
 
@@ -58,19 +62,20 @@ Le fichier est découpé en parties numérotées, avec un titre en commentaire. 
 | --- | --- | --- |
 | Les textes de l'interface (titre, pitch, boutons, horloge) | partie 0, tout en haut | `# titre:` |
 | La liste des mots | partie 1 | `LIST Cles` et `LIST Souvenirs` |
-| Le début du rapport, dans le volet « Rapport » | partie 2 | `=== message_terrien ===` (le nom vient d'une ancienne version, il est gardé pour le moteur) |
+| Le rapport structuré R7-1402, dans le volet « Rapport » | partie 2 | `=== message_terrien ===` (lignes d'en-tête `::`, titres `##` et 8 lignes décodées) |
 | Le réveil | partie 3 | `=== prologue ===` |
-| Ce que dit MNÉMÉ à chaque cycle | partie 3 | `=== cycle_1 ===` à `=== cycle_5 ===` |
+| Ce que dit MNÉMÉ à chaque cycle | partie 3 | `=== cycle_1 ===` à `=== cycle_6 ===` |
 | L'aveu de MNÉMÉ | partie 3 | `=== aveu_texte ===` |
 | Ce qui mène à chaque fin | partie 4 | `=== finale ===` |
-| Le texte des fins | partie 4 | `=== fin_verite ===`, `=== fin_protocole ===`, `=== fin_dernier_mot ===`, `=== fin_cuve ===`, et les morceaux communs `coupure`, `annonce`, `modificateurs`, `coda` |
+| Le texte des fins | partie 4 | `=== fin_temoin_integre ===`, `=== fin_verite ===`, `=== fin_protocole ===`, `=== fin_dernier_mot ===`, `=== fin_cuve ===`, et les morceaux communs `coupure`, `annonce`, `echo_basilic`, `echo_carnet_vestiaire`, `modificateurs`, `coda` |
 | L'écran final | partie 4 | `=== recapitulatif ===` |
 | La phrase qu'un mot ajoute au rapport | partie 4 | `=== function phrase(m) ===` |
 | La légende affichée quand on touche un mot | partie 4 | `=== function provenance(nom) ===` |
-| La réponse à deux mots envoyés ensemble | partie 5 | `=== reponse ===` |
-| La petite réaction après un rappel | partie 5 | `=== reaction ===` |
-| Ce que MNÉMÉ dit d'un mot seul | partie 6 | `=== mot_cuve(moment) ===`, `=== mot_Aube(moment) ===`, etc. |
-| Les règles du jeu | tout en bas, « MÉCANIQUE » | à ne pas modifier |
+| Si deux mots forment une paire encore inédite | partie 5 | `=== function a_un_lien(nom_a, nom_b) ===` |
+| La réponse à deux mots envoyés ensemble | partie 6 | `=== reponse ===` |
+| La petite réaction après un rappel | partie 6 | `=== reaction ===` |
+| Ce que MNÉMÉ dit d'un mot seul | partie 7 | `=== mot_cuve(moment) ===`, `=== mot_Aube(moment) ===`, etc. |
+| Les règles du jeu | partie 8, tout en bas | `//  8. MÉCANIQUE DU MOTEUR` (à ne pas modifier) |
 
 ## Lire une ligne du fichier
 
@@ -81,11 +86,12 @@ Le fichier est découpé en parties numérotées, avec un titre en commentaire. 
 | `// …` | Un commentaire, pour les auteurs. Le joueur ne le voit jamais. |
 | `… # plan: titre.jpg` | Affiche cette ligne sur un tableau d'ouverture plein écran (avec éventuellement `# cadre: sas` et `# surtitre: …`). |
 | `… # narration` | Cette ligne n'est pas dite par MNÉMÉ : c'est de la narration, affichée en petite police. |
-| `[Aube]` | Le mot est l'un des onze : il s'affiche en vert. S'il est déjà éteint, il s'affiche en signes illisibles. |
+| `[Aube]` | Le mot est l'un des treize : il s'affiche en vert. S'il est déjà éteint, il s'affiche en signes illisibles. |
 | `[Aube/une voix]` | Si le mot « Aube » est éteint, MNÉMÉ dit « une voix » à la place. C'est ainsi qu'un souvenir perdu se voit dans le texte. |
+| `:: …` et `\#\# …` | Dans `message_terrien` : ligne d'en-tête (`::`) ou titre de section (`\#\#`, avec `\` devant chaque `#` pour qu'Inky ne le prenne pas pour un tag) du rapport. Les autres lignes se décodent avec `# decode: 1` à `# decode: 8`. |
 | `… # ajoute: cuve, attends` | Après cette ligne, ces mots apparaissent autour de l'iris. |
 | `… # consigne: …` | Remplace la petite consigne affichée sous la réplique, pour le prochain rappel. |
-| `# horloge: 17:14` | L'heure affichée en haut de l'écran. |
+| `# horloge: 17:04` | L'heure affichée en haut de l'écran. |
 | `# energie: 0.7` | La lumière du décor, de 1 (pleine) à 0 (éteinte). Elle baisse à chaque cycle. |
 | `{ vivants ? Mira: … }` | « Si le mot Mira n'est pas éteint, afficher … ». `morts ? Mira` veut dire l'inverse. |
 | `{ aveu: … - else: … }` | « Si MNÉMÉ a déjà avoué, ceci, sinon cela. » |
@@ -102,7 +108,7 @@ Les lignes qui commencent par `{`, `}`, `-` ou `~` sont de la logique. On peut r
 
 ### Changer une réplique
 
-Cherche la phrase dans Inky et remplace-la. Garde les crochets autour des onze mots, et garde ce qui suit `#` en fin de ligne.
+Cherche la phrase dans Inky et remplace-la. Garde les crochets autour des treize mots, et garde ce qui suit `#` en fin de ligne.
 
 ### Changer ce que MNÉMÉ dit d'un mot seul
 
@@ -125,7 +131,7 @@ Dans `=== reponse ===`, chaque paire commence par une ligne comme `- e ? (Iakov,
 
 Les paires sont essayées dans l'ordre du fichier : quand le joueur envoie trois mots, la première paire qui correspond gagne, puis le troisième mot est raconté seul.
 
-Pour **ajouter une paire**, le plus simple est de me la demander : il faut lui donner un nom dans `LIST Paires`. Si tu veux le faire toi-même, copie une paire existante et change les deux mots et le nom (par exemple `P_IC`) aux trois endroits où il apparaît.
+Pour **ajouter une paire**, il faut lui donner un nom dans `LIST Paires`, ajouter sa réponse dans `=== reponse ===` et l'ajouter aussi dans `=== function a_un_lien(nom_a, nom_b) ===` pour que le jeu détecte le lien quand le joueur pose les deux mots. Le plus simple est de copier une paire existante et de changer les deux mots et le nom (par exemple `P_IC`) aux endroits correspondants.
 
 ### Changer une phrase du rapport ou une légende
 
@@ -136,7 +142,7 @@ Pour **ajouter une paire**, le plus simple est de me la demander : il faut lui d
 
 - Le texte de chaque fin est dans son nœud (`fin_verite`, etc.). Les deux dernières lignes avant `-> recapitulatif ->` donnent le titre et le résumé de l'écran final : `# fin: La vérité` et `# resume: …`.
 - Les morceaux partagés par plusieurs fins sont juste en dessous : `coupure` (22 h 02, quand la copie de MNÉMÉ reste), `annonce`, `modificateurs` (les détails qui dépendent des autres mots scellés) et `coda` (la réponse du relais 6).
-- Ce qui mène à chaque fin est dans `=== finale ===`, en quatre lignes. Si tu veux une autre règle, décris-la-moi, ou modifie ces lignes sur le même modèle.
+- Ce qui mène à chaque fin est dans `=== finale ===`. Si tu veux une autre règle, décris-la-moi, ou modifie ces lignes sur le même modèle.
 
 ### Changer les textes de l'interface
 
@@ -151,7 +157,7 @@ Tout en haut du fichier, chaque ligne `# nom: texte` règle un texte fixe de l'�
 | `# horloge_debut:`, `# horloge_fin:` | Les deux heures aux bouts de la barre du temps, en haut de l'écran (par exemple 14:02 et 22:02). |
 | `# pitch:`, `# regle:` | Les paragraphes de l'écran d'accueil (on peut en mettre plusieurs). |
 | `# bouton:` | Le bouton qui lance la partie. |
-| `# bouton_relire:`, `# bouton_sceller:` | Le bouton d'envoi des mots, aux cycles 1 à 4 puis au cycle 5. |
+| `# bouton_relire:`, `# bouton_sceller:` | Le bouton d'envoi des mots, aux cycles 1 à 5 puis au cycle 6. |
 | `# tampon:` | Le texte au-dessus des trois cases de rappel. |
 | `# mention:`, `# mention_fin:` | Les petites mentions en bas de l'écran d'accueil et de l'écran final. |
 | `# decor: glace` | Réglage de l'ancienne version, sans effet aujourd'hui : les décors sont des images (dossier `src/images/`). |
@@ -172,15 +178,17 @@ Certains noms du fichier datent des premières versions. Voici ce qu'ils désign
 
 | Dans le fichier | Dans le jeu |
 | --- | --- |
-| `Cles` | Les mots qui comptent pour le rapport : sas, MNÉMÉ, attends, quarante, cuve, cabine, somnifère. |
+| `Cles` | Les mots qui comptent pour le rapport : sas, MNÉMÉ, attends, quarante, cuve, carnet, cabine, somnifère, silence. |
 | `Souvenirs` | Les personnes : Aube, Iakov, Sun, Mira. |
 | `tampon`, `relire` | Les trois cases de rappel, et le moment où le joueur y pose ses mots. |
 | `corrosion`, `corroder` | La fin d'un cycle : les mots non demandés pâlissent ou s'éteignent. |
 | `vie` | Les points d'un mot : 2 quand il apparaît, 3 quand on le rappelle, un de moins à chaque cycle sans rappel. À 0, il s'éteint. |
 | `faibles` | Les mots qui n'ont plus qu'un point (pâles). |
 | `permanents` | Les mots qui ne s'éteignent jamais : sas et MNÉMÉ. |
-| `composition`, `rapport` | Le cinquième cycle, et les mots scellés. |
-| `message_terrien`, `# decode:` | Le début du rapport affiché dans le volet « Rapport », et le moment où une ligne devient lisible. |
+| `surcharges_initiales` | Le nombre de fois où le condensateur de secours peut stabiliser un mot affaibli (1 dans cette histoire). |
+| `a_un_lien` | Indique à l'écran si deux mots posés ensemble forment une paire pas encore entendue. |
+| `composition`, `rapport` | Le sixième cycle, et les mots scellés. |
+| `message_terrien`, `# decode:` | Le rapport structuré R7-1402 (`::` pour l'en-tête, `##` pour les titres de section) dans le volet « Rapport », et le moment où une ligne devient lisible. |
 | `deuils` | Ce que MNÉMÉ dit au début d'un cycle des mots perdus au cycle précédent. |
 | nœud | Une partie du fichier qui commence par `=== nom ===`. |
 | tag | Une indication pour le jeu, après `#` : elle ne s'affiche pas telle quelle. |
@@ -191,11 +199,11 @@ Certains noms du fichier datent des premières versions. Voici ce qu'ils désign
 
 - `npm run simuler` : 2 000 parties au hasard, la répartition des fins et les erreurs repérées (mot entre crochets hors de la liste, `# ajoute` d'un mot inconnu, erreur Ink).
 - `npm run simuler -- --lire` : une partie au hasard, en transcription complète.
-- `npm run simuler -- --plan "sas,MNÉMÉ|Iakov,cuve|attends,MNÉMÉ|somnifère|MNÉMÉ,attends"` : une partie avec ces mots, cycle par cycle.
+- `npm run simuler -- --plan "sas,MNÉMÉ|Iakov,cuve|attends,MNÉMÉ|somnifère|silence|MNÉMÉ,attends,silence"` : une partie avec ces mots, cycle par cycle (6 cycles séparés par `|`).
 - `npm run simuler -- --fichier autre.ink` : simule un autre fichier.
 - `npm run construire` : vérifie l'histoire et refabrique `jeu/index.html`, qui fonctionne alors seul, sans serveur.
 - `npm run dev` : ouvre le jeu sur `http://localhost:8000/src/` ; il lit directement `histoire/signal-residuel.ink`, il suffit de recharger la page après chaque modification.
-- `npm test` : vérifie que l'histoire compile et que les quatre fins restent atteignables.
+- `npm test` : vérifie que l'histoire compile et que les cinq fins restent atteignables.
 
 Le détail technique de ce que le jeu attend du fichier (fonctions, variables, tags) est dans `docs/contrat-ink.md`.
 
@@ -204,4 +212,4 @@ Le détail technique de ce que le jeu attend du fichier (fonctions, variables, t
 - En haut du fichier : `titre`, `lieu`, `bandeau`, `horloge_avant`, `horloge_pic`, `horloge_calme`, `horloge_debut`, `horloge_fin`, `pitch`, `regle`, `bouton`, `bouton_relire`, `bouton_sceller`, `tampon`, `mention`, `mention_fin`, `decor` (sans effet aujourd'hui).
 - Sur une ligne : `plan: fichier.jpg` (tableau d'ouverture plein écran), `cadre: mot` (image-souvenir centrale sur un plan), `surtitre: …` (repère en haut d'un plan), `narration`, `terre` (réplique en cyan, d'une ancienne version), `ajoute: a, b`, `relu: a, b` (remet ces mots à 3 points, comme un rappel fait devant le joueur), `decode: N`, `horloge: HH:MM` (ou `pic`, `calme`), `energie: 0..1` (l'anneau autour de l'iris et la lumière du décor), `tempete: 0..1.4` (un grondement ; les traînées de l'ancien décor ont disparu), `consigne: …`, `faisceau: a, b` (un faisceau de transmission par tag), `fin: …`, `resume: …`, `recap_titre: …` et `recap: …` (blocs de l'écran final ; `@message` y est remplacé par le bandeau).
 
-**Ce que le moteur lit ou écrit dans l'Ink** : `vie_initiale`, `vie_relu`, `taille_tampon`, `permanents`, `composition` ; il écrit `vivants`, `morts`, `morts_recents`, `envoyes`, `faibles` via les fonctions `moteur_*`, et appelle `phrase_rapport(nom)` et `provenance(nom)`. Les choix nommés exactement « tampon » et « corrosion » lui sont réservés ; tout autre choix Ink s'affiche en bouton.
+**Ce que le moteur lit ou écrit dans l'Ink** : `vie_initiale`, `vie_relu`, `taille_tampon`, `surcharges_initiales`, `permanents`, `composition` ; il écrit `vivants`, `morts`, `morts_recents`, `envoyes`, `faibles` via les fonctions `moteur_*` (et appelle `moteur_surcharge(nom)` lors d'une décharge du condensateur), et lit `phrase_rapport(nom)`, `provenance(nom)`, `a_un_lien(a, b)` ainsi que le nœud structuré `message_terrien` (`::`, `##`, lignes de contenu). Les choix nommés exactement « tampon » et « corrosion » lui sont réservés ; tout autre choix Ink s'affiche en bouton.

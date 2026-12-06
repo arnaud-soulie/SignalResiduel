@@ -3,19 +3,20 @@
 // Les règles de vie et de mort des mots sont dans moteur/memoire.js ; ici, seulement l'affichage et les gestes.
 import { $, attendre, echapper } from '../utilitaires.js';
 import { etat, ambiance } from '../etat.js';
-import { enComposition, evaluer } from '../moteur/histoire.js';
+import { enComposition, evaluer, signalerFaibles } from '../moteur/histoire.js';
 import { glyphe, motEnGlyphes } from './glyphes.js';
-import { corrompre, lettresDuMot } from './message.js';
-import { placerMots, tracerLiens } from './orbite.js';
+import { corrompre, lettresDuMot, mettreAJourDossierRapport } from './message.js';
+import { dessinerAnneau, placerMots, tracerLiens } from './orbite.js';
 import { indice } from './parole.js';
 import { ecranLarge, fermerRapport, rapportOuvert, signalerRapport } from './rapport.js';
-import { bip, sonMort, ton } from '../son/son.js';
+import { bip, sonLien, sonMort, sonSurcharge, ton } from '../son/son.js';
 import { briserMot, etincelles } from '../visuel/effets.js';
 
 /** clé du mot → son bouton dans le nuage */
 const puces = new Map();
 let quandEnvoye = null;
 let minuterieProvenance = 0;
+let dernierePaire = '';
 
 const VERT = '132,216,200';
 const CYAN = '114,186,214';
@@ -28,6 +29,34 @@ export function installerLexique() {
     quandEnvoye = null;
     r(etat.selection.slice());
   };
+  const btnSurcharge = $('#surcharge');
+  if (btnSurcharge) {
+    btnSurcharge.onclick = () => {
+      const story = etat.story;
+      if (etat.phase !== 'compose' || !etat.memoire || etat.memoire.surchargesRestantes() <= 0) return;
+      if (story && enComposition(story)) return;
+      const { permanents, vieRelu } = etat.histoire;
+      const eligibles = etat.selection.filter((o) => o.alive && o.in && !permanents.has(o.w) && o.v < vieRelu);
+      const cible = eligibles.find((o) => o.v <= 1) || eligibles[0];
+      if (!cible || !etat.memoire.surcharger(cible.w)) return;
+      const idx = etat.selection.indexOf(cible);
+      if (idx >= 0) etat.selection.splice(idx, 1);
+      peindreTout();
+      montrerRelus([cible]);
+      sonSurcharge();
+      ambiance.energie = Math.max(0.15, ambiance.energie - 0.1);
+      dessinerAnneau(ambiance.energie);
+      ambiance.eclat = 0.85;
+      if (story) {
+        signalerFaibles(story, etat.memoire);
+        evaluer(story, 'moteur_surcharge', [cible.w]);
+      }
+      $('#prov').innerHTML = `<b>Condensateur déchargé</b> · « ${echapper(cible.w)} » stabilisé`;
+      clearTimeout(minuterieProvenance);
+      minuterieProvenance = setTimeout(() => ($('#prov').innerHTML = ''), 6000);
+      afficherTampon();
+    };
+  }
   // Les mots fragiles grésillent brièvement : une seule lettre intérieure passe en glyphe puis revient, sans gêner la lecture.
   setInterval(() => {
     if (!etat.memoire || etat.phase === 'corrode') return;
@@ -53,6 +82,7 @@ export function installerLexique() {
 export function reinitialiserLexique() {
   const { tampon, habillage } = etat.histoire;
   puces.clear();
+  dernierePaire = '';
   $('#prov').innerHTML = '';
   $('#ajout').innerHTML = '';
   $('#cloud').innerHTML = '';
@@ -158,24 +188,66 @@ function toucherMot(o) {
   afficherTampon();
 }
 
-/** Met à jour les cases de rappel, le bouton (Rappeler ou Sceller) et, pendant la signature, les phrases que les mots ajouteront au rapport. */
+/** Met à jour les cases de rappel, le bouton (Rappeler ou Sceller), le condensateur et les liens ou phrases du rapport. */
 export function afficherTampon() {
   const sel = etat.selection;
   const story = etat.story;
   const lib = etat.histoire.habillage;
+  const composition = !!(story && enComposition(story));
   document.querySelectorAll('.slot').forEach((s, i) => (s.textContent = sel[i] ? sel[i].w : ''));
-  if (etat.phase === 'compose' && story && enComposition(story)) {
+
+  let paireLiee = null;
+  if (etat.phase === 'compose' && composition) {
     $('#ajout').innerHTML = sel
       .map((o) => {
         const t = String(evaluer(story, 'phrase_rapport', [o.w], '') || '');
         return t ? `<p>${echapper(t)}</p>` : '';
       })
       .join('');
+    mettreAJourDossierRapport(sel, false);
+    dernierePaire = '';
+  } else if (!composition) {
+    if (etat.phase === 'compose' && story && sel.length >= 2) {
+      for (let i = 0; i < sel.length && !paireLiee; i++) {
+        for (let j = i + 1; j < sel.length; j++) {
+          if (evaluer(story, 'a_un_lien', [sel[i].w, sel[j].w], 0)) {
+            paireLiee = [sel[i], sel[j]];
+            break;
+          }
+        }
+      }
+    }
+    if (paireLiee) {
+      const [a, b] = paireLiee;
+      $('#ajout').innerHTML = `<p class="synergie">Lien détecté · ${echapper(a.w)} ↔ ${echapper(b.w)}</p>`;
+      const clePaire = [a.w, b.w].sort().join('|');
+      if (clePaire !== dernierePaire) {
+        dernierePaire = clePaire;
+        sonLien();
+      }
+    } else {
+      $('#ajout').innerHTML = '';
+      dernierePaire = '';
+    }
   }
+
   if (etat.memoire) etat.memoire.nuage.forEach((o) => puces.get(o.w)?.classList.toggle('sel', sel.includes(o)));
-  tracerLiens();
+  tracerLiens(paireLiee);
   $('#send').disabled = !(etat.phase === 'compose' && sel.length);
-  $('#send').textContent = story && enComposition(story) ? lib.sceller || 'Sceller' : lib.relire || 'Relire';
+  $('#send').textContent = composition ? lib.sceller || 'Sceller' : lib.relire || 'Relire';
+
+  const btnSurcharge = $('#surcharge');
+  if (btnSurcharge) {
+    const restant = etat.memoire ? etat.memoire.surchargesRestantes() : 0;
+    const visible = !composition && !!etat.memoire && restant > 0;
+    btnSurcharge.hidden = !visible;
+    if (visible) {
+      const { permanents, vieRelu } = etat.histoire;
+      const eligible = sel.some((o) => o.alive && !permanents.has(o.w) && o.v < vieRelu);
+      btnSurcharge.disabled = !(etat.phase === 'compose' && eligible);
+      btnSurcharge.textContent = `⚡ Condensateur (${restant})`;
+    }
+  }
 }
 
 /** Le joueur compose : attend qu'il pose ses mots et appuie sur Relire (ou Sceller). Renvoie les mots choisis. */
@@ -212,8 +284,8 @@ export async function tuerMot(o) {
   el.querySelector('.nom').innerHTML = motEnGlyphes(o.w);
   sonMort(o.t === 'I');
   await attendre(650);
-  // Un mot-clé abîme le rapport : ses lettres y tombent si le volet est ouvert ; sinon le bouton clignote.
-  const cibles = o.t === 'K' ? lettresDuMot(o.w) : [];
+  // Tout mot cité entre crochets dans le rapport s'y corrompt à sa mort ; sinon ses éclats s'effacent.
+  const cibles = lettresDuMot(o.w);
   briserMot(o.w, el.querySelector('.nom').getBoundingClientRect(), rapportOuvert() ? cibles : []);
   if (cibles.length && !rapportOuvert()) signalerRapport();
   el.classList.add('gone');

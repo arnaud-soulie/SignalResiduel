@@ -1,0 +1,55 @@
+// Vérifie le chargement d'histoire dans src/moteur/histoire.js : surcharges_initiales et message_terrien structuré.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { chargerHistoire } from '../src/moteur/histoire.js';
+import { ink } from '../outils/ink-node.js';
+
+const BASE_INK = `
+LIST Cles = sas, cuve
+LIST Souvenirs = Lise
+VAR vie_initiale = 2
+VAR vie_relu = 3
+VAR taille_tampon = 3
+`;
+
+const FONCTIONS_INK = `
+=== debut ===
+-> END
+=== function moteur_cles() ===
+~ return "sas, cuve"
+=== function moteur_souvenirs() ===
+~ return "Lise"
+`;
+
+test('chargerHistoire lit surcharges_initiales (défaut 0) et structure message_terrien', () => {
+  const sansSurcharge =
+    BASE_INK +
+    FONCTIONS_INK +
+    `
+=== message_terrien ===
+:: DOSSIER 42
+\\#\\# Faits
+Le [sas] est fermé.
+-> END
+`;
+  const h0 = chargerHistoire(ink, sansSurcharge, 'test-0');
+  assert.equal(h0.surcharges, 0);
+  assert.deepEqual(h0.message, [
+    { type: 'meta', texte: 'DOSSIER 42' },
+    { type: 'section', texte: 'Faits' },
+    { type: 'ligne', morceaux: ['Le ', { k: 'sas', d: 'sas' }, ' est fermé.'] },
+  ]);
+
+  const avecSurcharge =
+    BASE_INK +
+    `VAR surcharges_initiales = 2\n` +
+    FONCTIONS_INK +
+    `
+=== message_terrien ===
+Ligne simple.
+-> END
+`;
+  const h2 = chargerHistoire(ink, avecSurcharge, 'test-2');
+  assert.equal(h2.surcharges, 2);
+  assert.deepEqual(h2.message, [{ type: 'ligne', morceaux: ['Ligne simple.'] }]);
+});
