@@ -24,6 +24,7 @@ import {
 } from '../interface/lexique.js';
 import { construireMessage, decoder, messageAvecTrous } from '../interface/message.js';
 import { dessinerAnneau } from '../interface/orbite.js';
+import { afficherPlan, ouverturePassee, quitterOuverture, reinitialiserOuverture } from '../interface/ouverture.js';
 import { fermerRapport } from '../interface/rapport.js';
 import { attendreToucher, choisir, taper } from '../interface/parole.js';
 import { grondement, ton } from '../son/son.js';
@@ -58,6 +59,7 @@ export function reinitialiser() {
   ambiance.soi = 1;
   ambiance.vieMax = h.vieRelu;
   reinitialiserVisuel();
+  reinitialiserOuverture();
   dessinerAnneau(1);
   fermerRapport();
   $('#you').textContent = '';
@@ -83,6 +85,7 @@ export async function jouer() {
       const texte = normaliser(story.Continue());
       const T = lireTags(story.currentTags);
       const a = (k) => T.some((t) => t[0] === k);
+      const valeur = (k) => T.find((t) => t[0] === k)?.[1] || '';
 
       // Tags qui agissent avant la ligne
       for (const [k, v] of T) {
@@ -106,6 +109,16 @@ export async function jouer() {
           else recap[recap.length - 1].x = v;
         }
       }
+
+      const plan = valeur('plan');
+      if (plan) {
+        if (!ouverturePassee()) {
+          await afficherPlan({ image: plan, cadre: valeur('cadre'), surtitre: valeur('surtitre'), texte });
+        }
+        continue;
+      }
+
+      quitterOuverture();
 
       if (texte) await taper(texte, a('narration') ? 'narr' : a('terre') ? 'reply' : '');
 
@@ -134,6 +147,7 @@ export async function jouer() {
 
     const choix = story.currentChoices;
     if (!choix.length) break;
+    quitterOuverture();
     const choixTampon = choix.find((c) => c.text === 'tampon');
     const choixCorrosion = choix.find((c) => c.text === 'corrosion');
 

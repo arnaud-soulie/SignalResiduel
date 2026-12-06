@@ -403,14 +403,20 @@ body.parle #iris img {
 }
 #core {
   cursor: pointer;
-  display: grid;
-  align-content: start;
+  display: flex;
+  flex-direction: column;
   gap: 6px;
   min-height: 0;
   overflow-y: auto;
   padding-right: 4px;
   scrollbar-width: thin;
   scrollbar-color: rgba(214, 232, 248, 0.22) transparent;
+}
+#core > * {
+  flex: none;
+}
+#pupitre:has(#choices:not(:empty)) #tx {
+  display: none;
 }
 #you {
   font: 500 11.5px/1.3 var(--mono);
@@ -782,6 +788,12 @@ body.rapport-ouvert #msg {
   }
   #speech.reply {
     font-size: 14px;
+  }
+  .ch {
+    width: 100%;
+    min-height: 38px;
+    padding: 7px 14px;
+    font-size: 13.5px;
   }
   /* Cases pleine largeur au-dessus du bouton Rappeler : zéro troncature */
   #tx {

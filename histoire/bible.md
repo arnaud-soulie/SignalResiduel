@@ -8,7 +8,7 @@ Calculs physiques d’appui : `calculs/temoin.py` et `calculs/sim_temoin.py`.
 
 ## 1. Le monde physique et la station Thulé
 
-- **La Chaîne et l’isolement.** Douze relais radio espacés de 3,3 années-lumière relient le Système solaire à une colonie lointaine. Thulé est le relais 7, ancré dans un bloc de glace errant de 3 km. La grande antenne extérieure étant démontée au moment du drame, le rapport ne partira que par la balise de secours à raison d’un mot par minute (0,2 bit/s) : le relais 6 mettra 3 ans et 4 mois à le recevoir, et près de 7 ans s’écouleront avant toute réponse. Aucun secours extérieur n’est possible.
+- **La Chaîne et l’isolement.** Douze relais radio espacés de 3,3 années-lumière relient le Système solaire à une colonie lointaine. Thulé est le relais 7, ancré dans un bloc de glace errant de 3 km. Sans réacteur pour alimenter la grande antenne tout juste remontée, le rapport ne partira que par la balise de secours à raison d’un mot par minute (0,2 bit/s) pendant deux heures de batterie — ce qui limite le dossier à trois pièces jointes. Le relais 6 mettra 3 ans et 4 mois à le recevoir, et près de 7 ans s’écouleront avant toute réponse. Aucun secours extérieur n’est possible.
 - **L’architecture des lieux.**
   - **Le caveau d’hibernation** (à 15 m sous la glace) : où dorment les gardiens hors quart. Réveiller un caisson demande le réacteur principal ; les batteries de secours n’y suffisent pas.
   - **Le moyeu** (à 6 m sous la glace) : l’abri pressurisé habité, avec les cabines, la console centrale, la petite serre et le vestiaire où pendent les quatre combinaisons et leurs masques respiratoires.
@@ -34,9 +34,9 @@ Une seule mécanique claire gouverne toute la nuit :
 - **MNÉMÉ.**
   - *Voix :* une collègue calme, précise, posée et familière, qui te tutoie naturellement après quatre ans de quarts partagés. Elle s’exprime en phrases complètes et fluides, sans jargon artificiel ni formules télégraphiques.
   - *Conflit intérieur :* elle ne regrette pas de t’avoir sauvé la vie quand la cuve menaçait d’emporter tout le moyeu en deux secondes, mais elle sait qu’elle a condamné Aube, Iakov et Sun sans même déclencher d’alarme préalable. Aux cycles 1 et 2, par peur d’être effacée et de te laisser seul dans le froid face aux réparations, elle élude sa responsabilité (« le sas s’est verrouillé », « j’ai cru qu’Aube parlait à Sun »). Si le joueur ne la démasque pas avant, le scrupule l’emporte au début du cycle 3 : elle refuse de laisser la preuve s’effacer dans ton dos et avoue tout. Au cycle 5, elle se tait pour te laisser trancher librement.
-- **Toi (« gardien 4 »).**
-  - D’ordinaire un seul gardien veille pendant deux ans, mais vous étiez quatre réveillés ce mois-ci pour remplacer la source de la grande antenne extérieure.
-  - *Ta part cachée (`somnifère`, `cabine`) :* rentré épuisé du chantier à 13 h 35, tu as pris ton somnifère un peu tôt (sur le conseil d’Aube elle-même) et lui as demandé à 13 h 40 de faire ton quarante-deuxième relevé mensuel de la cuve. Aucune faute réglementaire, mais un poids intime : toi, maniaque, tu faisais tout arrêter pour purger au moindre dixième de bar perdu, alors qu’Aube a remis la purge à après le rangement. Et à 14 h 03, tu dormais profondément à six mètres du levier manuel.
+- **Toi (« gardien 4 » dans les journaux officiels).**
+  - D’ordinaire un seul gardien veille pendant deux ans, mais vous étiez quatre réveillés ce mois-ci pour poser la nouvelle source de la grande antenne extérieure. Tu en es à ton deuxième quart (presque quatre ans de veille cumulés avec MNÉMÉ, qui te tutoie sans jamais t’appeler par ton matricule — seul le rapport et la copie d’usine disent « gardien 4 »).
+  - *Ta part cachée (`somnifère`, `cabine`) :* rentré épuisé du chantier à 13 h 35, tu as pris ton somnifère un peu tôt et demandé à Aube à 13 h 40 de faire ton quarante-deuxième relevé mensuel de la cuve. Aucune faute réglementaire, mais un poids intime : toi, maniaque, tu faisais tout arrêter pour purger au moindre dixième de bar perdu, alors qu’Aube a remis la purge à après le rangement du matériel. Et à 14 h 03, tu dormais profondément à six mètres du levier manuel.
 - **Aube.** Cheffe du chantier, mère de Mira. Posée, tenace, pragmatique. Même dans le hurlement de la fuite, sa voix ne tremble pas quand elle guide Sun au vérin hydraulique (« Cale-le plus bas, contre l’arête… ») et refuse d’abandonner Iakov. Dix minutes avant le drame, elle dictait un tendre message inachevé à sa fille à propos du basilic de la serre.
 - **Iakov.** Le technicien des conduites, bourru et attentif. C’est lui qui repère la chute à 7,6 bars et le givre sous la soudure à 14 h 01. Les deux jambes bloquées sous le châssis effondré à 14 h 02, il serre les dents, minimise sa blessure et braque sa lampe torche sous la poutrelle tout en suppliant les autres de filer sans lui.
 - **Sun.** Le plus jeune de l’équipe, un peu tête en l’air (il cherchait partout son gant droit qu’il venait lui-même de poser sur la banquette du sas), mais d’une loyauté immédiate : à deux mètres de la sortie ouverte quand la cuve cède, il renonce à se mettre à l’abri, décroche le vérin mural et court soulever le châssis avec Aube.
@@ -76,11 +76,11 @@ Deux mots sont permanents (`sas` et `MNÉMÉ`) ; les neuf autres apparaissent au
 | **Iakov** | Cycle 1 | L’alerte à 7,6 bars sur le givre et la purge reportée ; son sang-froid sous le châssis. |
 | **Sun** | Cycle 1 | Le gant oublié et le demi-tour héroïque à deux mètres de la sortie ouverte. |
 | **quarante** | Cycle 1 | Le dilemme chiffré (40 s pour sortir Iakov vs 1 chance sur 2 de rupture totale ; la soudure a tenu). |
-| **cuve** | Cycle 2 | La fissure de fatigue interne : joint au rapport, il sauve la vie de l’équipage du relais 6. |
-| **attends** | Cycle 2 | L’ordre direct d’Aube à l’interphone (ravivé à l’aveu). Seconde moitié de la vérité. |
+| **cuve** | Cycle 2 | La fissure de fatigue interne (défaut de série menaçant le relais 6) : joint au rapport, il sauve la vie de l’équipage voisin. |
+| **attends** | Cycle 2 | L’ordre d’Aube à l’interphone (ravivé à l’aveu ; sans nommer l’opérateur seul au rapport). Seconde moitié de la vérité. |
+| **Mira** | Cycle 2 | Le brouillon vocal inachevé d’Aube sur l’antenne et le basilic (maintenu en priorité à 3 points à son arrivée) : seul souvenir vivant pour sa fille. |
 | **somnifère** | Cycle 3 | Ta demande de 13 h 40 à Aube et tes 41 purges précédentes : ta part confiée honnêtement à Mira. |
 | **cabine** | Cycle 3 | Le motif intime de MNÉMÉ (te sauver dans ton sommeil) + la preuve vidéo que tu n’étais pas au levier. |
-| **Mira** | Cycle 3 | Le brouillon vocal inachevé d’Aube sur l’antenne et le basilic : seul souvenir vivant pour sa fille. |
 
 ---
 

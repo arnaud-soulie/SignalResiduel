@@ -32,10 +32,10 @@ Le joueur se réveille sur Thulé deux heures après l'accident. MNÉMÉ, l'IA d
 | MNÉMÉ | prologue | ses propres actes (ne s'éteint jamais) |
 | Aube, Iakov, Sun | cycle 1 | les trois morts |
 | quarante | cycle 1 | le calcul de MNÉMÉ : quarante secondes |
-| cuve | cycle 2 | la cuve d'ammoniac qui a cédé |
+| cuve | cycle 2 | la cuve d'ammoniac qui a cédé (et le défaut de série pour le relais 6) |
 | attends | cycle 2 | le dernier mot d'Aube |
+| Mira | cycle 2 | la fille d'Aube, et le message de sa mère |
 | somnifère, cabine | cycle 3 | ce que faisait le joueur |
-| Mira | cycle 3 | la fille d'Aube, et le message de sa mère |
 
 ### Les quatre fins
 
@@ -79,6 +79,7 @@ Le fichier est découpé en parties numérotées, avec un titre en commentaire. 
 | Ce que tu vois | Ce que ça veut dire |
 | --- | --- |
 | `// …` | Un commentaire, pour les auteurs. Le joueur ne le voit jamais. |
+| `… # plan: titre.jpg` | Affiche cette ligne sur un tableau d'ouverture plein écran (avec éventuellement `# cadre: sas` et `# surtitre: …`). |
 | `… # narration` | Cette ligne n'est pas dite par MNÉMÉ : c'est de la narration, affichée en petite police. |
 | `[Aube]` | Le mot est l'un des onze : il s'affiche en vert. S'il est déjà éteint, il s'affiche en signes illisibles. |
 | `[Aube/une voix]` | Si le mot « Aube » est éteint, MNÉMÉ dit « une voix » à la place. C'est ainsi qu'un souvenir perdu se voit dans le texte. |
@@ -201,6 +202,6 @@ Le détail technique de ce que le jeu attend du fichier (fonctions, variables, t
 **Tous les tags reconnus par le moteur** :
 
 - En haut du fichier : `titre`, `lieu`, `bandeau`, `horloge_avant`, `horloge_pic`, `horloge_calme`, `horloge_debut`, `horloge_fin`, `pitch`, `regle`, `bouton`, `bouton_relire`, `bouton_sceller`, `tampon`, `mention`, `mention_fin`, `decor` (sans effet aujourd'hui).
-- Sur une ligne : `narration`, `terre` (réplique en cyan, d'une ancienne version), `ajoute: a, b`, `relu: a, b` (remet ces mots à 3 points, comme un rappel fait devant le joueur), `decode: N`, `horloge: HH:MM` (ou `pic`, `calme`), `energie: 0..1` (l'anneau autour de l'iris et la lumière du décor), `tempete: 0..1.4` (un grondement ; les traînées de l'ancien décor ont disparu), `consigne: …`, `faisceau: a, b` (un faisceau de transmission par tag), `fin: …`, `resume: …`, `recap_titre: …` et `recap: …` (blocs de l'écran final ; `@message` y est remplacé par le bandeau).
+- Sur une ligne : `plan: fichier.jpg` (tableau d'ouverture plein écran), `cadre: mot` (image-souvenir centrale sur un plan), `surtitre: …` (repère en haut d'un plan), `narration`, `terre` (réplique en cyan, d'une ancienne version), `ajoute: a, b`, `relu: a, b` (remet ces mots à 3 points, comme un rappel fait devant le joueur), `decode: N`, `horloge: HH:MM` (ou `pic`, `calme`), `energie: 0..1` (l'anneau autour de l'iris et la lumière du décor), `tempete: 0..1.4` (un grondement ; les traînées de l'ancien décor ont disparu), `consigne: …`, `faisceau: a, b` (un faisceau de transmission par tag), `fin: …`, `resume: …`, `recap_titre: …` et `recap: …` (blocs de l'écran final ; `@message` y est remplacé par le bandeau).
 
 **Ce que le moteur lit ou écrit dans l'Ink** : `vie_initiale`, `vie_relu`, `taille_tampon`, `permanents`, `composition` ; il écrit `vivants`, `morts`, `morts_recents`, `envoyes`, `faibles` via les fonctions `moteur_*`, et appelle `phrase_rapport(nom)` et `provenance(nom)`. Les choix nommés exactement « tampon » et « corrosion » lui sont réservés ; tout autre choix Ink s'affiche en bouton.
