@@ -23,9 +23,12 @@ import {
   tuerMot,
 } from '../interface/lexique.js';
 import { construireMessage, decoder, messageAvecTrous } from '../interface/message.js';
+import { dessinerAnneau } from '../interface/orbite.js';
+import { fermerRapport } from '../interface/rapport.js';
 import { attendreToucher, choisir, taper } from '../interface/parole.js';
 import { grondement, ton } from '../son/son.js';
 import { lancerFaisceaux, reinitialiserVisuel } from '../visuel/effets.js';
+import { aUnSouvenir } from '../visuel/souvenir.js';
 
 /** Une nouvelle story Ink, dont les erreurs s'affichent à l'écran. */
 export function nouvelleStory() {
@@ -52,13 +55,16 @@ export function reinitialiser() {
   ambiance.energie = 1;
   ambiance.tempete = ambiance.decor === 'glace' ? 0 : 0.1;
   ambiance.soi = 1;
+  ambiance.vieMax = h.vieRelu;
   reinitialiserVisuel();
+  dessinerAnneau(1);
+  fermerRapport();
   $('#you').textContent = '';
   $('#speech').textContent = '';
   $('#choices').innerHTML = '';
   reinitialiserLexique();
   construireMessage();
-  reglerHorloge('06:00');
+  reglerHorloge('');
 }
 
 /** Joue une partie, du début à l'écran de fin. */
@@ -86,8 +92,10 @@ export async function jouer() {
           ambiance.tempete = +v || 0;
           ambiance.eclat = 1;
           grondement(ambiance.tempete);
-        } else if (k === 'energie') ambiance.energie = Math.max(0, Math.min(1, +v));
-        else if (k === 'consigne') etat.consigne = v;
+        } else if (k === 'energie') {
+          ambiance.energie = Math.max(0, Math.min(1, +v));
+          dessinerAnneau(ambiance.energie);
+        } else if (k === 'consigne') etat.consigne = v;
         else if (k === 'fin') fin = v;
         else if (k === 'resume') resume = v;
         else if (k === 'recap_titre') recap.push({ t: v, x: '' });
@@ -134,6 +142,8 @@ export async function jouer() {
       $('#you').textContent = '▸ ' + relus.map((o) => o.w).join(' · ');
       ton(220, 1.4, 0.05);
       montrerEnvoi(relus);
+      // Le premier mot rappelé qui a une image devient le souvenir de l'iris.
+      ambiance.souvenir = relus.find((o) => aUnSouvenir(o.w)) || ambiance.souvenir;
       story.EvaluateFunction('moteur_vider');
       relus.forEach((o) => story.EvaluateFunction('moteur_envoyer', [o.w]));
       await attendre(500);

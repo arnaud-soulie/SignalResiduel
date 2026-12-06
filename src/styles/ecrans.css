@@ -1,87 +1,104 @@
-/* Les écrans par-dessus le jeu : titre, fin, message d'erreur. */
+/* Les écrans par-dessus le jeu : titre, fin (posés sur leur image de décor), message d'erreur. */
 .ov {
   position: fixed;
   inset: 0;
   z-index: 8;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-  background: rgba(3, 5, 8, 0.9);
-  backdrop-filter: blur(6px);
-  text-align: center;
   overflow: auto;
+  background: linear-gradient(180deg, rgba(6, 9, 32, 0) 35%, rgba(6, 9, 32, 0.88) 100%);
+  text-align: center;
 }
 .ov[hidden] {
   display: none;
 }
+.ov > div {
+  min-height: 100%;
+  display: grid;
+  align-content: end;
+  justify-items: center;
+  gap: 20px;
+  padding: 24px 22px max(6vh, env(safe-area-inset-bottom));
+}
 .ov h1 {
-  font:
-    500 clamp(40px, 8vw, 66px)/1.05 'Cormorant Garamond',
-    serif;
-  margin: 0 0 14px;
-  color: #f3ead8;
+  margin: 0;
+  font: 200 clamp(42px, 9vw, 116px) / 0.95 var(--instrument);
+  letter-spacing: -0.03em;
+  text-shadow: 0 0 40px rgba(6, 9, 32, 0.6);
 }
-.ov p {
-  max-width: 35em;
-  margin: 0 auto 10px;
-}
-.ov small {
+/* Le dernier mot du titre, en couleurs d'aurore */
+.ov h1 span {
   display: block;
-  color: var(--dim);
-  margin-top: 16px;
-  font-size: 12px;
+  font-weight: 600;
+  background: linear-gradient(90deg, var(--vert), var(--cyan) 40%, var(--rose));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+#end h1 {
+  font-size: clamp(36px, 7vw, 88px);
+}
+#sP,
+#eD {
+  max-width: 34em;
+  margin: 0;
+}
+#sP p {
+  margin: 0 0 8px;
+  font: 300 13px/1.6 var(--instrument);
+  color: var(--pale);
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.8);
+}
+/* Le premier paragraphe (l'accroche) et le résumé de fin : la voix, en grand */
+#sP p:first-child,
+#eD {
+  margin-bottom: 14px;
+  font: italic 300 clamp(18px, 2.1vw, 22px) / 1.5 var(--voix);
+  color: #e3f4ff;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.8);
 }
 .big {
-  margin-top: 18px;
-  min-height: 48px;
-  padding: 0 26px;
-  border: 1px solid var(--gold);
-  border-radius: 24px;
-  color: var(--gold);
-  font-size: 16px;
+  min-height: 50px;
+  padding: 0 34px;
+  border-radius: 40px;
+  font-size: 15px;
+  font-weight: 400;
+  background: rgba(238, 252, 255, 0.12);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow:
+    inset 0 0 0 1px rgba(238, 252, 255, 0.45),
+    0 0 40px -6px rgba(109, 255, 184, 0.6);
 }
 .big:hover {
-  background: rgba(255, 207, 138, 0.1);
+  background: rgba(238, 252, 255, 0.2);
 }
-#tr {
-  display: grid;
-  gap: 12px;
-  margin: 14px auto 0;
-  max-width: 36em;
-  text-align: left;
-  font-size: 13px;
-}
-#tr div {
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 10px 12px;
-}
-#tr b {
-  display: block;
-  font-weight: 500;
-  color: var(--dim);
-  margin-bottom: 4px;
+.big.discret {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--bord);
+  color: var(--pale);
 }
 #go:disabled {
   opacity: 0.35;
   cursor: default;
 }
+.ov small {
+  display: block;
+  font-size: 12px;
+  color: var(--pale);
+}
 .load {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 12px;
-  min-height: 44px;
-  padding: 0 16px;
-  border: 1px dashed #2b333d;
-  border-radius: 22px;
-  color: var(--dim);
-  font-size: 12px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 20px;
+  font-size: 11px;
+  color: var(--terne);
   cursor: pointer;
 }
 .load:hover {
-  color: var(--ink);
-  border-color: var(--dim);
+  color: var(--givre);
+  box-shadow: inset 0 0 0 1px var(--bord);
 }
 .load input {
   position: absolute;
@@ -90,11 +107,40 @@
   opacity: 0;
 }
 #src {
-  display: block;
-  color: var(--dim);
-  font-size: 11px;
-  margin-top: 8px;
+  margin-top: -16px;
+  font-size: 10px;
+  color: var(--terne);
 }
+.fin-nom {
+  font-size: 13px;
+  color: var(--vert);
+}
+#tr {
+  display: grid;
+  gap: 10px;
+  width: min(36em, 100%);
+  text-align: left;
+}
+#tr:empty {
+  display: none;
+}
+#tr div {
+  padding: 12px 16px;
+  border-radius: 18px;
+  font: 400 15px/1.5 var(--voix);
+  background: var(--verre);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: inset 0 0 0 1px var(--bord);
+}
+#tr b {
+  display: block;
+  margin-bottom: 4px;
+  font: 400 11px/1.4 var(--instrument);
+  color: var(--vert);
+}
+
+/* Les erreurs (histoire qui ne compile pas, etc.) */
 #err {
   position: fixed;
   z-index: 20;
@@ -104,21 +150,19 @@
   width: min(680px, calc(100% - 24px));
   max-height: 70vh;
   overflow: auto;
-  background: #140c0b;
-  border: 1px solid var(--rust);
-  border-radius: 10px;
   padding: 12px 16px;
+  border-radius: 14px;
+  background: #1a0b22;
+  box-shadow: inset 0 0 0 1px var(--rose);
   font-size: 13px;
 }
 #err[hidden] {
   display: none;
 }
 #err h2 {
-  font:
-    500 14px 'IBM Plex Mono',
-    monospace;
-  color: #f0a493;
   margin: 0 36px 8px 0;
+  font: 400 14px var(--instrument);
+  color: #ffb3e1;
 }
 #err ul {
   margin: 0;
@@ -128,8 +172,8 @@
   margin: 4px 0;
 }
 #err b {
-  color: #f0a493;
-  font-weight: 500;
+  font-weight: 400;
+  color: #ffb3e1;
 }
 #errX {
   position: absolute;
@@ -137,6 +181,11 @@
   top: 4px;
   min-width: 40px;
   min-height: 40px;
-  color: var(--dim);
+  color: var(--pale);
   font-size: 18px;
+}
+@media (max-width: 760px) {
+  .ov > div {
+    gap: 16px;
+  }
 }

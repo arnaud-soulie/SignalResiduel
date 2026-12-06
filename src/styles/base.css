@@ -1,18 +1,26 @@
-/* Styles communs : couleurs, police, boutons, animations.
-   VOICE: hard SF intime ; peu de couleurs, du noir, de la précision.
-   IDEA: le pupitre d'un relais interstellaire pendant une tempête de protons.
-   PICTURE: la naine brune en shader, la tempête qui balaie l'écran, MNÉMÉ en nuage de lumière, le message terrien en glyphes.
-   COLOUR and TYPE: noir spatial, or pâle pour MNÉMÉ, cyan pour le joueur, rouille pour la corrosion ; Cormorant pour sa voix, Plex Mono pour l'instrument.
-   LAYOUT: une colonne : en-tête, bandeau du message, cœur (MNÉMÉ + parole), lexique, tampon blindé. */
+/* Styles communs : couleurs, polices, décors, boutons, animations.
+   DIRECTION « Aurore » : Thulé est un relais pris dans la glace d'une lune, sous une planète à anneaux.
+   On joue dans MNÉMÉ : au centre, son iris, où les souvenirs remontent ; autour, les mots en orbite.
+   COULEURS : nuit indigo, vert et cyan d'aurore pour ce qui vit, rose pour ce qui s'use ou se perd, givre pour le texte.
+   POLICES : Unbounded pour l'instrument (heure, mots, boutons), Newsreader en italique pour la voix de MNÉMÉ.
+   L'ÉCRAN DE JEU se lit en trois bandes : l'état (heure, rapport), la mémoire (iris et mots), la parole et le geste. */
 :root {
   color-scheme: dark;
-  --bg: #030508;
-  --ink: #d8d3c6;
-  --gold: #ffcf8a;
-  --cy: #9fe7f5;
-  --rust: #c2553f;
-  --dim: #6f6d68;
-  --line: #1b2027;
+  --ciel: #060920;
+  --vert: #6dffb8;
+  --cyan: #2fd8d2;
+  --rose: #ff5cc0;
+  --givre: #eefcff;
+  --pale: #b6cfe0;
+  --terne: #7f93b5;
+  --verre: rgba(9, 12, 38, 0.62);
+  --bord: rgba(238, 252, 255, 0.14);
+  --voix: 'Newsreader', Georgia, serif;
+  --instrument: 'Unbounded', system-ui, sans-serif;
+  /* Écrits par le visuel : énergie du relais (0 à 1), ce qui reste de MNÉMÉ (1 à 0,25), éclair (0 à 1). */
+  --energie: 1;
+  --soi: 1;
+  --eclat: 0;
 }
 * {
   box-sizing: border-box;
@@ -24,28 +32,11 @@ body {
 }
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--ink);
-  font:
-    15px/1.5 'IBM Plex Mono',
-    ui-monospace,
-    monospace;
+  background: var(--ciel);
+  color: var(--givre);
+  font: 300 14px/1.55 var(--instrument);
   overflow: hidden;
   -webkit-tap-highlight-color: transparent;
-}
-canvas {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-#gl {
-  z-index: 0;
-}
-#fx {
-  z-index: 3;
-  pointer-events: none;
 }
 button {
   font: inherit;
@@ -54,11 +45,81 @@ button {
   border: 0;
   cursor: pointer;
 }
-button:focus-visible {
-  outline: 2px solid var(--cy);
+button:focus-visible,
+.load:focus-within {
+  outline: 2px solid var(--vert);
   outline-offset: 3px;
-  border-radius: 6px;
+  border-radius: 30px;
 }
+
+/* Les décors : une image par phase (titre, jeu, fin). Pendant la partie, le noyau s'assombrit avec l'énergie. */
+.decor {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 1.2s;
+  pointer-events: none;
+}
+body[data-ecran='titre'] #decor-titre,
+body[data-ecran='jeu'] #decor-jeu,
+body[data-ecran='fin'] #decor-fin {
+  opacity: 1;
+}
+#decor-jeu {
+  transform: scale(1.04);
+  filter: blur(4px) saturate(calc(0.35 + 0.6 * var(--energie)))
+    brightness(calc(0.2 + 0.3 * var(--energie) + 0.35 * var(--eclat)));
+}
+/* Pendant la partie, un voile sombre sur les bords : le regard va à l'iris. */
+body[data-ecran='jeu']::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(70% 65% at 50% 45%, rgba(6, 9, 32, 0.1), rgba(6, 9, 32, 0.8));
+}
+#fx {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 6;
+  pointer-events: none;
+}
+
+/* Le verre : fond des barres et des panneaux */
+.verre,
+#etat,
+#pupitre,
+#msg {
+  background: var(--verre);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: inset 0 0 0 1px var(--bord);
+}
+
+/* Les glyphes « terriens » (message pas encore décodé, mots perdus) */
+.gc {
+  display: inline-block;
+  width: 0.62em;
+  height: 1.05em;
+  vertical-align: -0.2em;
+}
+.gc svg {
+  width: 100%;
+  height: 100%;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 @keyframes arrive {
   from {
     opacity: 0;
@@ -66,12 +127,12 @@ button:focus-visible {
     filter: blur(6px);
   }
 }
-@keyframes blink {
+@keyframes clignote {
   50% {
     opacity: 0.35;
   }
 }
-@keyframes shake {
+@keyframes tremble {
   25% {
     transform: translate(-2px, 1px);
   }
@@ -79,9 +140,46 @@ button:focus-visible {
     transform: translate(2px, -1px);
   }
 }
-@keyframes flash {
+@keyframes eclair {
   0% {
     color: #fff;
-    text-shadow: 0 0 12px var(--rust);
+    text-shadow: 0 0 12px var(--rose);
+  }
+}
+@keyframes tourne {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes flotte {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes vacille {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 0.45;
+  }
+  45% {
+    opacity: 0.9;
+  }
+  70% {
+    opacity: 0.3;
+  }
+}
+@keyframes file {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+@keyframes appel {
+  50% {
+    box-shadow:
+      inset 0 0 0 1px var(--rose),
+      0 0 24px -4px var(--rose);
   }
 }

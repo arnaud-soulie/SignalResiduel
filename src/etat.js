@@ -20,11 +20,11 @@ export const etat = {
 
 /** Ce que le décor et le son ont besoin de savoir. Écrit par le déroulé, lu par visuel/ et son/. */
 export const ambiance = {
-  /** 'naine' (naine brune) ou 'glace' (bloc de glace), tag global # decor. */
+  /** Tag global # decor (réglage de l'ancienne version ; les décors sont maintenant des images). */
   decor: 'naine',
-  /** Force de la tempête (tag # tempete). */
+  /** Force de la tempête (tag # tempete) : un grondement, sans effet visuel aujourd'hui. */
   tempete: 0.1,
-  /** Éclair de la tempête, 1 puis décroît tout seul. */
+  /** Éclair (une tempête, une mort) : 1 puis décroît tout seul ; le décor s'éclaire un instant. */
   eclat: 0,
   /** Énergie du relais, de 0 à 1 (tag # energie). */
   energie: 1,
@@ -32,4 +32,8 @@ export const ambiance = {
   soi: 1,
   /** 1 pendant que MNÉMÉ parle. */
   parle: 0,
+  /** Le mot dont le souvenir est dans l'iris ({ w, v, alive }, objet de la mémoire), ou null. */
+  souvenir: null,
+  /** La vie d'un mot tout juste rappelé (vie_relu) : le souvenir est net à cette vie-là. */
+  vieMax: 3,
 };
