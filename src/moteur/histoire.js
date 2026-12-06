@@ -122,7 +122,7 @@ function morceauxDuMessage(ligne, lexique) {
 
 /**
  * Les textes de l'interface, tirés des tags globaux en tête du fichier Ink
- * (titre, lieu, bandeau, horloge_*, pitch, regle, bouton, mention, mention_fin, decor, tampon, bouton_relire, bouton_sceller).
+ * (titre, lieu, bandeau, horloge_* (dont horloge_debut et horloge_fin, les bornes de la piste du temps), pitch, regle, bouton, mention, mention_fin, decor, tampon, bouton_relire, bouton_sceller).
  */
 export function lireHabillage(tagsGlobaux) {
   const H = {};
@@ -143,5 +143,7 @@ export function lireHabillage(tagsGlobaux) {
     horlogeAvant: un('horloge_avant', 'Pic de la tempête dans'),
     horlogePic: un('horloge_pic', 'Pic de la tempête'),
     horlogeCalme: un('horloge_calme', 'Tempête passée'),
+    horlogeDebut: un('horloge_debut', ''),
+    horlogeFin: un('horloge_fin', ''),
   };
 }

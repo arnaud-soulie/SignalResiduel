@@ -1,11 +1,14 @@
-// Le nuage de mots (lexique de MNÉMÉ) et le tampon blindé où le joueur pose 1 à 3 mots.
+// Les mots de MNÉMÉ, en orbite autour de son iris, et les cases de rappel où le joueur pose 1 à 3 mots.
+// Chaque mot montre sa vie en points (trois au plus) ; un mot qui va mourir vacille en rose.
 // Les règles de vie et de mort des mots sont dans moteur/memoire.js ; ici, seulement l'affichage et les gestes.
 import { $, attendre, echapper } from '../utilitaires.js';
 import { etat, ambiance } from '../etat.js';
 import { enComposition, evaluer } from '../moteur/histoire.js';
 import { glyphe, motEnGlyphes } from './glyphes.js';
 import { corrompre, lettresDuMot } from './message.js';
+import { placerMots, tracerLiens } from './orbite.js';
 import { indice } from './parole.js';
+import { ecranLarge, fermerRapport, rapportOuvert, signalerRapport } from './rapport.js';
 import { bip, sonMort, ton } from '../son/son.js';
 import { briserMot, etincelles } from '../visuel/effets.js';
 
@@ -14,8 +17,8 @@ const puces = new Map();
 let quandEnvoye = null;
 let minuterieProvenance = 0;
 
-const OR = '255,207,138';
-const CYAN = '159,231,245';
+const VERT = '109,255,184';
+const CYAN = '47,216,210';
 
 export function installerLexique() {
   $('#send').onclick = () => {
@@ -35,6 +38,7 @@ export function installerLexique() {
         o.v >= etat.histoire.vieRelu ||
         !el ||
         el.classList.contains('sel') ||
+        el.classList.contains('gone') ||
         el.classList.contains('dying')
       )
         return;
@@ -50,6 +54,9 @@ export function reinitialiserLexique() {
   $('#prov').innerHTML = '';
   $('#ajout').innerHTML = '';
   $('#cloud').innerHTML = '';
+  $('#liens')
+    .querySelectorAll('line')
+    .forEach((l) => l.remove());
   $('#slots').innerHTML = Array.from({ length: tampon }, (_, i) => `<button class="slot" data-i="${i}"></button>`).join(
     '',
   );
@@ -62,14 +69,15 @@ export function reinitialiserLexique() {
   );
   $('#buf .lab').textContent =
     habillage.tampon ||
-    `Tampon blindé · ${tampon > 1 ? 'les mots posés ici sont relus' : 'le mot posé ici est relu'} et réparé${tampon > 1 ? 's' : ''}`;
+    `${tampon > 1 ? 'Les mots posés ici sont rappelés' : 'Le mot posé ici est rappelé'} et ravivé${tampon > 1 ? 's' : ''}`;
   afficherTampon();
 }
 
 /** Dessine un mot selon sa vie : intact, un peu abîmé, très abîmé. extra : une lettre de plus en glyphe (grésillement). */
 export function peindre(o, extra = -1) {
-  const el = puces.get(o.w);
-  if (!el) return;
+  const puce = puces.get(o.w);
+  if (!puce) return;
+  const el = puce.querySelector('.nom');
   const { vieRelu } = etat.histoire;
   const v = o.v;
   const len = o.w.length;
@@ -82,7 +90,11 @@ export function peindre(o, extra = -1) {
   }
   if (extra >= 0) abimees.add(extra);
   el.innerHTML = [...o.w].map((c, i) => (abimees.has(i) ? glyphe(c) || c : c)).join('');
-  el.dataset.v = v >= vieRelu ? 3 : v <= 1 ? 1 : 2;
+  const perm = etat.histoire.permanents.has(o.w);
+  puce.dataset.v = perm || v >= vieRelu ? 3 : v <= 1 ? 1 : 2;
+  const allumes = perm ? 3 : Math.min(3, v);
+  puce.querySelectorAll('.points i').forEach((p, i) => p.classList.toggle('on', i < allumes));
+  puce.setAttribute('aria-label', perm ? `${o.w}, ne s’use pas` : `${o.w}, ${v} sur ${Math.max(3, vieRelu)}`);
 }
 
 /** Repeint tous les mots du nuage (après une corrosion). */
@@ -102,14 +114,17 @@ export function ajouterMot(w) {
   const b = document.createElement('button');
   b.className = 'w new' + (o.t === 'I' ? ' i' : '');
   b.dataset.w = o.w;
+  b.innerHTML =
+    '<span class="flotte"><span class="nom"></span><span class="points"><i></i><i></i><i></i></span></span>';
   if (etat.histoire.permanents.has(o.w)) b.classList.add('perm');
   b.onclick = () => toucherMot(o);
   puces.set(o.w, b);
   peindre(o);
   $('#cloud').appendChild(b);
+  placerMots();
   setTimeout(() => b.classList.remove('new'), 1200);
   ton(660 + Math.random() * 200, 0.6, 0.03);
-  requestAnimationFrame(() => etincelles(b, 16, OR));
+  setTimeout(() => etincelles(b, 16, VERT), 820);
 }
 
 /** Des mots viennent d'être relus (tag # relu) : ils se réparent à l'écran. */
@@ -149,7 +164,7 @@ function toucherMot(o) {
   afficherTampon();
 }
 
-/** Met à jour le tampon, le bouton Relire / Sceller et, pendant le rapport, les phrases sous le bandeau. */
+/** Met à jour les cases de rappel, le bouton (Rappeler ou Sceller) et, pendant la signature, les phrases que les mots ajouteront au rapport. */
 export function afficherTampon() {
   const sel = etat.selection;
   const story = etat.story;
@@ -162,9 +177,9 @@ export function afficherTampon() {
         return t ? `<p>${echapper(t)}</p>` : '';
       })
       .join('');
-    $('#msg').scrollTop = $('#msg').scrollHeight;
   }
   if (etat.memoire) etat.memoire.nuage.forEach((o) => puces.get(o.w)?.classList.toggle('sel', sel.includes(o)));
+  tracerLiens();
   $('#send').disabled = !(etat.phase === 'compose' && sel.length);
   $('#send').textContent = story && enComposition(story) ? lib.sceller || 'Sceller' : lib.relire || 'Relire';
 }
@@ -174,14 +189,15 @@ export async function attendreRelecture() {
   const { tampon, permanents } = etat.histoire;
   etat.phase = 'compose';
   $('#cloud').classList.remove('locked');
+  if (!ecranLarge()) fermerRapport();
   const risque = etat.memoire.nuage.some((o) => o.alive && o.v <= 1 && !permanents.has(o.w));
   $('#ajout').innerHTML = '';
   indice(
     etat.consigne
       ? etat.consigne
       : risque
-        ? 'les mots en pointillés mourront à la fin de cette accalmie s’ils ne sont pas relus'
-        : `choisis 1 à ${tampon} mot${tampon > 1 ? 's' : ''}, puis relis`,
+        ? 'les mots qui vacillent en rose s’éteignent à la fin du cycle s’ils ne sont pas rappelés'
+        : `pose 1 à ${tampon} mot${tampon > 1 ? 's' : ''}, puis rappelle`,
   );
   afficherTampon();
   const choisis = await new Promise((r) => (quandEnvoye = r));
@@ -199,15 +215,18 @@ export async function tuerMot(o) {
   etat.memoire.tuer(o);
   const el = puces.get(o.w);
   el.classList.add('dying');
-  el.innerHTML = motEnGlyphes(o.w);
+  el.querySelector('.nom').innerHTML = motEnGlyphes(o.w);
   sonMort(o.t === 'I');
   await attendre(650);
+  // Un mot-clé abîme le rapport : ses lettres y tombent si le volet est ouvert ; sinon le bouton clignote.
   const cibles = o.t === 'K' ? lettresDuMot(o.w) : [];
-  briserMot(o.w, el.getBoundingClientRect(), cibles);
+  briserMot(o.w, el.querySelector('.nom').getBoundingClientRect(), rapportOuvert() ? cibles : []);
+  if (cibles.length && !rapportOuvert()) signalerRapport();
   el.classList.add('gone');
   setTimeout(() => {
     el.remove();
     puces.delete(o.w);
+    placerMots();
   }, 600);
   if (o.t === 'I')
     ambiance.soi = Math.max(0.25, ambiance.soi - 0.75 / Math.max(1, etat.histoire.lexique.souvenirs.length));

@@ -1,6 +1,8 @@
 // Fabrique jeu/index.html, la version jouable en double-cliquant : un seul fichier, sans serveur.
 // Il rassemble src/index.html, les styles de src/styles/, le code de src/ (en un seul script)
-// et une copie de histoire/signal-residuel.ink. Il recopie aussi la bibliothèque Ink dans jeu/lib/.
+// et une copie de histoire/signal-residuel.ink. Il recopie aussi la bibliothèque Ink dans jeu/lib/
+// et les décors (images de src/images/, hors sous-dossiers) dans jeu/images/. Les souvenirs, eux,
+// sont déjà dans le code (src/visuel/images-souvenirs.js).
 //
 // Usage (depuis la racine du dépôt) :
 //   npm run construire                → écrit jeu/index.html
@@ -15,6 +17,39 @@ const SRC = path.join(RACINE, 'src');
 const PAGE = path.join(RACINE, 'jeu', 'index.html');
 const LIB_SOURCE = path.join(RACINE, 'node_modules', 'inkjs', 'dist', 'ink-full.js');
 const LIB_JEU = path.join(RACINE, 'jeu', 'lib', 'ink-full.js');
+const IMAGES_SOURCE = path.join(SRC, 'images');
+const IMAGES_JEU = path.join(RACINE, 'jeu', 'images');
+
+/** Les décors à recopier : [nom du fichier, chemin source]. */
+export function decors() {
+  return fs
+    .readdirSync(IMAGES_SOURCE, { withFileTypes: true })
+    .filter((f) => f.isFile() && /\.(jpe?g|png|webp)$/i.test(f.name))
+    .map((f) => [f.name, path.join(IMAGES_SOURCE, f.name)]);
+}
+
+/** Vrai si jeu/images/ contient exactement les décors de src/images/. */
+export function decorsAJour() {
+  const attendus = decors();
+  const presents = fs.existsSync(IMAGES_JEU) ? fs.readdirSync(IMAGES_JEU).sort() : [];
+  if (
+    presents.join('|') !==
+    attendus
+      .map(([n]) => n)
+      .sort()
+      .join('|')
+  )
+    return false;
+  return attendus.every(
+    ([n, f]) => Buffer.compare(fs.readFileSync(f), fs.readFileSync(path.join(IMAGES_JEU, n))) === 0,
+  );
+}
+
+function recopierDecors() {
+  fs.rmSync(IMAGES_JEU, { recursive: true, force: true });
+  fs.mkdirSync(IMAGES_JEU, { recursive: true });
+  for (const [n, f] of decors()) fs.copyFileSync(f, path.join(IMAGES_JEU, n));
+}
 
 const AVERTISSEMENT =
   '<!-- Fichier fabriqué par « npm run construire » à partir de src/ et de histoire/. Ne pas le modifier à la main. -->';
@@ -84,7 +119,7 @@ async function principal() {
   const libAJour = Buffer.compare(lire(LIB_SOURCE) ?? Buffer.alloc(0), lire(LIB_JEU) ?? Buffer.alloc(1)) === 0;
   if (verifier) {
     const pageAJour = lire(PAGE)?.toString('utf8') === page;
-    if (pageAJour && libAJour) console.log('OK : jeu/index.html est à jour.');
+    if (pageAJour && libAJour && decorsAJour()) console.log('OK : jeu/index.html est à jour.');
     else {
       console.error('jeu/index.html n’est pas à jour : lancer « npm run construire » et enregistrer le résultat.');
       process.exit(1);
@@ -93,6 +128,7 @@ async function principal() {
   }
   fs.writeFileSync(PAGE, page);
   if (!libAJour) fs.copyFileSync(LIB_SOURCE, LIB_JEU);
+  if (!decorsAJour()) recopierDecors();
   console.log(`OK : jeu/index.html fabriqué (${Math.round(page.length / 1024)} Ko).`);
 }
 

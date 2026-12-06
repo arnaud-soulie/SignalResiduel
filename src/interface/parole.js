@@ -1,5 +1,5 @@
 // La parole de MNÉMÉ : texte tapé lettre à lettre, « toucher pour continuer », choix ordinaires.
-// Dans le texte Ink : [mot] = mot du lexique (doré s'il vit, en glyphes s'il est mort) ;
+// Dans le texte Ink : [mot] = mot du lexique (en vert s'il vit, en glyphes s'il est mort) ;
 // [mot/autre] = « autre » si le mot est mort.
 import { $, attendre } from '../utilitaires.js';
 import { ambiance, etat } from '../etat.js';
@@ -11,16 +11,31 @@ let enTrainDeTaper = false;
 let sauter = false;
 let quandTouche = null;
 
-/** Toucher la zone de parole : finit la ligne en cours, ou passe à la suivante. */
+/**
+ * Toucher la parole (ou le rapport ouvert, qui la cache sur téléphone), ou appuyer sur Espace ou Entrée :
+ * finit la ligne en cours, ou passe à la suivante.
+ */
 export function installerParole() {
-  $('#core').addEventListener('click', (e) => {
-    if (e.target.closest('#choices')) return;
+  const avancer = () => {
     if (enTrainDeTaper) sauter = true;
     else if (quandTouche) {
       const r = quandTouche;
       quandTouche = null;
       $('#next').classList.remove('on');
       r();
+    }
+  };
+  $('#core').addEventListener('click', (e) => {
+    if (!e.target.closest('#choices')) avancer();
+  });
+  $('#msg').addEventListener('click', (e) => {
+    if (!e.target.closest('button')) avancer();
+  });
+  addEventListener('keydown', (e) => {
+    if ((e.key === ' ' || e.key === 'Enter') && !e.target.closest('button, input, label')) {
+      if (document.body.dataset.ecran !== 'jeu' || !(enTrainDeTaper || quandTouche)) return;
+      e.preventDefault();
+      avancer();
     }
   });
 }
@@ -81,11 +96,11 @@ export const attendreToucher = () =>
   new Promise((r) => {
     const nx = $('#next');
     nx.className = 'on';
-    nx.textContent = 'toucher pour continuer ▸';
+    nx.textContent = 'toucher pour continuer';
     quandTouche = r;
   });
 
-/** Affiche une consigne en cyan sous la parole (ou l'efface si texte est vide). */
+/** Affiche une consigne en vert sous la parole (ou l'efface si texte est vide). */
 export function indice(texte) {
   const nx = $('#next');
   if (texte) {

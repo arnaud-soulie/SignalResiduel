@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette E · Aurore</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@200;300;400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,300;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+/* Direction E : Aurore. Thulé est un relais sur une lune de glace, à trois années-lumière de tout ; on joue
+   dans MNÉMÉ. L'écran se lit en trois bandes, de haut en bas :
+     1. l'état (où, quelle heure, combien de temps avant la coupure, le rapport) ;
+     2. la mémoire (l'iris où remonte le souvenir, les mots en orbite, l'énergie sur l'anneau) ;
+     3. la parole et le geste (ce que dit MNÉMÉ, les mots posés, le rappel).
+   La chose mémorable : l'iris et sa constellation. Le reste est sobre, en verre, aligné sur la même colonne. */
+:root {
+  --ciel: #060920;
+  --vert: #6dffb8;
+  --cyan: #2fd8d2;
+  --rose: #ff5cc0;
+  --givre: #eefcff;
+  --pale: #b6cfe0;
+  --verre: rgba(9, 12, 38, .62);
+  --bord: rgba(238, 252, 255, .14);
+  --energie: 1;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow-x: clip; }
+body { color: var(--givre); font: 300 14px/1.55 'Unbounded', sans-serif; background: var(--ciel); -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--vert); outline-offset: 4px; border-radius: 30px; }
+.ecran { display: none; min-height: 100%; }
+body[data-ecran='titre'] #titre, body[data-ecran='jeu'] #jeu, body[data-ecran='fin'] #fin { display: block; }
+
+/* Le décor de chaque phase : image générée, sinon l'ancienne aurore, sinon un dégradé */
+.decor { position: fixed; inset: 0; z-index: -1; background-color: var(--ciel); background-size: cover; background-position: center; transition: filter 1.2s; }
+#titre .decor { background-image: linear-gradient(180deg, rgba(6,9,32,0) 40%, rgba(6,9,32,.85) 100%), url('commun/decor/titre.jpg'), url('commun/decor/aurore.jpg'); }
+#jeu .decor { background-image: radial-gradient(60% 60% at 50% 45%, rgba(6,9,32,.2), rgba(6,9,32,.85)), url('commun/decor/noyau.jpg'), url('commun/decor/aurore.jpg'); filter: blur(3px) saturate(calc(.4 + .8 * var(--energie))) brightness(calc(.3 + .45 * var(--energie))); transform: scale(1.04); }
+#fin .decor { background-image: linear-gradient(180deg, rgba(6,9,32,.1) 30%, rgba(6,9,32,.9) 100%), url('commun/decor/fin.jpg'), url('commun/decor/aurore.jpg'); }
+
+/* ---------- Titre ---------- */
+#titre .scene, #fin .scene { min-height: 100vh; display: grid; align-content: end; justify-items: center; text-align: center; gap: 24px; padding: 0 22px 8vh; }
+h1 { margin: 0; font: 200 clamp(42px, 9vw, 120px)/.95 'Unbounded'; letter-spacing: -.03em; text-shadow: 0 0 40px rgba(6,9,32,.6); }
+h1 span { display: block; font-weight: 600; background: linear-gradient(90deg, var(--vert), var(--cyan) 40%, var(--rose)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.chapeau { margin: 0; max-width: 31em; font: italic 300 clamp(18px, 2.1vw, 22px)/1.5 'Newsreader', serif; color: #e3f4ff; text-shadow: 0 2px 20px rgba(0,0,0,.7); }
+.bouton-verre { padding: 15px 34px; border-radius: 40px; font-size: 15px; font-weight: 400; background: rgba(238,252,255,.12); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(238,252,255,.45), 0 0 40px -6px rgba(109,255,184,.6); }
+.bouton-verre:hover { background: rgba(238,252,255,.2); }
+.mention { font-size: 12px; color: var(--pale); }
+
+/* ---------- Jeu : trois bandes ---------- */
+#jeu .scene { height: 100vh; min-height: 620px; display: grid; grid-template-rows: auto 1fr auto; max-width: 1100px; margin: 0 auto; padding: 18px 24px 22px; }
+
+/* 1. L'état */
+.etat { display: grid; grid-template-columns: auto 1fr auto; gap: 22px; align-items: center; padding: 10px 12px 10px 20px; border-radius: 40px; background: var(--verre); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px var(--bord); }
+.lieu { font-size: 12px; color: var(--pale); white-space: nowrap; }
+.temps { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; }
+.temps .h { font: 400 20px/1 'Unbounded'; font-variant-numeric: tabular-nums; }
+.temps .h.fin { color: var(--rose); font-weight: 300; }
+.piste { position: relative; height: 4px; border-radius: 4px; background: rgba(238,252,255,.12); }
+.piste i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: linear-gradient(90deg, var(--vert), var(--cyan), var(--rose)); transition: width .8s; }
+.piste i::after { content: ''; position: absolute; right: -5px; top: -4px; width: 12px; height: 12px; border-radius: 50%; background: var(--givre); box-shadow: 0 0 12px var(--rose); }
+.ouvrir-rapport { display: flex; gap: 10px; align-items: center; padding: 9px 16px; border-radius: 30px; font-size: 12px; box-shadow: inset 0 0 0 1px var(--bord); }
+.ouvrir-rapport .lignes { display: grid; gap: 3px; }
+.ouvrir-rapport .lignes i { display: block; width: 14px; height: 2px; border-radius: 2px; background: var(--vert); }
+.ouvrir-rapport .lignes i.trou { background: var(--rose); width: 9px; }
+.ouvrir-rapport:hover { background: rgba(238,252,255,.08); }
+
+/* 2. La mémoire */
+.memoire { position: relative; min-height: 0; }
+.iris { position: absolute; left: 50%; top: 50%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; transition: transform 1.2s cubic-bezier(.2,.8,.2,1), filter 1.2s; }
+body.ouverture .iris { transform: translate(-50%, -50%) scale(.55); filter: blur(12px) brightness(2); }
+.iris .halo { position: absolute; inset: -14%; border-radius: 50%; background: conic-gradient(from 0deg, transparent, rgba(109,255,184,.35), transparent, rgba(255,92,192,.35), transparent); filter: blur(18px); animation: tourne 40s linear infinite; }
+.iris img { position: absolute; inset: -12%; width: 124%; height: 124%; object-fit: cover; border-radius: 50%; mix-blend-mode: screen; opacity: calc(.4 + .55 * var(--energie)); animation: tourne 120s linear infinite reverse; -webkit-mask: radial-gradient(circle, #000 52%, transparent 70%); mask: radial-gradient(circle, #000 52%, transparent 70%); }
+.iris canvas { position: absolute; inset: 15%; width: 70%; height: 70%; object-fit: cover; border-radius: 50%; -webkit-mask: radial-gradient(circle, #000 62%, transparent 71%); mask: radial-gradient(circle, #000 62%, transparent 71%); }
+.iris svg { position: absolute; inset: -7%; width: 114%; height: 114%; overflow: visible; }
+.iris svg path { fill: none; stroke-width: 1.6; stroke-linecap: round; }
+.iris svg path.on { stroke: var(--vert); filter: drop-shadow(0 0 2px var(--vert)); }
+.iris svg path.off { stroke: rgba(238,252,255,.14); }
+.legende { position: absolute; left: 50%; top: calc(100% + 8%); transform: translateX(-50%); white-space: nowrap; font-size: 11px; color: var(--pale); }
+.legende b { font-weight: 400; color: var(--givre); }
+.liens { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.liens line { stroke: url(#fil); stroke-width: 1.4; stroke-dasharray: 3 5; animation: file 1.2s linear infinite; }
+@keyframes tourne { to { transform: rotate(1turn); } }
+@keyframes file { to { stroke-dashoffset: -16; } }
+
+.astre { position: absolute; transform: translate(-50%, -50%); padding: 8px 12px; border-radius: 30px; transition: left .8s, top .8s; }
+.astre .flotte { display: grid; justify-items: center; gap: 7px; animation: flotte 6s ease-in-out infinite; }
+.astre .nom { font: 400 16px/1.1 'Unbounded'; text-shadow: 0 0 14px rgba(109,255,184,.9), 0 0 2px #fff; white-space: nowrap; }
+.astre.souvenir .nom { font: italic 400 23px/1 'Newsreader', serif; }
+.astre .points { display: flex; gap: 6px; }
+.astre .points i { width: 5px; height: 5px; border-radius: 50%; background: rgba(238,252,255,.18); }
+.astre .points i.on { background: var(--vert); box-shadow: 0 0 8px var(--vert); }
+.astre:hover .nom { text-shadow: 0 0 18px var(--vert), 0 0 3px #fff; }
+.astre.faible .nom { color: #ffd2ef; text-shadow: 0 0 12px rgba(255,92,192,.9); animation: vacille 2.4s steps(6) infinite; }
+.astre.faible .points i.on { background: var(--rose); box-shadow: 0 0 8px var(--rose); }
+.astre.mort { cursor: default; }
+.astre.mort .nom { color: rgba(238,252,255,.3); text-shadow: none; letter-spacing: .08em; font-size: 14px; }
+.astre.mort .flotte { animation: none; }
+.astre.pose { background: rgba(109,255,184,.12); box-shadow: inset 0 0 0 1px rgba(109,255,184,.6), 0 0 30px -4px rgba(109,255,184,.7); }
+@keyframes flotte { 50% { transform: translateY(-6px); } }
+@keyframes vacille { 0%, 100% { opacity: 1; } 30% { opacity: .45; } 45% { opacity: .9; } 70% { opacity: .3; } }
+
+/* 3. La parole et le geste */
+.pupitre { display: grid; gap: 16px; padding: 20px 24px 18px; border-radius: 26px; background: var(--verre); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px var(--bord); }
+.replique { margin: 0; min-height: 2.6em; font: italic 300 clamp(20px, 2.3vw, 28px)/1.3 'Newsreader', serif; }
+.replique b { font-weight: 400; color: var(--vert); }
+.geste { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto auto; gap: 10px; align-items: center; }
+.fente { height: 46px; border-radius: 30px; display: grid; place-items: center; font-size: 13px; background: rgba(238,252,255,.05); box-shadow: inset 0 0 0 1px var(--bord); }
+.fente:empty::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: rgba(238,252,255,.25); }
+.fente.pleine { box-shadow: inset 0 0 0 1px var(--vert), 0 0 20px -6px var(--vert); }
+.rappeler { height: 46px; padding: 0 30px; border-radius: 30px; font-weight: 600; font-size: 14px; color: #06222a; background: linear-gradient(90deg, var(--vert), var(--cyan)); box-shadow: 0 0 34px -6px rgba(109,255,184,.9); }
+.rappeler:disabled { color: rgba(238,252,255,.4); background: rgba(238,252,255,.06); box-shadow: inset 0 0 0 1px var(--bord); cursor: default; }
+.cycle { height: 46px; padding: 0 14px; font-size: 12px; color: var(--pale); border-radius: 30px; }
+.cycle:hover { color: var(--givre); background: rgba(238,252,255,.06); }
+
+/* Le rapport : un volet qui glisse par-dessus, la seule chose écrite qui restera */
+.volet { position: fixed; top: 0; right: 0; bottom: 0; z-index: 5; width: min(380px, 100%); padding: 26px 26px 24px; display: grid; align-content: start; gap: 12px; background: rgba(7,10,34,.88); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: -1px 0 0 var(--bord), -30px 0 80px rgba(0,0,0,.5); transform: translateX(105%); transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+body.rapport-ouvert .volet { transform: none; }
+.volet header { display: flex; justify-content: space-between; align-items: center; }
+.volet h2 { margin: 0; font: 400 14px/1.3 'Unbounded'; color: var(--vert); }
+.fermer { width: 36px; height: 36px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--bord); font-size: 18px; line-height: 1; }
+.volet p { margin: 0; font: 400 16px/1.5 'Newsreader', serif; color: #dceaf2; }
+.volet .trou { color: var(--rose); opacity: .8; letter-spacing: .06em; }
+.volet .scelle { margin-top: 10px; font: 300 11px/1.6 'Unbounded'; color: var(--pale); }
+
+/* ---------- Fin ---------- */
+#fin h1 { font-size: clamp(36px, 7vw, 92px); }
+.fin-nom { font-size: 13px; color: var(--vert); }
+
+.navmaquette { position: fixed; left: 10px; bottom: 10px; display: flex; gap: 6px; z-index: 9; }
+.navmaquette a, .navmaquette button { font: 400 10px 'Unbounded'; color: var(--pale); background: rgba(6,9,32,.75); box-shadow: inset 0 0 0 1px var(--bord); padding: 6px 10px; border-radius: 20px; text-decoration: none; }
+
+/* ---------- Téléphone : même ordre, en une colonne ---------- */
+@media (max-width: 760px) {
+  #jeu .scene { height: auto; min-height: 100vh; padding: 10px 10px 60px; gap: 14px; grid-template-rows: auto auto auto; }
+  .etat { grid-template-columns: 1fr auto; gap: 8px 12px; padding: 10px 10px 10px 16px; border-radius: 22px; }
+  .lieu { display: none; }
+  .temps .h { font-size: 16px; }
+  .ouvrir-rapport { padding: 8px 12px; }
+  .memoire { display: grid; justify-items: center; gap: 4px; padding-top: 18px; overflow: clip; }
+  .iris { position: relative; left: auto; top: auto; transform: none; width: min(240px, 64vw) !important; margin-bottom: 44px; }
+  body.ouverture .iris { transform: scale(.55); }
+  .iris .halo { inset: -8%; }
+  .liens { display: none; }
+  .astres { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 2px; }
+  .astre { position: relative; transform: none; left: auto !important; top: auto !important; padding: 8px 9px; }
+  .astre .nom { font-size: 14px; }
+  .astre.souvenir .nom { font-size: 20px; }
+  .pupitre { padding: 16px 14px 14px; border-radius: 22px; }
+  .geste { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rappeler { grid-column: 1 / 3; }
+  .cycle { grid-column: 3; padding: 0 6px; font-size: 11px; line-height: 1.25; }
+  .volet { top: auto; width: 100%; max-height: 80vh; border-radius: 24px 24px 0 0; transform: translateY(105%); }
+  .navmaquette { left: auto; right: 10px; top: 8px; bottom: auto; }
+  #titre .scene, #fin .scene { padding-bottom: 6vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .iris .halo, .iris img, .astre .flotte, .astre.faible .nom, .liens line { animation: none; }
+  .iris, .astre, .volet, .piste i { transition: none; }
+}
+</style>
+</head>
+<body data-ecran="titre">
+
+<section class="ecran" id="titre">
+  <div class="decor" aria-hidden="true"></div>
+  <div class="scene">
+    <h1>Signal <span>Résiduel</span></h1>
+    <p class="chapeau">Thulé, un relais radio ancré dans la glace, à trois années-lumière de tout. Il y a deux heures, une cuve a cédé. Trois morts. Tu dormais.</p>
+    <button class="bouton-verre" id="reveil">Se réveiller</button>
+    <span class="mention">Environ 10 minutes, avec le son si possible</span>
+  </div>
+</section>
+
+<section class="ecran" id="jeu">
+  <div class="decor" aria-hidden="true"></div>
+  <div class="scene">
+    <header class="etat">
+      <span class="lieu">Thulé, relais 7</span>
+      <div class="temps" aria-label="Heure et coupure">
+        <span class="h" id="heure">16:02</span>
+        <div class="piste"><i id="piste"></i></div>
+        <span class="h fin" title="Coupure de MNÉMÉ">22:02</span>
+      </div>
+      <button class="ouvrir-rapport" id="ouvrir-rapport" aria-controls="volet"><span class="lignes" aria-hidden="true"><i></i><i></i><i></i><i class="trou"></i></span>Rapport</button>
+    </header>
+
+    <div class="memoire" id="memoire">
+      <svg class="liens" id="liens" aria-hidden="true">
+        <defs><linearGradient id="fil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6dffb8"/><stop offset="1" stop-color="#ff5cc0"/></linearGradient></defs>
+      </svg>
+      <div class="iris" id="iris">
+        <div class="halo"></div>
+        <img src="commun/decor/iris.jpg" alt="" onerror="this.remove()">
+        <canvas id="souvenir" aria-label="Le souvenir rappelé"></canvas>
+        <svg viewBox="0 0 100 100" id="energie" role="img" aria-label="Énergie de MNÉMÉ"></svg>
+        <span class="legende" id="legende"></span>
+      </div>
+      <div class="astres" id="astres"></div>
+    </div>
+
+    <div class="pupitre">
+      <p class="replique" id="replique" aria-live="polite"></p>
+      <div class="geste">
+        <div class="fente" id="f0"></div><div class="fente" id="f1"></div><div class="fente" id="f2"></div>
+        <button class="rappeler" id="rappeler" disabled>Rappeler</button>
+        <button class="cycle" id="cycle">Laisser passer un cycle</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<aside class="volet" id="volet" aria-label="Rapport à la Chaîne">
+  <header><h2>Rapport à la Chaîne</h2><button class="fermer" id="fermer-rapport" aria-label="Fermer le rapport">×</button></header>
+  <div id="rapport"></div>
+  <p class="scelle">Scellé au dernier cycle. Ce qui n’y est pas écrit sera perdu.</p>
+</aside>
+
+<section class="ecran" id="fin">
+  <div class="decor" aria-hidden="true"></div>
+  <div class="scene">
+    <span class="fin-nom">Fin</span>
+    <h1>La vérité</h1>
+    <p class="chapeau">Le rapport dit qui a fermé, et ce qu’Aube avait demandé. La MNÉMÉ qui te connaissait s’est effacée à la signature. Deux coups, puis tourner : c’est toi qui le sais, maintenant.</p>
+    <button class="bouton-verre" id="rejouer">Rejouer</button>
+    <span class="mention">Signal Résiduel, « Le témoin »</span>
+  </div>
+</section>
+
+<nav class="navmaquette"><a href="index.html">Maquettes</a><button id="basculer">Titre / jeu / fin</button></nav>
+
+<script src="commun/images-souvenirs.js"></script>
+<script src="commun/souvenirs.js"></script>
+<script src="commun/partie.js"></script>
+<script>
+(function () {
+  const $ = (s) => document.querySelector(s);
+  const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const etroit = matchMedia('(max-width: 760px)');
+  let partie;
+
+  // Taille de l'iris et orbite des mots, calculées sur la place disponible (grand écran).
+  function placer() {
+    if (etroit.matches) return liens();
+    const m = $('#memoire');
+    const w = m.clientWidth, h = m.clientHeight;
+    const d = Math.max(200, Math.min(h * 0.6, w * 0.34, 400));
+    $('#iris').style.width = `${d}px`;
+    const rx = Math.min(w * 0.44, d * 1.08), ry = Math.min(h * 0.44, d * 0.72);
+    const astres = [...document.querySelectorAll('.astre')];
+    astres.forEach((a, i) => {
+      const angle = -Math.PI / 2 + ((i + 0.5) / astres.length) * Math.PI * 2;
+      a.style.left = `${w / 2 + Math.cos(angle) * rx}px`;
+      a.style.top = `${h / 2 + Math.sin(angle) * ry}px`;
+      a.querySelector('.flotte').style.animationDelay = `${-i * 0.8}s`;
+    });
+    liens();
+  }
+
+  // Un fil de lumière relie à l'iris chaque mot posé.
+  function liens() {
+    const svg = $('#liens');
+    svg.querySelectorAll('line').forEach((l) => l.remove());
+    if (etroit.matches || !partie) return;
+    const o = $('#memoire').getBoundingClientRect();
+    for (const nom of partie.tampon) {
+      const a = document.querySelector(`.astre[data-mot="${nom}"]`);
+      if (!a) continue;
+      const r = a.getBoundingClientRect();
+      const l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      l.setAttribute('x1', r.left + r.width / 2 - o.left);
+      l.setAttribute('y1', r.top + r.height / 2 - o.top);
+      l.setAttribute('x2', o.width / 2);
+      l.setAttribute('y2', o.height / 2);
+      svg.append(l);
+    }
+  }
+
+  function astres(p) {
+    const box = $('#astres');
+    box.innerHTML = '';
+    for (const m of p.mots) {
+      const b = document.createElement('button');
+      const etat = m.vie <= 0 ? 'mort' : m.vie === 1 ? 'faible' : '';
+      b.className = `astre ${m.type} ${etat} ${p.tampon.includes(m.nom) ? 'pose' : ''}`;
+      b.dataset.mot = m.nom;
+      b.disabled = m.vie <= 0;
+      const nom = m.vie <= 0 ? Partie.brouiller(m.nom) : m.nom;
+      const points = [1, 2, 3].map((i) => `<i class="${i <= m.vie ? 'on' : ''}"></i>`).join('');
+      b.innerHTML = `<span class="flotte"><span class="nom">${nom}</span><span class="points">${points}</span></span>`;
+      b.setAttribute('aria-label', m.vie <= 0 ? 'mot perdu' : `${m.nom}, ${m.vie} sur 3${m.permanent ? ', ne s’use pas' : ''}`);
+      b.onclick = () => p.basculer(m.nom);
+      box.append(b);
+    }
+    placer();
+  }
+
+  // L'anneau d'énergie : dix arcs autour de l'iris.
+  function energie(reste) {
+    const svg = $('#energie');
+    svg.innerHTML = '';
+    for (let i = 0; i < 10; i++) {
+      const a0 = -Math.PI / 2 + (i / 10) * Math.PI * 2 + 0.06;
+      const a1 = -Math.PI / 2 + ((i + 1) / 10) * Math.PI * 2 - 0.06;
+      const pt = (a) => `${50 + Math.cos(a) * 48} ${50 + Math.sin(a) * 48}`;
+      svg.insertAdjacentHTML('beforeend', `<path class="${i < reste ? 'on' : 'off'}" d="M ${pt(a0)} A 48 48 0 0 1 ${pt(a1)}"/>`);
+    }
+    document.body.style.setProperty('--energie', reste / 10);
+  }
+
+  const minutes = (h) => h.split(':').map(Number).reduce((a, b) => a * 60 + b);
+
+  function afficher(p) {
+    astres(p);
+    for (let i = 0; i < 3; i++) {
+      const f = $('#f' + i);
+      f.textContent = p.tampon[i] || '';
+      f.classList.toggle('pleine', !!p.tampon[i]);
+    }
+    $('#rappeler').disabled = !p.tampon.length;
+    $('#heure').textContent = p.heure;
+    $('#piste').style.width = `${Math.min(100, ((minutes(p.heure) - minutes('14:02')) / 480) * 100)}%`;
+    energie(Math.max(1, 10 - p.cycle));
+    const mots = p.mots.filter((m) => m.vie > 0).map((m) => m.nom);
+    $('#replique').innerHTML = p.replique.replace(/[\p{L}’]+/gu, (w) => (mots.includes(w) ? `<b>${w}</b>` : w));
+    $('#legende').innerHTML = `<b>${p.motDuSouvenir}</b>, ${p.vieDuSouvenir()} sur 3`;
+    $('#rapport').innerHTML = p.rapport.map((l) => `<p>${l}</p>`).join('') + '<p class="trou">14 h 03 : ⌁⌇⍊⍑ ⎍⏃⏚, ⏃⌰ ⍀⌿⌁⌇.</p>';
+  }
+
+  let dernier = 0;
+  function boucle(t) {
+    if (document.body.dataset.ecran === 'jeu' && t - dernier > 90) {
+      Souvenirs.dessiner($('#souvenir'), partie.sceneDuSouvenir(), partie.vieDuSouvenir(), 'aurore', calme ? 0 : t / 1000);
+      dernier = t;
+    }
+    requestAnimationFrame(boucle);
+  }
+
+  function aller(ecran) {
+    document.body.classList.remove('rapport-ouvert');
+    if (ecran === 'jeu') document.body.classList.add('ouverture');
+    document.body.dataset.ecran = ecran;
+    if (ecran === 'jeu') {
+      placer();
+      requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove('ouverture')));
+    }
+  }
+
+  partie = Partie.creer(afficher);
+  afficher(partie);
+  $('#rappeler').onclick = () => partie.rappeler();
+  $('#cycle').onclick = () => partie.corroder();
+  $('#reveil').onclick = () => aller('jeu');
+  $('#rejouer').onclick = () => aller('titre');
+  $('#ouvrir-rapport').onclick = () => document.body.classList.add('rapport-ouvert');
+  $('#fermer-rapport').onclick = () => document.body.classList.remove('rapport-ouvert');
+  addEventListener('keydown', (e) => e.key === 'Escape' && document.body.classList.remove('rapport-ouvert'));
+  const ordre = ['titre', 'jeu', 'fin'];
+  $('#basculer').onclick = () => aller(ordre[(ordre.indexOf(document.body.dataset.ecran) + 1) % 3]);
+  addEventListener('resize', placer);
+  const depart = location.hash.slice(1);
+  if (ordre.includes(depart)) aller(depart);
+  requestAnimationFrame(boucle);
+})();
+</script>
+</body>
+</html>

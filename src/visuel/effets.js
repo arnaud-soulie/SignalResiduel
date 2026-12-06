@@ -1,11 +1,11 @@
-// La couche d'effets (canvas 2D #fx, au-dessus du jeu) : MNÉMÉ en nuage de lumière, étincelles,
-// éclats des mots morts, faisceaux. Contient aussi la boucle d'animation, qui dessine le fond à chaque image.
+// La couche d'effets (canvas 2D #fx, au-dessus du jeu) : étincelles, éclats des mots morts, faisceaux.
+// La boucle d'animation transmet aussi l'ambiance à la page (variables CSS --energie, --soi, --eclat ;
+// classe « parle » sur body) : le décor et l'iris de MNÉMÉ s'en servent.
 import { $ } from '../utilitaires.js';
 import { ambiance } from '../etat.js';
-import { dessinerFond, initialiserFond, redimensionnerFond } from './fond.js';
+import { installerSouvenir } from './souvenir.js';
 
-let cx, largeur, hauteur, dpr, gdpr;
-const particules = [];
+let cx, largeur, hauteur, dpr;
 const eclats = [];
 const poussiere = [];
 const faisceaux = [];
@@ -16,46 +16,40 @@ let energieLisse = 1;
 function redimensionner() {
   const fx = $('#fx');
   dpr = Math.min(2, devicePixelRatio || 1);
-  gdpr = Math.min(1.5, devicePixelRatio || 1);
   largeur = innerWidth;
   hauteur = innerHeight;
   fx.width = largeur * dpr;
   fx.height = hauteur * dpr;
   cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  redimensionnerFond(largeur, hauteur, gdpr);
 }
 
-/** Lance le fond et la boucle d'animation. */
+/** Lance la boucle d'animation et le souvenir de l'iris. */
 export function installerVisuel() {
-  initialiserFond();
   cx = $('#fx').getContext('2d');
   new ResizeObserver(redimensionner).observe(document.body);
   redimensionner();
-  for (let i = 0; i < 520; i++)
-    particules.push({
-      a: Math.random() * 6.283,
-      r: Math.pow(Math.random(), 0.55),
-      s: (0.2 + Math.random() * 0.6) * (Math.random() < 0.5 ? -1 : 1),
-      z: Math.random(),
-      k: Math.random(),
-      e: Math.random() * 6.283,
-    });
+  installerSouvenir();
   requestAnimationFrame(image);
 }
 
 /** Nouvelle partie : MNÉMÉ redevient entière tout de suite. */
 export function reinitialiserVisuel() {
   soiLisse = 1;
+  ambiance.souvenir = null;
 }
 
-/** Centre et rayon du nuage de MNÉMÉ, au-dessus de sa parole. */
+/** Centre et rayon de l'iris de MNÉMÉ. */
 export function centreDuCoeur() {
-  const r = $('#core').getBoundingClientRect();
-  return {
-    x: r.left + r.width / 2,
-    y: r.top + Math.max(64, r.height * 0.34),
-    R: Math.min(r.width * 0.4, Math.max(56, r.height * 0.32), 170),
-  };
+  const r = $('#iris').getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2, R: r.width / 2 };
+}
+
+/** Écrit une variable CSS sur body, seulement si elle a assez changé (pour ne pas recalculer la page à chaque image). */
+const variables = {};
+function variable(nom, valeur) {
+  if (Math.abs((variables[nom] ?? -1) - valeur) < 0.01) return;
+  variables[nom] = valeur;
+  document.body.style.setProperty(nom, valeur.toFixed(2));
 }
 
 /** Une étincelle en (x, y). couleur : 'r,g,b'. */
@@ -111,7 +105,7 @@ export function briserMot(mot, rect, cibles) {
 export function lancerFaisceaux(listes) {
   const c = centreDuCoeur();
   const n = listes.length;
-  const couleurs = ['255,207,138', '159,231,245', '240,170,150', '200,190,255'];
+  const couleurs = ['109,255,184', '47,216,210', '255,92,192', '238,252,255'];
   listes.forEach((words, i) =>
     faisceaux.push({
       x: c.x,
@@ -126,55 +120,16 @@ export function lancerFaisceaux(listes) {
 }
 
 function image(ms) {
-  const t = ms / 1000;
   ambiance.eclat *= 0.985;
   soiLisse += (ambiance.soi - soiLisse) * 0.02;
   energieLisse += (ambiance.energie - energieLisse) * 0.01;
-  dessinerFond({
-    t,
-    tempete: ambiance.tempete,
-    eclat: ambiance.eclat,
-    energie: energieLisse,
-    glace: ambiance.decor === 'glace',
-    largeur,
-    hauteur,
-    densite: gdpr,
-  });
+  variable('--energie', energieLisse);
+  variable('--soi', soiLisse);
+  variable('--eclat', ambiance.eclat);
+  document.body.classList.toggle('parle', ambiance.parle > 0);
 
   cx.clearRect(0, 0, largeur, hauteur);
-  const C = centreDuCoeur();
-  const jit = Math.min(ambiance.tempete, 1.2);
-  const parle = ambiance.parle;
   cx.globalCompositeOperation = 'lighter';
-
-  // Halo de MNÉMÉ
-  const hg = cx.createRadialGradient(C.x, C.y, 0, C.x, C.y, C.R * 1.3);
-  hg.addColorStop(0, `rgba(255,200,130,${(0.22 * soiLisse + (parle ? 0.08 : 0)) * (0.4 + 0.6 * energieLisse)})`);
-  hg.addColorStop(1, 'rgba(255,200,130,0)');
-  cx.fillStyle = hg;
-  cx.fillRect(C.x - C.R * 1.4, C.y - C.R * 1.4, C.R * 2.8, C.R * 2.8);
-
-  // MNÉMÉ : un nuage de particules ; moins il reste de souvenirs, moins il y en a.
-  const N = Math.round(particules.length * soiLisse);
-  const amp = 1 + (parle ? 0.08 * Math.sin(t * 16) : 0);
-  for (let i = 0; i < N; i++) {
-    const p = particules[i];
-    p.a += p.s * 0.003 * (1 + jit * 0.6);
-    const tw = Math.sin(t * 1.1 + p.k * 9) * 0.08;
-    const rr = C.R * p.r * amp * (1 + tw);
-    let x = C.x + Math.cos(p.a) * rr;
-    let y = C.y + Math.sin(p.a) * rr * 0.58 + Math.sin(t * 0.8 + p.e) * 5 * p.r;
-    if (p.k < jit * 0.18) {
-      x += (Math.random() - 0.5) * 14 * jit;
-      y += (Math.random() - 0.5) * 4 * jit;
-    }
-    const al =
-      Math.min(1, (0.3 + 0.85 * (1 - p.r)) * (0.6 + 0.4 * Math.sin(t * 2.3 + p.e))) * (0.35 + 0.65 * energieLisse);
-    cx.fillStyle =
-      p.k < jit * 0.08 ? `rgba(194,85,63,${al})` : `rgba(255,${(200 + p.z * 40) | 0},${(140 + p.z * 80) | 0},${al})`;
-    const s = 0.9 + p.z * 1.8;
-    cx.fillRect(x, y, s, s);
-  }
 
   // Étincelles
   for (let i = poussiere.length - 1; i >= 0; i--) {
@@ -223,14 +178,14 @@ function image(ms) {
         vy: (Math.random() - 0.5) * 0.6,
         l: 0.7 * al,
         d: 0.03,
-        col: s.tx !== null ? '194,85,63' : '255,207,138',
+        col: s.tx !== null ? '255,92,192' : '109,255,184',
       });
     cx.save();
     cx.translate(s.x, s.y);
     cx.rotate(s.r);
     cx.globalAlpha = Math.max(0, al);
-    cx.fillStyle = s.tx !== null ? '#e0745c' : '#ffd9a0';
-    cx.font = '500 20px "Cormorant Garamond",serif';
+    cx.fillStyle = s.tx !== null ? '#ff5cc0' : '#b8ffd9';
+    cx.font = 'italic 400 22px "Newsreader",serif';
     cx.fillText(s.ch, 0, 0);
     cx.restore();
     if (p >= 1) eclats.splice(i, 1);
@@ -238,7 +193,7 @@ function image(ms) {
 
   // Faisceaux
   cx.globalAlpha = 1;
-  cx.font = '500 18px "Cormorant Garamond",serif';
+  cx.font = 'italic 400 20px "Newsreader",serif';
   for (let i = faisceaux.length - 1; i >= 0; i--) {
     const b = faisceaux[i];
     b.t += 1 / 240;

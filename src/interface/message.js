@@ -1,8 +1,9 @@
-// Le message de la Terre (bandeau du haut) : écrit en glyphes, décodé ligne par ligne (tag # decode: N).
-// Les mots-clés morts y restent corrompus, en rouille.
+// Le rapport (volet #msg, nœud message_terrien de l'Ink) : écrit en glyphes, décodé ligne par ligne
+// (tag # decode: N) ; le volet s'ouvre pour qu'on le voie. Les mots-clés morts y restent corrompus, en rose.
 import { $, attendre } from '../utilitaires.js';
 import { etat } from '../etat.js';
 import { glyphe } from './glyphes.js';
+import { ouvrirRapport } from './rapport.js';
 import { cliquetis } from '../son/son.js';
 
 /** Construit le message, entièrement en glyphes. */
@@ -43,6 +44,7 @@ export async function decoder(i) {
   const p = lignes.children[i];
   if (!p) return;
   p.classList.add('on');
+  ouvrirRapport();
   const M = $('#msg');
   M.scrollTop = Math.max(0, p.offsetTop - M.offsetTop - 24);
   const cs = [...p.querySelectorAll('.c')];

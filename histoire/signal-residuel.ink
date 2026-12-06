@@ -6,7 +6,7 @@
 //
 //  Aide-mémoire (le guide complet, en langage clair : docs/03-guide-edition-texte.md)
 //    Une ligne de texte simple = une réplique de MNÉMÉ.
-//    [Aube]           un des onze mots : en or s’il vit, illisible s’il est éteint
+//    [Aube]           un des onze mots : en vert s’il vit, illisible s’il est éteint
 //    [Aube/une voix]  si le mot est éteint, MNÉMÉ dit « une voix » à la place
 //    # narration      en fin de ligne : narration (petite police)
 //    # ajoute: a, b   en fin de ligne : ces mots apparaissent dans le nuage
@@ -45,6 +45,8 @@
 # horloge_avant: Coupure à 22:02 · il est
 # horloge_pic: 22:02 · coupure
 # horloge_calme: Mémoire vive éteinte
+# horloge_debut: 14:02
+# horloge_fin: 22:02
 # pitch: Thulé, un relais radio ancré dans un bloc de glace, à trois années-lumière de tout. Il y a deux heures, une cuve a cédé. Trois morts. Tu dormais.
 # pitch: MNÉMÉ, l’IA du relais, a tout vu. Ses souvenirs de l’après-midi ne sont écrits nulle part : à 22 h 02, faute d’énergie, ils s’éteignent.
 # regle: À chaque cycle, donne-lui un à trois mots. Un mot : elle te rend le souvenir. Deux : ce qui les relie. Un mot que tu ne demandes pas pâlit, puis se perd.

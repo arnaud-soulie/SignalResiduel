@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette B · Le givre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Direction B : le givre. Ici l'oubli n'est pas noir, il est blanc : les souvenirs se surexposent et gèlent.
+   Écran clair, froid, presque photographique. MNÉMÉ parle en très grand ; l'interface se fait oublier. */
+:root {
+  --neige: #eef3f4;
+  --glace: #b9d3da;
+  --glace-fonce: #6f97a3;
+  --encre: #0e1a22;
+  --sodium: #d9611f;
+  --brume: #8fa4ab;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--neige);
+  color: var(--encre);
+  font: 400 15px/1.5 'Hanken Grotesk', system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--sodium); outline-offset: 4px; }
+.ecran { display: none; position: relative; min-height: 100vh; overflow: hidden; }
+body[data-ecran='titre'] #titre, body[data-ecran='jeu'] #jeu { display: block; }
+
+/* L'image du souvenir : pleine largeur, elle se fond dans la neige */
+.image {
+  position: absolute; inset: 0 0 auto 0; height: 62vh;
+  -webkit-mask: linear-gradient(#000 45%, transparent 98%);
+          mask: linear-gradient(#000 45%, transparent 98%);
+}
+.image canvas { width: 100%; height: 100%; object-fit: cover; display: block; transition: filter .9s; }
+
+/* Jeu */
+.scene { position: relative; z-index: 1; min-height: 100vh; display: grid; grid-template-rows: auto 1fr auto auto; padding: 22px clamp(18px, 5vw, 64px) 26px; }
+.haut { display: flex; justify-content: space-between; align-items: baseline; color: var(--encre); }
+.haut .lieu { font-size: 13px; color: #2c3e47; background: rgba(238,243,244,.7); padding: 2px 8px; border-radius: 2px; }
+.horloge { font: 400 15px 'Hanken Grotesk'; color: #2c3e47; background: rgba(238,243,244,.7); padding: 2px 8px; }
+.horloge b { font: italic 400 28px/1 'Instrument Serif'; color: var(--encre); }
+.parole { align-self: end; max-width: 15em; margin: 26vh 0 0; font: 400 clamp(34px, 5.4vw, 68px)/1.02 'Instrument Serif', serif; letter-spacing: -0.01em; }
+.parole em { font-style: italic; color: var(--sodium); }
+.parole .mnemo { display: block; margin-top: 14px; font: 500 12px/1 'Hanken Grotesk'; color: var(--brume); letter-spacing: 0.02em; }
+
+/* Les mots, posés sur le givre. Plus un mot s'use, plus il gèle. */
+.givre { position: relative; height: clamp(190px, 26vh, 240px); margin: 18px 0 8px; }
+.mot { position: absolute; padding: 6px 4px; font: italic 400 30px/1 'Instrument Serif'; color: var(--encre); transition: filter .6s, opacity .6s, color .3s; }
+.mot.cle { font: 600 17px/1 'Hanken Grotesk'; letter-spacing: 0.01em; }
+.mot[data-vie='2'] { filter: blur(.6px); opacity: .8; }
+.mot[data-vie='1'] { filter: blur(2.4px); opacity: .55; color: var(--glace-fonce); }
+.mot[data-vie='0'] { filter: blur(.3px); opacity: .35; color: var(--glace-fonce); cursor: default; }
+.mot.pose { color: var(--sodium); filter: none; opacity: 1; }
+.mot.pose::after { content: ''; position: absolute; left: 4px; right: 4px; bottom: 0; height: 2px; background: var(--sodium); }
+.mot:hover:not([data-vie='0']) { filter: none; opacity: 1; }
+.mot sup { font: 500 10px 'Hanken Grotesk'; color: var(--brume); margin-left: 3px; font-style: normal; }
+
+/* Les trois lignes du rappel */
+.rappel { display: grid; grid-template-columns: repeat(3, minmax(0, 170px)) auto 1fr auto; gap: 18px; align-items: end; }
+.ligne { height: 44px; border-bottom: 1.5px solid var(--glace-fonce); font: italic 400 28px/44px 'Instrument Serif'; color: var(--sodium); padding-left: 2px; }
+.agir { font: 600 15px 'Hanken Grotesk'; padding: 12px 22px; background: var(--encre); color: var(--neige); border-radius: 999px; }
+.agir:disabled { background: transparent; color: var(--brume); box-shadow: inset 0 0 0 1.5px var(--glace); cursor: default; }
+.discret { font-size: 13px; color: #3e5560; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--glace); }
+
+/* Le rapport : un volet qui glisse depuis la droite */
+.volet { position: fixed; z-index: 5; top: 0; right: 0; height: 100%; width: min(420px, 92vw); background: #fbfdfd; box-shadow: -30px 0 60px rgba(14,26,34,.12); padding: 34px 30px; transform: translateX(105%); transition: transform .45s cubic-bezier(.2,.7,.2,1); }
+.volet.ouvert { transform: none; }
+.volet h2 { margin: 0 0 18px; font: italic 400 34px/1.1 'Instrument Serif'; }
+.volet p { margin: 0 0 12px; font-size: 15px; line-height: 1.55; max-width: 32em; }
+.volet .perdu { color: var(--glace-fonce); filter: blur(1.5px); }
+.volet .fermer { position: absolute; top: 18px; right: 20px; font-size: 13px; color: var(--brume); }
+
+/* Titre : le titre dégèle à l'ouverture */
+#titre .image { height: 100vh; -webkit-mask: linear-gradient(#000 30%, transparent 95%); mask: linear-gradient(#000 30%, transparent 95%); }
+.couverture { position: relative; z-index: 1; min-height: 100vh; display: grid; align-content: end; padding: 0 clamp(18px, 6vw, 80px) 9vh; }
+.couverture h1 { margin: 0; font: 400 clamp(64px, 13vw, 190px)/.86 'Instrument Serif'; letter-spacing: -0.03em; animation: degel 3.2s ease-out both; }
+.couverture h1 span { display: block; font-style: italic; padding-left: .5em; }
+.couverture p { max-width: 30em; font-size: 17px; line-height: 1.55; margin: 26px 0 30px; color: #2c3e47; }
+.couverture .agir { justify-self: start; font-size: 16px; padding: 15px 30px; }
+@keyframes degel { from { filter: blur(14px); opacity: .2; letter-spacing: .04em; } }
+
+.navmaquette { position: fixed; right: 10px; bottom: 10px; display: flex; gap: 6px; z-index: 9; }
+.navmaquette a, .navmaquette button { font: 500 11px 'Hanken Grotesk'; color: #3e5560; background: #ffffffcc; border: 1px solid var(--glace); padding: 5px 9px; border-radius: 999px; text-decoration: none; }
+
+@media (max-width: 720px) {
+  .image { height: 46vh; }
+  .parole { margin-top: 20vh; font-size: 34px; }
+  .givre { height: 230px; }
+  .mot { font-size: 26px; }
+  .rappel { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .agir { grid-column: span 2; }
+  .discret { grid-column: span 3; justify-self: start; }
+  .rappel .vide { display: none; }
+  .navmaquette { bottom: auto; top: 46px; }
+}
+@media (prefers-reduced-motion: reduce) { .couverture h1 { animation: none; } .volet { transition: none; } }
+</style>
+</head>
+<body data-ecran="titre">
+
+<section class="ecran" id="titre">
+  <div class="image"><canvas id="couv"></canvas></div>
+  <div class="couverture">
+    <h1>Signal <span>Résiduel</span></h1>
+    <p>Thulé, un relais radio ancré dans un bloc de glace, à trois années-lumière de tout. Il y a deux heures, une cuve a cédé. Trois morts. Tu dormais.</p>
+    <button class="agir" id="reveil">Se réveiller</button>
+  </div>
+</section>
+
+<section class="ecran" id="jeu">
+  <div class="image"><canvas id="souvenir" aria-label="Le souvenir rappelé"></canvas></div>
+  <div class="scene">
+    <div class="haut">
+      <span class="lieu">Thulé, relais 7</span>
+      <span class="horloge"><b id="heure">16:02</b> — tout s’efface à 22:02</span>
+    </div>
+    <p class="parole" aria-live="polite"><span id="replique"></span><span class="mnemo">MNÉMÉ</span></p>
+    <div class="givre" id="givre" aria-label="Les mots dont MNÉMÉ se souvient"></div>
+    <div class="rappel">
+      <div class="ligne" id="f0"></div><div class="ligne" id="f1"></div><div class="ligne" id="f2"></div>
+      <button class="agir" id="rappeler" disabled>Rappeler</button>
+      <span class="vide"></span>
+      <span>
+        <button class="discret" id="cycle">Laisser passer un cycle</button>&nbsp;&nbsp;
+        <button class="discret" id="ouvrir">Lire le rapport</button>
+      </span>
+    </div>
+  </div>
+</section>
+
+<aside class="volet" id="volet" aria-label="Le rapport">
+  <button class="fermer" id="fermer">Fermer</button>
+  <h2>Rapport à la Chaîne</h2>
+  <div id="rapport"></div>
+</aside>
+
+<nav class="navmaquette"><a href="index.html">Maquettes</a><button id="basculer">Titre / jeu</button></nav>
+
+<script src="commun/souvenirs.js"></script>
+<script src="commun/partie.js"></script>
+<script>
+(function () {
+  const $ = (s) => document.querySelector(s);
+  // Places des mots sur le givre, en pourcentage (largeur, hauteur).
+  const PLACES = [[4, 8], [22, 52], [40, 12], [58, 58], [74, 18], [8, 70], [32, 82], [86, 66]];
+
+  function afficher(p) {
+    const g = $('#givre');
+    g.innerHTML = '';
+    p.mots.forEach((m, i) => {
+      const b = document.createElement('button');
+      b.className = `mot ${m.type} ${p.tampon.includes(m.nom) ? 'pose' : ''}`;
+      b.dataset.vie = Math.max(0, m.vie);
+      b.style.left = PLACES[i][0] + '%';
+      b.style.top = PLACES[i][1] + '%';
+      b.innerHTML = m.vie <= 0 ? Partie.brouiller(m.nom) : m.nom + (m.permanent ? '' : `<sup>${m.vie}</sup>`);
+      b.disabled = m.vie <= 0;
+      b.setAttribute('aria-label', m.vie <= 0 ? 'mot perdu' : `${m.nom}, ${m.vie} sur 3`);
+      b.onclick = () => p.basculer(m.nom);
+      g.append(b);
+    });
+    for (let i = 0; i < 3; i++) $('#f' + i).textContent = p.tampon[i] || '';
+    $('#rappeler').disabled = !p.tampon.length;
+    $('#heure').textContent = p.heure;
+    const vivants = p.mots.filter((m) => m.vie > 0).map((m) => m.nom);
+    $('#replique').innerHTML = p.replique.replace(/[\p{L}’]+/gu, (w) => (vivants.includes(w) ? `<em>${w}</em>` : w));
+    $('#rapport').innerHTML = p.rapport.map((l) => `<p>${l}</p>`).join('') + '<p class="perdu">14 h 03 : la porte du sas 3 se ferme, sur ordre de…</p>';
+    Souvenirs.dessiner($('#souvenir'), p.sceneDuSouvenir(), p.vieDuSouvenir(), 'givre');
+  }
+
+  const partie = Partie.creer(afficher);
+  Souvenirs.dessiner($('#couv'), 'sas', 1.6, 'givre');
+  afficher(partie);
+  $('#rappeler').onclick = () => partie.rappeler();
+  $('#cycle').onclick = () => partie.corroder();
+  $('#ouvrir').onclick = () => $('#volet').classList.add('ouvert');
+  $('#fermer').onclick = () => $('#volet').classList.remove('ouvert');
+  $('#reveil').onclick = () => (document.body.dataset.ecran = 'jeu');
+  $('#basculer').onclick = () => (document.body.dataset.ecran = document.body.dataset.ecran === 'jeu' ? 'titre' : 'jeu');
+  if (location.hash === '#jeu') document.body.dataset.ecran = 'jeu';
+})();
+</script>
+</body>
+</html>

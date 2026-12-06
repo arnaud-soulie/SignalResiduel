@@ -2,9 +2,11 @@
 import { $ } from './utilitaires.js';
 import { ambiance, etat } from './etat.js';
 import { chargerHistoire } from './moteur/histoire.js';
-import { cacherErreur, habiller, montrerErreur } from './interface/ecrans.js';
+import { cacherErreur, changerEcran, habiller, montrerErreur } from './interface/ecrans.js';
 import { installerLexique } from './interface/lexique.js';
+import { installerOrbite } from './interface/orbite.js';
 import { installerParole } from './interface/parole.js';
+import { installerRapport } from './interface/rapport.js';
 import { jouer, reinitialiser } from './partie/deroule.js';
 import { demarrerSon, installerSon } from './son/son.js';
 import { installerVisuel } from './visuel/effets.js';
@@ -77,20 +79,25 @@ $('#errX').onclick = cacherErreur;
 $('#go').onclick = () => {
   if (!etat.histoire) return;
   $('#start').hidden = true;
+  changerEcran('jeu');
   demarrerSon();
   jouer().catch(erreurDePartie);
 };
 $('#again').onclick = () => {
   $('#end').hidden = true;
+  changerEcran('jeu');
   jouer().catch(erreurDePartie);
 };
 $('#back').onclick = () => {
   $('#end').hidden = true;
   $('#start').hidden = false;
+  changerEcran('titre');
 };
 
 installerParole();
 installerLexique();
+installerOrbite();
+installerRapport();
 installerSon();
 installerVisuel();
 demarrer();

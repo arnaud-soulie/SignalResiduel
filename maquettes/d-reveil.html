@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette D · La console réveillée</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600&family=Literata:ital,opsz,wght@1,7..72,300;1,7..72,400&display=swap" rel="stylesheet">
+<style>
+/* Direction D : la console, mais celle de MNÉMÉ. La station dort ; l'IA, elle, est réveillée et brûle ses
+   dernières heures. Nuit indigo, cyan pour ce qui tient, ambre pour ce qui faiblit, magenta pour ce qui casse.
+   La chose mémorable : le grand écran de souvenir en trichromie, et la réplique qui s'y inscrit en sous-titre. */
+:root {
+  --nuit: #0c0d2b;
+  --panneau: #15163d;
+  --trait: #2c2d66;
+  --cyan: #3ef0dd;
+  --magenta: #ff3d9a;
+  --ambre: #ffb547;
+  --ivoire: #fff3dc;
+  --brume: #8d8fc4;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  background:
+    radial-gradient(90% 60% at 80% -10%, #3a1a6e 0%, transparent 60%),
+    radial-gradient(70% 50% at 0% 110%, #0d4a5a 0%, transparent 60%),
+    var(--nuit);
+  background-attachment: fixed;
+  color: var(--ivoire);
+  font: 400 15px/1.5 'Chakra Petch', sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+.ecran { display: none; min-height: 100vh; }
+body[data-ecran='titre'] #titre, body[data-ecran='jeu'] #jeu { display: block; }
+
+.cadre { max-width: 1180px; margin: 0 auto; padding: 20px 22px 28px; }
+#jeu .cadre {
+  display: grid; gap: 16px;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  grid-template-areas: 'temps temps' 'ecran rapport' 'onde rapport' 'banque banque' 'tampon tampon';
+}
+
+/* Le temps : de l'heure actuelle à la coupure, une piste qui se consume */
+.temps { grid-area: temps; display: grid; grid-template-columns: auto 1fr auto auto; gap: 18px; align-items: center; }
+.heure { font: 600 30px/1 'Chakra Petch'; font-variant-numeric: tabular-nums; color: var(--cyan); text-shadow: 0 0 16px rgba(62,240,221,.55); }
+.coupure { font: 600 30px/1 'Chakra Petch'; color: var(--magenta); text-shadow: 0 0 16px rgba(255,61,154,.5); }
+.heure small, .coupure small { display: block; font: 500 11px/1.4 'Chakra Petch'; color: var(--brume); text-shadow: none; letter-spacing: .02em; }
+.piste { position: relative; height: 10px; border-radius: 10px; background: #1c1d4a; box-shadow: inset 0 0 0 1px var(--trait); overflow: hidden; }
+.piste i { position: absolute; inset: 0 auto 0 0; border-radius: 10px; background: linear-gradient(90deg, var(--cyan), var(--ambre) 60%, var(--magenta)); box-shadow: 0 0 14px rgba(255,61,154,.6); transition: width .6s; }
+.energie { display: flex; gap: 3px; align-items: center; padding-left: 8px; }
+.energie span { color: var(--brume); font-size: 11px; margin-right: 6px; }
+.energie i { width: 6px; height: 20px; border-radius: 2px; background: var(--cyan); box-shadow: 0 0 6px rgba(62,240,221,.6); }
+.energie i.off { background: #23245a; box-shadow: none; }
+
+/* Le grand écran : souvenir en trichromie, réplique en sous-titre */
+.ecran-souvenir { grid-area: ecran; position: relative; border-radius: 18px; overflow: hidden; background: #000; box-shadow: 0 0 0 1px var(--trait), 0 0 0 6px #0f1035, 0 0 0 7px #2a2b63, 0 30px 80px -30px rgba(194,45,143,.6); }
+.ecran-souvenir canvas { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; image-rendering: pixelated; }
+.ecran-souvenir::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, transparent 45%, rgba(8,8,30,.92) 100%); }
+.etiquette { position: absolute; top: 14px; left: 16px; z-index: 2; display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--ivoire); background: rgba(12,13,43,.7); padding: 4px 10px 4px 8px; border-radius: 20px; box-shadow: inset 0 0 0 1px var(--trait); }
+.etiquette .point { width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+.etiquette.faible .point { background: var(--ambre); box-shadow: 0 0 8px var(--ambre); }
+.etiquette.perdu .point { background: var(--magenta); box-shadow: 0 0 8px var(--magenta); }
+.replique { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; margin: 0; padding: 0 clamp(18px, 4vw, 44px) clamp(16px, 3vw, 30px); font: italic 300 clamp(20px, 2.6vw, 32px)/1.3 'Literata', serif; color: var(--ivoire); text-shadow: 0 2px 18px rgba(0,0,0,.8); max-width: 36em; }
+.replique b { font-weight: 400; color: var(--cyan); }
+
+.onde { grid-area: onde; }
+#oscillo { width: 100%; height: 46px; display: block; }
+
+/* Le rapport : la transcription officielle, en marge, sur verre */
+.rapport { grid-area: rapport; align-self: stretch; display: flex; flex-direction: column; gap: 10px; padding: 18px 18px 20px; border-radius: 18px; background: linear-gradient(180deg, rgba(62,240,221,.08), rgba(21,22,61,.6)); box-shadow: inset 0 0 0 1px var(--trait); }
+.rapport h2 { margin: 0; font: 600 14px/1.3 'Chakra Petch'; color: var(--cyan); }
+.rapport p { margin: 0; font-size: 13px; line-height: 1.55; color: #d8d9f5; }
+.rapport .trou { color: var(--magenta); opacity: .8; letter-spacing: .08em; }
+.rapport .scelle { margin-top: auto; font-size: 11px; color: var(--brume); }
+
+/* La banque de mémoire : capsules avec trois charges */
+.banque { grid-area: banque; }
+.consigne { margin: 0 0 8px; font-size: 12px; color: var(--brume); }
+.capsules { display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; }
+.capsule {
+  position: relative; display: grid; gap: 8px; justify-items: center; padding: 14px 6px 12px;
+  border-radius: 14px; background: linear-gradient(180deg, #1d1e52, #121338);
+  box-shadow: inset 0 0 0 1px var(--trait), 0 3px 0 #08091f;
+  transition: transform .1s, box-shadow .2s;
+}
+.capsule:hover { box-shadow: inset 0 0 0 1px var(--cyan), 0 3px 0 #08091f; }
+.capsule:active { transform: translateY(2px); }
+.capsule { min-width: 0; }
+.capsule .nom { max-width: 100%; overflow: hidden; white-space: nowrap; font-size: 15px; font-weight: 500; color: var(--ivoire); }
+.capsule.souvenir .nom { font: italic 400 18px/1.1 'Literata', serif; }
+.capsule .charges { display: flex; gap: 4px; }
+.capsule .charges i { width: 16px; height: 5px; border-radius: 3px; background: #2a2b63; }
+.capsule .charges i.on { background: var(--cyan); box-shadow: 0 0 8px rgba(62,240,221,.8); }
+.capsule.faible .charges i.on { background: var(--ambre); box-shadow: 0 0 8px var(--ambre); animation: clignote 1.2s steps(2) infinite; }
+.capsule.faible .nom { color: var(--ambre); }
+.capsule.mort { background: repeating-linear-gradient(135deg, #15163d 0 6px, #1a1440 6px 12px); box-shadow: inset 0 0 0 1px #4a1c4a; cursor: default; }
+.capsule.mort .nom { color: var(--magenta); letter-spacing: .04em; text-shadow: 2px 0 rgba(62,240,221,.6), -2px 0 rgba(255,61,154,.6); }
+.capsule.pose { background: linear-gradient(180deg, #3a1d5e, #1d1446); box-shadow: inset 0 0 0 2px var(--magenta), 0 0 24px -4px var(--magenta); }
+.capsule .fixe { position: absolute; top: 5px; right: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--ivoire); opacity: .5; }
+@keyframes clignote { 50% { opacity: .3; } }
+
+/* Le tampon et le rappel */
+.tampon { grid-area: tampon; display: grid; grid-template-columns: repeat(3, 1fr) auto auto; gap: 10px; }
+.fente { height: 52px; border-radius: 14px; display: grid; place-items: center; font-size: 15px; color: var(--ivoire); background: rgba(12,13,43,.6); box-shadow: inset 0 0 0 1px var(--trait); }
+.fente:empty::before { content: ''; width: 30%; height: 2px; border-radius: 2px; background: var(--trait); }
+.fente.pleine { box-shadow: inset 0 0 0 1px var(--magenta), inset 0 0 20px rgba(255,61,154,.2); }
+.rappeler { padding: 0 34px; border-radius: 14px; font-weight: 600; font-size: 16px; color: #1a0a24; background: linear-gradient(100deg, var(--magenta), var(--ambre)); box-shadow: 0 8px 30px -8px rgba(255,61,154,.8); }
+.rappeler:disabled { background: #22235a; color: #5d5f9a; box-shadow: none; cursor: default; }
+.cycle { padding: 0 18px; border-radius: 14px; color: var(--brume); font-size: 13px; box-shadow: inset 0 0 0 1px var(--trait); }
+
+/* Écran titre */
+#titre .cadre { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: 48px; }
+#titre .texte { display: grid; justify-items: start; gap: 30px; }
+.vision { position: relative; border-radius: 22px; overflow: hidden; box-shadow: 0 0 0 1px var(--trait), 0 0 0 7px #0f1035, 0 0 0 8px #2a2b63, 0 40px 120px -30px rgba(194,45,143,.8); transform: perspective(1400px) rotateY(-9deg); }
+.vision canvas { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; image-rendering: pixelated; }
+#titre h1 { margin: 0; font: 600 clamp(44px, 9vw, 112px)/.92 'Chakra Petch'; letter-spacing: -.02em; background: linear-gradient(100deg, var(--cyan) 10%, var(--ivoire) 45%, var(--ambre) 70%, var(--magenta)); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 30px rgba(255,61,154,.35)); }
+#titre p { margin: 0; max-width: 30em; font: italic 300 clamp(18px, 2.2vw, 22px)/1.5 'Literata', serif; color: #e6e3f7; }
+#titre .compte { display: flex; gap: 26px; align-items: baseline; }
+.reveil { padding: 16px 34px; border-radius: 40px; font-weight: 600; font-size: 17px; color: #1a0a24; background: linear-gradient(100deg, var(--cyan), var(--ambre)); box-shadow: 0 10px 40px -10px rgba(62,240,221,.8); }
+
+.navmaquette { position: fixed; right: 10px; bottom: 10px; display: flex; gap: 6px; z-index: 9; }
+.navmaquette a, .navmaquette button { font: 500 11px 'Chakra Petch'; color: var(--brume); background: rgba(12,13,43,.85); box-shadow: inset 0 0 0 1px var(--trait); padding: 5px 9px; border-radius: 8px; text-decoration: none; }
+
+@media (max-width: 900px) {
+  #jeu .cadre { grid-template-columns: 1fr; grid-template-areas: 'temps' 'ecran' 'onde' 'banque' 'tampon' 'rapport'; padding: 14px 12px 24px; gap: 12px; }
+  .temps { grid-template-columns: auto 1fr auto; gap: 10px 12px; }
+  .energie { grid-column: 1 / -1; padding: 0; }
+  .heure, .coupure { font-size: 24px; }
+  .ecran-souvenir canvas { aspect-ratio: 4 / 3; }
+  .capsules { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .tampon { grid-template-columns: repeat(3, 1fr); }
+  .rappeler { grid-column: span 2; height: 52px; }
+  .capsule .nom { font-size: 13px; }
+  .capsule.souvenir .nom { font-size: 16px; }
+  .capsule .charges i { width: 12px; }
+  #titre .cadre { grid-template-columns: 1fr; gap: 26px; padding-top: 56px; }
+  #titre .vision { order: -1; transform: none; }
+  #titre .vision canvas { aspect-ratio: 16 / 10; }
+}
+@media (prefers-reduced-motion: reduce) { .capsule.faible .charges i.on { animation: none; } .piste i { transition: none; } }
+</style>
+</head>
+<body data-ecran="titre">
+
+<section class="ecran" id="titre">
+  <div class="cadre">
+    <div class="texte">
+    <div class="compte">
+      <div class="heure"><small>il est</small>16:02</div>
+      <div class="coupure"><small>coupure de MNÉMÉ</small>22:02</div>
+    </div>
+    <h1>Signal<br>Résiduel</h1>
+    <p>Il y a deux heures, une cuve a cédé. Trois morts. Tu dormais. MNÉMÉ a tout vu, et à 22 h 02 elle aura tout oublié.</p>
+    <button class="reveil" id="reveil">Se réveiller</button>
+    </div>
+    <div class="vision" aria-hidden="true"><canvas id="vision"></canvas></div>
+  </div>
+</section>
+
+<section class="ecran" id="jeu">
+  <div class="cadre">
+    <header class="temps">
+      <div class="heure"><small>il est</small><span id="heure">16:02</span></div>
+      <div class="piste" aria-hidden="true"><i id="piste"></i></div>
+      <div class="coupure"><small>coupure</small>22:02</div>
+      <div class="energie" id="energie" aria-label="Énergie restante"><span>énergie</span></div>
+    </header>
+
+    <div class="ecran-souvenir">
+      <canvas id="souvenir" aria-label="Le souvenir rappelé"></canvas>
+      <div class="etiquette" id="etiquette"><span class="point"></span><span id="legende"></span></div>
+      <p class="replique" id="replique" aria-live="polite"></p>
+    </div>
+
+    <div class="onde"><canvas id="oscillo" aria-hidden="true"></canvas></div>
+
+    <aside class="rapport">
+      <h2>Rapport à la Chaîne</h2>
+      <div id="rapport"></div>
+      <p class="scelle">Scellé au dernier cycle. Ce qui n’y est pas écrit sera perdu.</p>
+    </aside>
+
+    <div class="banque">
+      <p class="consigne">Ce dont MNÉMÉ se souvient encore. Touche un mot pour le poser, jusqu’à trois.</p>
+      <div class="capsules" id="capsules"></div>
+    </div>
+
+    <div class="tampon">
+      <div class="fente" id="f0"></div><div class="fente" id="f1"></div><div class="fente" id="f2"></div>
+      <button class="rappeler" id="rappeler" disabled>Rappeler</button>
+      <button class="cycle" id="cycle">Laisser passer un cycle</button>
+    </div>
+  </div>
+</section>
+
+<nav class="navmaquette"><a href="index.html">Maquettes</a><button id="basculer">Titre / jeu</button></nav>
+
+<script src="commun/images-souvenirs.js"></script>
+<script src="commun/souvenirs.js"></script>
+<script src="commun/partie.js"></script>
+<script>
+(function () {
+  const $ = (s) => document.querySelector(s);
+  const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let partie;
+
+  function capsules(p) {
+    const ul = $('#capsules');
+    ul.innerHTML = '';
+    for (const m of p.mots) {
+      const b = document.createElement('button');
+      const etat = m.vie <= 0 ? 'mort' : m.vie === 1 ? 'faible' : '';
+      b.className = `capsule ${m.type} ${etat} ${p.tampon.includes(m.nom) ? 'pose' : ''}`;
+      b.disabled = m.vie <= 0;
+      const nom = m.vie <= 0 ? Partie.brouiller(m.nom) : m.nom;
+      const charges = [1, 2, 3].map((i) => `<i class="${i <= m.vie ? 'on' : ''}"></i>`).join('');
+      b.innerHTML = `${m.permanent ? '<span class="fixe" title="Ne s’use pas"></span>' : ''}<span class="nom">${nom}</span><span class="charges">${charges}</span>`;
+      b.setAttribute('aria-label', m.vie <= 0 ? 'mot perdu' : `${m.nom}, ${m.vie} sur 3${m.permanent ? ', ne s’use pas' : ''}`);
+      b.onclick = () => p.basculer(m.nom);
+      ul.append(b);
+    }
+  }
+
+  function minutes(h) {
+    const [a, b] = h.split(':').map(Number);
+    return a * 60 + b;
+  }
+
+  function afficher(p) {
+    capsules(p);
+    for (let i = 0; i < 3; i++) {
+      const f = $('#f' + i);
+      f.textContent = p.tampon[i] || '';
+      f.classList.toggle('pleine', !!p.tampon[i]);
+    }
+    $('#rappeler').disabled = !p.tampon.length;
+    $('#heure').textContent = p.heure;
+    const debut = minutes('14:02'), fin = minutes('22:02');
+    $('#piste').style.width = `${Math.min(100, ((minutes(p.heure) - debut) / (fin - debut)) * 100)}%`;
+    const e = $('#energie');
+    e.querySelectorAll('i').forEach((i) => i.remove());
+    const reste = Math.max(1, 10 - p.cycle);
+    for (let i = 0; i < 10; i++) e.insertAdjacentHTML('beforeend', `<i class="${i < reste ? '' : 'off'}"></i>`);
+    const mots = p.mots.filter((m) => m.vie > 0).map((m) => m.nom);
+    $('#replique').innerHTML = p.replique.replace(/[\p{L}’]+/gu, (w) => (mots.includes(w) ? `<b>${w}</b>` : w));
+    const vie = p.vieDuSouvenir();
+    $('#legende').textContent = `${p.motDuSouvenir}, ${vie} sur 3`;
+    $('#etiquette').className = `etiquette ${vie <= 0 ? 'perdu' : vie === 1 ? 'faible' : ''}`;
+    $('#rapport').innerHTML = p.rapport.map((l) => `<p>${l}</p>`).join('') + '<p class="trou">14 h 03 : ⌁⌇⍊⍑ ⎍⏃⏚, ⏃⌰ ⍀⌿⌁⌇.</p>';
+  }
+
+  function souvenir(t) {
+    if (partie) Souvenirs.dessiner($('#souvenir'), partie.sceneDuSouvenir(), partie.vieDuSouvenir(), 'reveil', t / 1000);
+  }
+
+  // L'onde : la voix de MNÉMÉ, en dégradé ; elle s'amenuise avec l'énergie.
+  const osc = $('#oscillo');
+  function oscillo(t) {
+    const c = osc.getContext('2d');
+    const w = (osc.width = osc.clientWidth * devicePixelRatio);
+    const h = (osc.height = osc.clientHeight * devicePixelRatio);
+    const g = c.createLinearGradient(0, 0, w, 0);
+    g.addColorStop(0, '#3ef0dd');
+    g.addColorStop(0.55, '#ffb547');
+    g.addColorStop(1, '#ff3d9a');
+    c.strokeStyle = g;
+    c.shadowColor = '#ff3d9a';
+    c.shadowBlur = 10;
+    c.lineWidth = 2 * devicePixelRatio;
+    const amp = partie ? Math.max(0.15, 1 - partie.cycle / 10) : 1;
+    for (const [phase, alpha] of [[0, 1], [1.7, 0.35]]) {
+      c.globalAlpha = alpha;
+      c.beginPath();
+      for (let x = 0; x < w; x += 2) {
+        const k = x / w;
+        const y = h / 2 + Math.sin(k * 38 + t / 170 + phase) * Math.sin(k * 6 - t / 950) * h * 0.4 * amp * Math.sin(k * Math.PI);
+        x ? c.lineTo(x, y) : c.moveTo(x, y);
+      }
+      c.stroke();
+    }
+    c.globalAlpha = 1;
+  }
+
+  let dernier = 0;
+  function boucle(t) {
+    if (document.body.dataset.ecran === 'titre' && t - dernier > 120) {
+      Souvenirs.dessiner($('#vision'), 'sas', 2, 'reveil', calme ? 0 : t / 1000);
+      dernier = t;
+    }
+    if (document.body.dataset.ecran === 'jeu') {
+      oscillo(calme ? 0 : t);
+      if (t - dernier > 120) { souvenir(calme ? 0 : t); dernier = t; }
+    }
+    requestAnimationFrame(boucle);
+  }
+
+  partie = Partie.creer(afficher);
+  afficher(partie);
+  $('#rappeler').onclick = () => partie.rappeler();
+  $('#cycle').onclick = () => partie.corroder();
+  $('#reveil').onclick = () => (document.body.dataset.ecran = 'jeu');
+  $('#basculer').onclick = () => (document.body.dataset.ecran = document.body.dataset.ecran === 'jeu' ? 'titre' : 'jeu');
+  if (location.hash === '#jeu') document.body.dataset.ecran = 'jeu';
+  requestAnimationFrame(boucle);
+})();
+</script>
+</body>
+</html>

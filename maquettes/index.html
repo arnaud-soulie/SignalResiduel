@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signal Résiduel · directions visuelles</title>
+<style>
+/* Page de choix entre les maquettes : volontairement neutre, pour ne favoriser aucune direction. */
+body { margin: 0; background: #e7e7e4; color: #1e1e1e; font: 16px/1.55 system-ui, sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 48px 22px 60px; }
+h1 { font-size: 26px; margin: 0 0 8px; }
+.intro { max-width: 40em; color: #444; margin: 0 0 32px; }
+a.choix { display: grid; grid-template-columns: 140px 1fr; gap: 22px; align-items: center; padding: 18px; margin-bottom: 14px; background: #fff; color: inherit; text-decoration: none; border-radius: 6px; border: 1px solid #d3d3cf; }
+a.choix:hover, a.choix:focus-visible { border-color: #1e1e1e; outline: none; }
+.vignette { height: 92px; border-radius: 4px; }
+.a { background: linear-gradient(180deg, #26323a, #1b242b); box-shadow: inset 0 0 0 10px #1b242b, inset 0 0 0 30px #070605, inset 0 -18px 30px #ffb03f55; }
+.b { background: linear-gradient(180deg, #9aa7ab, #eef3f4 70%); }
+.d { background: radial-gradient(60% 80% at 70% 30%, #c22d8f, transparent 70%), linear-gradient(120deg, #3ef0dd 0 8%, #0c0d2b 8% 92%, #ff3d9a 92%); }
+.e { background: radial-gradient(circle at 50% 55%, #0c0d2b 0 22%, #6dffb8 23% 25%, transparent 26%), radial-gradient(70% 60% at 30% 0%, #6dffb8aa, transparent 70%), radial-gradient(60% 60% at 80% 10%, #ff5cc0aa, transparent 70%), #070a24; }
+h2.groupe { font-size: 14px; color: #666; margin: 34px 0 12px; font-weight: 500; }
+.c { background: #dfe3da; box-shadow: inset 0 -14px 0 #1c2234, inset 0 -18px 0 #dfe3da, inset -50px 0 0 #dfe3da, inset -52px 0 0 #c25a5a; }
+h2 { margin: 0 0 4px; font-size: 19px; }
+p { margin: 0; color: #444; }
+.essai { margin-top: 30px; font-size: 14px; color: #555; max-width: 42em; }
+@media (max-width: 560px) { a.choix { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Signal Résiduel : directions visuelles</h1>
+  <p class="intro">Plusieurs façons d’habiller le même moment de jeu, avec le vrai texte et une partie miniature. Les souvenirs sont des images générées en local (FastSD CPU, modèle FLUX), puis colorées et abîmées par chaque direction selon l’usure du mot.</p>
+
+  <h2 class="groupe">Nouvelles propositions, en couleur</h2>
+  <a class="choix" href="d-reveil.html"><div class="vignette d"></div><div><h2>D. La console réveillée</h2><p>Le pupitre, mais celui de MNÉMÉ : nuit indigo, cyan pour ce qui tient, ambre pour ce qui faiblit, magenta pour ce qui casse. Le souvenir occupe un grand écran en trichromie et la réplique s’y inscrit en sous-titre ; quand le mot s’use, les couleurs se dédoublent et l’image se déchire. Une piste lumineuse se consume de 16 h 02 jusqu’à la coupure.</p></div></a>
+
+  <a class="choix" href="e-aurore.html"><div class="vignette e"></div><div><h2>E. Aurore</h2><p>Thulé, un relais pris dans la glace d’une lune, sous une planète à anneaux. Pendant la partie, on est dans le noyau de MNÉMÉ, et l’écran se lit de haut en bas : en haut, l’heure qui file vers 22:02 ; au centre, l’iris, où le souvenir remonte en couleur puis se dissout à mesure qu’il s’use, avec les mots en orbite ; en bas, la réplique et les gestes. Le rapport s’ouvre sur le côté. Une image de fin, le faisceau vers la Terre.</p></div></a>
+
+  <h2 class="groupe">Premières propositions</h2>
+
+  <a class="choix" href="a-console.html"><div class="vignette a"></div><div><h2>A. La console</h2><p>On joue sur le pupitre du relais : acier froid, phosphore ambre, voyants. Chaque mot est une cellule de mémoire avec trois voyants ; le rapport sort d’un téléimprimeur ; le souvenir passe sur un vieux moniteur qui se brouille.</p></div></a>
+
+  <a class="choix" href="b-givre.html"><div class="vignette b"></div><div><h2>B. Le givre</h2><p>L’oubli n’est pas noir, il est blanc. Écran clair et froid, presque photographique. Le souvenir occupe tout le haut de l’écran et se surexpose en s’usant ; les mots gèlent et deviennent flous ; MNÉMÉ parle en très grand.</p></div></a>
+
+  <a class="choix" href="c-dossier.html"><div class="vignette c"></div><div><h2>C. Le dossier</h2><p>L’écran est le rapport d’accident lui-même, un formulaire qui se remplit. MNÉMÉ témoigne dans la marge, au crayon bleu ; les souvenirs sont des tirages photocopiés agrafés au dossier qui pâlissent ; rappeler, c’est donner un coup de tampon.</p></div></a>
+
+  <p class="essai">À essayer dans chaque maquette : touche un ou plusieurs mots, puis « Rappeler » ; ou bien « Laisser passer un cycle » pour voir les mots et le souvenir s’user. Le bouton « Titre / jeu », en bas à droite, passe d’un écran à l’autre.</p>
+</main>
+</body>
+</html>
