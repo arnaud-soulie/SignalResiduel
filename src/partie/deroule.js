@@ -2,18 +2,26 @@
 // C'est le chef d'orchestre : il appelle l'interface, le visuel et le son, mais ne dessine rien lui-même.
 //
 // Tags reconnus (détail dans docs/contrat-ink.md) :
-//   narration, archive: source, voix: Nom, usine, radio: source, terre, ajoute: a, b, relu: a, b,
-//   gain_surcharge: N, decode: N, horloge: 05:20|pic|calme, tempete: 0.5, energie: 0.4,
-//   consigne: texte, faisceaux, faisceau: a, b (un par faisceau), fin: Titre, resume: texte,
+//   narration, archive: source, memoire: repère, voix: Nom, usine, radio: source, terre, hesitation,
+//   temp: N, ajoute: a, b, relu: a, b, gain_surcharge: N, decode: N, horloge: 05:20|pic|calme,
+//   tempete: 0.5, energie: 0.4, consigne: texte, faisceaux, faisceau: a, b, fin: Titre, resume: texte,
 //   recap_titre: … et recap: … (blocs de l'écran final ; @message = le rapport avec ses mentions [délesté])
-// Choix réservés : « tampon » (le joueur relit des mots) et « corrosion » (les mots non relus s'abîment).
+// Choix réservés : « tampon » (le joueur consulte des secteurs) et « corrosion » (les secteurs inactifs se délèstent).
 import { $, attendre } from '../utilitaires.js';
 import { ambiance, etat } from '../etat.js';
 import { creerMemoire } from '../moteur/memoire.js';
-import { enComposition, signalerFaibles } from '../moteur/histoire.js';
+import { enComposition, evaluer, signalerFaibles } from '../moteur/histoire.js';
 import { decouperListe, lireTags, normaliser } from '../moteur/texte.js';
-import { afficherFin, montrerErreur, reglerHorloge } from '../interface/ecrans.js';
-import { noterChoix, noterCycle, noterLigne, noterRappel, reinitialiserJournal } from '../interface/journal.js';
+import { enregistrerPartie } from '../interface/archives.js';
+import { afficherFin, montrerErreur, reglerHorloge, reglerTemperature } from '../interface/ecrans.js';
+import {
+  noterChoix,
+  noterCycle,
+  noterLigne,
+  noterRappel,
+  rafraichirEnquete,
+  reinitialiserJournal,
+} from '../interface/journal.js';
 import {
   afficherTampon,
   ajouterMot,
@@ -30,7 +38,7 @@ import { dessinerAnneau } from '../interface/orbite.js';
 import { afficherPlan, ouverturePassee, quitterOuverture, reinitialiserOuverture } from '../interface/ouverture.js';
 import { fermerRapport } from '../interface/rapport.js';
 import { attendreToucher, choisir, taper } from '../interface/parole.js';
-import { grondement, ton } from '../son/son.js';
+import { arreterBalise, demarrerBalise, grondement, passerEnModeUsine, reglerAmbianceSonore, ton } from '../son/son.js';
 import { lancerFaisceaux, reinitialiserVisuel } from '../visuel/effets.js';
 import { aUnSouvenir } from '../visuel/souvenir.js';
 
@@ -59,15 +67,20 @@ export function reinitialiser() {
   etat.calme = false;
   etat.consigne = '';
   ambiance.energie = 1;
+  ambiance.froid = 0;
   ambiance.tempete = ambiance.decor === 'glace' ? 0 : 0.1;
   ambiance.soi = 1;
   ambiance.vieMax = h.vieRelu;
+  passerEnModeUsine(false);
+  arreterBalise();
+  reglerAmbianceSonore(1);
+  reglerTemperature(null);
   reinitialiserVisuel();
   reinitialiserOuverture();
   dessinerAnneau(1);
   fermerRapport();
   reinitialiserJournal();
-  document.body.classList.remove('mode-usine');
+  document.body.classList.remove('mode-usine', 'condamnation', 'hesite');
   $('#you').textContent = '';
   const spk = $('#speaker');
   if (spk) {
@@ -89,6 +102,7 @@ export async function jouer() {
   let fin = '';
   let resume = '';
   let derniersRelus = [];
+  let piecesScellees = [];
   const recap = [];
 
   while (true) {
@@ -104,7 +118,10 @@ export async function jouer() {
           reglerHorloge(v);
           noterCycle(v);
           etat.picMaintenant = v === 'pic';
+          if (v === 'pic') demarrerBalise();
           if (v === 'calme') etat.calme = true;
+        } else if (k === 'temp') {
+          reglerTemperature(+v);
         } else if (k === 'tempete') {
           ambiance.tempete = +v || 0;
           ambiance.eclat = 1;
@@ -112,6 +129,8 @@ export async function jouer() {
         } else if (k === 'energie') {
           ambiance.energie = Math.max(0, Math.min(1, +v));
           dessinerAnneau(ambiance.energie);
+          reglerAmbianceSonore(ambiance.energie);
+          if (ambiance.energie >= 0.7) arreterBalise();
         } else if (k === 'consigne') etat.consigne = v;
         else if (k === 'fin') fin = v;
         else if (k === 'resume') resume = v;
@@ -139,6 +158,9 @@ export async function jouer() {
         else if (a('archive')) {
           mode = 'archive';
           orateur = valeur('archive');
+        } else if (a('memoire')) {
+          mode = 'memoire';
+          orateur = valeur('memoire');
         } else if (a('voix')) {
           mode = 'voix';
           orateur = valeur('voix');
@@ -151,7 +173,7 @@ export async function jouer() {
         } else {
           orateur = etat.histoire.habillage.orateurDefaut || 'MNÉMÉ';
         }
-        await taper(texte, mode, orateur);
+        await taper(texte, mode, orateur, a('hesitation'));
         noterLigne(texte, mode, orateur);
       }
 
@@ -174,10 +196,11 @@ export async function jouer() {
           ]);
         }
       }
+      rafraichirEnquete();
       const listes = T.filter((t) => t[0] === 'faisceau').map((t) => decouperListe(t[1]));
       if (listes.length) await faisceaux(listes);
 
-      // Pause, sauf juste avant une action du joueur (rappel ou choix de dialogue)
+      // Pause, sauf juste avant une action du joueur (consultation ou choix de dialogue)
       const avantCorrosion = story.currentChoices.some((c) => c.text === 'corrosion');
       if (texte && (story.canContinue || !story.currentChoices.length || avantCorrosion)) await attendreToucher();
     }
@@ -189,31 +212,35 @@ export async function jouer() {
     const choixCorrosion = choix.find((c) => c.text === 'corrosion');
 
     if (choixTampon) {
-      // Le joueur relit des mots ; Ink les reçoit par moteur_vider puis moteur_envoyer(mot).
+      // Le joueur consulte des secteurs ; Ink les reçoit par moteur_vider puis moteur_envoyer(mot).
       $('#you').textContent = '';
       const relus = await attendreRelecture();
       const etaitComposition = enComposition(story);
       derniersRelus = relus;
       noterRappel(relus);
-      if (etaitComposition) mettreAJourDossierRapport(relus, true);
+      if (etaitComposition) {
+        piecesScellees = relus.map((o) => o.w);
+        mettreAJourDossierRapport(relus, true);
+      }
       $('#you').textContent = '▸ ' + relus.map((o) => o.w).join(' · ');
       ton(220, 1.4, 0.05);
       montrerEnvoi(relus);
       relus.forEach((o) => etat.memoire.relire(o.w));
       peindreTout();
-      // Le premier mot rappelé qui a une image devient le souvenir de l'iris.
+      // Le premier secteur consulté qui a une image devient le souvenir de l'iris.
       ambiance.souvenir = relus.find((o) => aUnSouvenir(o.w)) || ambiance.souvenir;
       story.EvaluateFunction('moteur_vider');
       relus.forEach((o) => story.EvaluateFunction('moteur_envoyer', [o.w]));
       await attendre(500);
       story.ChooseChoiceIndex(choixTampon.index);
     } else if (choixCorrosion) {
-      // Fin du cycle : les mots non relus s'abîment ; Ink apprend les morts par moteur_mort(mot).
+      // Fin du cycle : les secteurs non consultés se délèstent ; Ink apprend les pertes par moteur_mort(mot).
       const morts = await corroder(derniersRelus, etat.picMaintenant);
       derniersRelus = [];
       $('#you').textContent = '';
       morts.forEach((o) => story.EvaluateFunction('moteur_mort', [o.w]));
       signalerFaibles(story, etat.memoire);
+      rafraichirEnquete();
       if (morts.length) {
         const h = etat.histoire.habillage;
         const prefixe = morts.length > 1 ? h.delestes : h.deleste;
@@ -235,10 +262,22 @@ export async function jouer() {
     }
   }
 
+  arreterBalise();
   ambiance.tempete = 0.1;
+  if (fin) {
+    let ramenee = false;
+    try {
+      ramenee = Boolean(story.variablesState.$('ramenee'));
+    } catch {
+      ramenee = false;
+    }
+    const paires = decouperListe(evaluer(story, 'moteur_paires_dites', [], ''));
+    const totalPaires = Number(evaluer(story, 'moteur_nb_paires', [], 28)) || 28;
+    enregistrerPartie({ fin, pieces: piecesScellees, paires, totalPaires, totalFins: 5, ramenee });
+  }
   afficherFin(fin, resume, recap, messageAvecTrous());
 
-  /** Tag # relu : ces mots vivants remontent à vie_relu, comme relus, et sortent de « faibles ». */
+  /** Tag # relu : ces secteurs vivants remontent à vie_relu, comme consultés, et sortent de « faibles ». */
   function relire(mots) {
     const relus = [];
     for (const w of mots) {
@@ -256,7 +295,7 @@ export async function jouer() {
   }
 }
 
-/** La corrosion, à l'écran : les mots perdus meurent d'abord un par un, puis les survivants s'abîment. */
+/** La corrosion, à l'écran : les secteurs perdus se délèstent d'abord un par un, puis les survivants perdent en tension. */
 async function corroder(relus, pic) {
   const phaseAvant = etat.phase;
   etat.phase = 'corrode';
@@ -274,7 +313,7 @@ async function corroder(relus, pic) {
   return mourants;
 }
 
-/** Les faisceaux : un par liste de mots, envoyés vers l'Anabasis. */
+/** Les faisceaux : un par liste de mots. */
 async function faisceaux(listes) {
   lancerFaisceaux(listes);
   ton(330, 4, 0.05);

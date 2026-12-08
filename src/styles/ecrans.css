@@ -91,6 +91,108 @@
   gap: 14px 18px;
   margin-top: 4px;
 }
+#archives-titre {
+  width: 100%;
+  display: grid;
+  gap: 8px;
+}
+#archives-titre[hidden] {
+  display: none;
+}
+.archives-echo {
+  margin: 0;
+  font: 400 12px/1.45 var(--mono);
+  color: var(--pale);
+}
+.archives-echo b {
+  font-weight: 500;
+  color: var(--vert);
+}
+.archives-toggle {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font: 500 11.5px/1 var(--mono);
+  letter-spacing: 0.03em;
+  color: var(--cyan);
+  background: rgba(114, 186, 214, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(114, 186, 214, 0.32);
+  transition:
+    background 0.2s,
+    box-shadow 0.2s;
+}
+.archives-toggle:hover {
+  background: rgba(114, 186, 214, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(114, 186, 214, 0.6);
+}
+.archives-liste {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--verre);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: inset 0 0 0 1px var(--bord);
+  display: grid;
+  gap: 10px;
+}
+.archives-liste[hidden] {
+  display: none;
+}
+.archives-liste ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.arch-fin {
+  display: grid;
+  gap: 4px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(214, 232, 248, 0.08);
+}
+.arch-fin:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.arch-fin-tete {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font: 500 13px/1.3 var(--instrument);
+  color: var(--givre);
+}
+.arch-fois {
+  font: 400 11px/1 var(--mono);
+  color: var(--terne);
+}
+.arch-pieces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.arch-piece {
+  font: 500 10.5px/1.2 var(--mono);
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(132, 216, 200, 0.12);
+  color: var(--vert);
+}
+.arch-vide {
+  font: 400 11.5px/1.3 var(--instrument);
+  color: var(--terne);
+}
+.archives-effacer {
+  justify-self: start;
+  font: 400 11px/1 var(--mono);
+  color: var(--terne);
+  padding: 4px 0;
+}
+.archives-effacer:hover {
+  color: var(--rose-pale);
+}
 .meta-titre {
   display: flex;
   flex-wrap: wrap;

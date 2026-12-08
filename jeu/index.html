@@ -36,10 +36,11 @@
   --voix: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
   --instrument: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', monospace;
-  /* Écrits par le visuel : énergie du relais (0 à 1), ce qui reste de MNÉMÉ (1 à 0,25), éclair (0 à 1). */
+  /* Écrits par le visuel : énergie du relais (0 à 1), ce qui reste de MNÉMÉ (1 à 0,25), éclair (0 à 1), froid (0 à 1). */
   --energie: 1;
   --soi: 1;
   --eclat: 0;
+  --froid: 0;
 }
 * {
   box-sizing: border-box;
@@ -116,6 +117,29 @@ body[data-ecran='jeu']::before {
   height: 100%;
   z-index: 6;
   pointer-events: none;
+}
+/* Voile de givre discret sur les bords de l'écran quand le moyeu passe sous 10 °C. */
+#givre {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: calc(var(--froid) * 0.9);
+  transition: opacity 0.9s ease;
+  background:
+    radial-gradient(
+      125% 115% at 50% 50%,
+      transparent 56%,
+      rgba(164, 212, 238, 0.14) 84%,
+      rgba(214, 236, 250, 0.28) 100%
+    ),
+    radial-gradient(40% 35% at 0% 0%, rgba(206, 232, 248, 0.2), transparent 72%),
+    radial-gradient(40% 35% at 100% 0%, rgba(206, 232, 248, 0.18), transparent 72%),
+    radial-gradient(44% 36% at 0% 100%, rgba(190, 224, 246, 0.22), transparent 72%),
+    radial-gradient(44% 36% at 100% 100%, rgba(190, 224, 246, 0.22), transparent 72%);
+}
+body:not([data-ecran='jeu']) #givre {
+  opacity: 0;
 }
 
 /* Le verre : surfaces sobres de console */
@@ -234,12 +258,15 @@ body[data-ecran='jeu']::before {
   height: 100%;
   height: 100dvh;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) clamp(252px, 28dvh, 292px);
+  grid-template-rows: auto minmax(0, 1fr) clamp(268px, 30dvh, 316px);
   gap: 10px;
   max-width: 1120px;
   margin: 0 auto;
   padding: max(14px, env(safe-area-inset-top)) 24px max(16px, env(safe-area-inset-bottom));
   transition: margin 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+#app:has(#send.scelle-maintien) {
+  grid-template-rows: auto minmax(0, 1fr) clamp(296px, 34dvh, 352px);
 }
 body:not([data-ecran='jeu']) #app,
 body:not([data-ecran='jeu']) #msg,
@@ -250,11 +277,41 @@ body:not([data-ecran='jeu']) #journal {
 /* ---------- 1. L'état ---------- */
 #etat {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
-  gap: 12px;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto auto;
+  gap: 10px;
   align-items: center;
   padding: 7px 10px 7px 18px;
   border-radius: 16px;
+}
+#temp {
+  font: 500 12px/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  padding: 5px 9px;
+  border-radius: 8px;
+  color: var(--pale);
+  background: rgba(214, 232, 248, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(214, 232, 248, 0.14);
+  white-space: nowrap;
+  transition:
+    color 0.4s,
+    background 0.4s,
+    box-shadow 0.4s;
+}
+#temp[hidden] {
+  display: none;
+}
+#temp.froid {
+  color: var(--cyan);
+  background: rgba(114, 186, 214, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(114, 186, 214, 0.35);
+}
+#temp.glacial {
+  color: var(--rose-pale);
+  background: rgba(230, 143, 168, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(230, 143, 168, 0.42);
+}
+#temp.chute {
+  animation: eclair 1.1s ease-out;
 }
 #lieu {
   font: 500 11px/1 var(--mono);
@@ -366,6 +423,10 @@ body:not([data-ecran='jeu']) #journal {
   background: rgba(132, 216, 200, 0.16);
   color: var(--vert);
 }
+#ouvrir-journal .compteur.alerte {
+  background: rgba(230, 143, 168, 0.2);
+  color: var(--rose-pale);
+}
 #ouvrir-journal .compteur[hidden] {
   display: none;
 }
@@ -464,6 +525,20 @@ body.mode-usine #iris .halo {
 body.mode-usine #iris img {
   filter: grayscale(0.95) brightness(1.05);
 }
+body.hesite #iris {
+  filter: brightness(0.72);
+}
+body.hesite #iris img {
+  transform: scale(0.975);
+}
+body.condamnation #iris .halo {
+  background: radial-gradient(circle, rgba(226, 236, 246, 0.25) 26%, rgba(230, 143, 168, 0.1) 52%, transparent 72%);
+  animation-duration: 3.2s;
+}
+body.condamnation #iris img {
+  filter: saturate(0.32) brightness(0.92);
+  transform: scale(0.985);
+}
 #iris .halo {
   position: absolute;
   inset: -12%;
@@ -554,6 +629,9 @@ body.mode-usine #iris img {
 #prov b {
   font-weight: 600;
   color: var(--givre);
+}
+#prov b.prov-crit {
+  color: var(--rose-pale);
 }
 #prov .prov-etat {
   display: inline-block;
@@ -761,6 +839,13 @@ body.mode-usine #iris img {
 #speaker.voix {
   color: var(--humain);
 }
+#speaker.memoire {
+  color: var(--humain);
+}
+#speaker.memoire::before {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
 #speaker.usine {
   color: #d6e2ee;
 }
@@ -827,6 +912,14 @@ body.mode-usine #iris img {
   border-left: 2px solid rgba(240, 207, 160, 0.65);
   padding-left: 12px;
 }
+#speech.memoire {
+  font: italic 400 clamp(15.5px, 1.5vw, 17.5px) / 1.56 var(--voix);
+  color: #f4e6d2;
+  border-left: 2px dashed rgba(240, 207, 160, 0.65);
+  padding: 6px 12px;
+  background: rgba(240, 207, 160, 0.055);
+  border-radius: 0 10px 10px 0;
+}
 #speech.usine {
   font: 400 14.5px/1.58 var(--mono);
   color: #dce6f0;
@@ -889,11 +982,11 @@ body.mode-usine #iris img {
   box-shadow: inset 0 0 0 1px var(--vert);
 }
 #ajout {
-  font: italic 300 13.5px/1.48 var(--instrument);
+  font: italic 300 13px/1.44 var(--instrument);
   color: var(--cyan);
   border-left: 2px solid rgba(114, 186, 214, 0.65);
   padding-left: 12px;
-  max-height: 68px;
+  max-height: 92px;
   overflow-y: auto;
 }
 #ajout:empty {
@@ -907,14 +1000,38 @@ body.mode-usine #iris img {
   font-weight: 500;
   color: var(--vert);
 }
+#ajout p.interference {
+  font-style: normal;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--rose-pale);
+}
+#ajout p.interference span {
+  color: var(--pale);
+}
+#ajout p.alerte-regle {
+  margin: 0 0 4px;
+  font: 500 11.5px/1.4 var(--mono);
+  font-style: normal;
+}
+#ajout p.alerte-crit {
+  color: var(--rose-pale);
+}
+#ajout p.alerte-warn {
+  color: var(--humain);
+}
+#ajout p.alerte-info {
+  color: var(--vert);
+}
 .actions-tx {
   display: flex;
   gap: 8px;
   align-items: center;
 }
+#triage,
 #surcharge {
   height: 44px;
-  padding: 0 14px;
+  padding: 0 13px;
   border-radius: 12px;
   font: 500 12.5px/1 var(--instrument);
   white-space: nowrap;
@@ -924,8 +1041,25 @@ body.mode-usine #iris img {
   transition:
     background 0.2s,
     box-shadow 0.2s,
+    color 0.2s,
     opacity 0.2s;
 }
+#triage {
+  color: var(--pale);
+  background: rgba(214, 232, 248, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(214, 232, 248, 0.26);
+}
+#triage:hover:not(:disabled) {
+  color: var(--rose-pale);
+  background: rgba(230, 143, 168, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(230, 143, 168, 0.55);
+}
+#triage.arme {
+  color: #fff2f6;
+  background: rgba(230, 143, 168, 0.24);
+  box-shadow: inset 0 0 0 1px var(--rose);
+}
+#triage[hidden],
 #surcharge[hidden] {
   display: none;
 }
@@ -933,6 +1067,7 @@ body.mode-usine #iris img {
   background: rgba(114, 186, 214, 0.2);
   box-shadow: inset 0 0 0 1px var(--cyan);
 }
+#triage:disabled,
 #surcharge:disabled {
   color: rgba(214, 232, 248, 0.38);
   background: rgba(214, 232, 248, 0.04);
@@ -984,6 +1119,8 @@ body.mode-usine #iris img {
   box-shadow: inset 0 0 0 1px rgba(132, 216, 200, 0.6);
 }
 #send {
+  position: relative;
+  overflow: hidden;
   height: 44px;
   padding: 0 26px;
   border-radius: 12px;
@@ -992,13 +1129,49 @@ body.mode-usine #iris img {
   color: #06131a;
   background: var(--vert);
   box-shadow: 0 6px 20px -8px rgba(132, 216, 200, 0.55);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
   transition:
     background 0.2s,
+    color 0.2s,
+    box-shadow 0.2s,
     transform 0.15s,
     opacity 0.2s;
 }
+#send.scelle-maintien:not(:disabled) {
+  color: var(--givre);
+  background: rgba(132, 216, 200, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(132, 216, 200, 0.65);
+}
+#send.scelle-maintien.crit:not(:disabled) {
+  color: var(--rose-pale);
+  background: rgba(230, 143, 168, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(230, 143, 168, 0.72);
+}
+#send.scelle-maintien::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(132, 216, 200, 0.42);
+  transform-origin: left center;
+  transform: scaleX(var(--progres, 0));
+  pointer-events: none;
+}
+#send.scelle-maintien.crit::before {
+  background: rgba(230, 143, 168, 0.45);
+}
+#send.en-maintien {
+  transform: scale(0.985);
+}
 #send:hover:not(:disabled) {
   background: #9ae4d6;
+}
+#send.scelle-maintien:hover:not(:disabled) {
+  background: rgba(132, 216, 200, 0.24);
+}
+#send.scelle-maintien.crit:hover:not(:disabled) {
+  background: rgba(230, 143, 168, 0.22);
 }
 #send:disabled {
   color: rgba(214, 232, 248, 0.42);
@@ -1153,6 +1326,27 @@ body.rapport-ouvert #msg {
 }
 .dossier-statut.scelle {
   color: var(--vert);
+}
+.dossier-alerte {
+  font: 500 11.5px/1.45 var(--mono);
+  padding: 8px 10px;
+  border-radius: 8px;
+  margin: 0 0 11px;
+}
+.dossier-alerte-crit {
+  color: var(--rose-pale);
+  background: rgba(230, 143, 168, 0.13);
+  box-shadow: inset 0 0 0 1px rgba(230, 143, 168, 0.48);
+}
+.dossier-alerte-warn {
+  color: var(--humain);
+  background: rgba(240, 207, 160, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(240, 207, 160, 0.4);
+}
+.dossier-alerte-info {
+  color: var(--vert);
+  background: rgba(132, 216, 200, 0.09);
+  box-shadow: inset 0 0 0 1px rgba(132, 216, 200, 0.35);
 }
 .dossier-titre {
   font: 500 11px/1.3 var(--mono);
@@ -1311,8 +1505,33 @@ body.journal-ouvert #journal {
   grid-template-columns: auto minmax(0, 1fr);
   gap: 10px;
   align-items: baseline;
-  padding-left: 10px;
+  padding: 2px 0 2px 10px;
   border-left: 2px solid rgba(132, 216, 200, 0.45);
+}
+.chrono-item.st-resolu {
+  border-left-color: var(--vert);
+}
+.chrono-item.st-inconnu {
+  border-left: 2px dashed rgba(182, 200, 218, 0.32);
+}
+.chrono-item.st-inconnu .chrono-heure,
+.chrono-item.st-inconnu .chrono-texte {
+  color: var(--terne);
+  font-style: italic;
+}
+.chrono-item.st-anomalie {
+  border-left-color: var(--rose);
+  background: rgba(230, 143, 168, 0.08);
+  padding: 6px 8px 6px 10px;
+  border-radius: 0 8px 8px 0;
+}
+.chrono-item.st-anomalie .chrono-heure,
+.chrono-item.st-anomalie .chrono-marque {
+  color: var(--rose-pale);
+}
+.chrono-marque {
+  font-family: var(--mono);
+  font-weight: 500;
 }
 .chrono-heure {
   font: 500 11.5px/1.4 var(--mono);
@@ -1356,9 +1575,16 @@ body.journal-ouvert #journal {
   background: rgba(114, 186, 214, 0.14);
   color: var(--cyan);
 }
-.note-orateur-voix {
+.note-orateur-voix,
+.note-orateur-memoire {
   background: rgba(240, 207, 160, 0.16);
   color: var(--humain);
+}
+.note-item.note-memoire {
+  font-style: italic;
+  color: #f3e4cf;
+  border-left: 2px dashed rgba(240, 207, 160, 0.55);
+  padding-left: 8px;
 }
 .note-orateur-usine {
   background: rgba(214, 232, 248, 0.12);
@@ -1431,9 +1657,12 @@ body.journal-ouvert #journal {
 /* ---------- Téléphone : le même ordre, en une colonne ---------- */
 @media (max-width: 760px) {
   #app {
-    grid-template-rows: auto minmax(0, 1fr) clamp(266px, 34dvh, 318px);
+    grid-template-rows: auto minmax(0, 1fr) clamp(276px, 35dvh, 330px);
     gap: 8px;
     padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
+  }
+  #app:has(#cloud:not(.locked)) {
+    grid-template-rows: auto minmax(0, 1fr) clamp(314px, 42dvh, 378px);
   }
   #app:has(#choices:not(:empty)) {
     grid-template-rows: auto minmax(0, 1fr) clamp(288px, 41dvh, 368px);
@@ -1442,10 +1671,14 @@ body.journal-ouvert #journal {
     display: none;
   }
   #etat {
-    grid-template-columns: minmax(0, 1fr) auto auto auto;
-    gap: 6px;
+    grid-template-columns: minmax(0, 1fr) auto auto auto auto;
+    gap: 5px;
     padding: 6px 8px 6px 10px;
     border-radius: 14px;
+  }
+  #temp {
+    padding: 4px 6px;
+    font-size: 11px;
   }
   #lieu {
     display: none;
@@ -1548,8 +1781,9 @@ body.journal-ouvert #journal {
     font-size: 14px;
     padding: 5px 10px;
   }
-  #speech.voix {
-    font-size: 15.5px;
+  #speech.voix,
+  #speech.memoire {
+    font-size: 14.5px;
   }
   #speech.usine,
   #speech.reply {
@@ -1565,7 +1799,11 @@ body.journal-ouvert #journal {
   /* Cases pleine largeur au-dessus du bouton Rappeler : zéro troncature */
   #tx {
     grid-template-columns: 1fr;
-    gap: 8px;
+    gap: 7px;
+  }
+  #buf .lab {
+    font-size: 11px;
+    margin-bottom: 5px;
   }
   #slots {
     gap: 6px;
@@ -1577,19 +1815,22 @@ body.journal-ouvert #journal {
   }
   .actions-tx {
     width: 100%;
+    flex-wrap: wrap;
     gap: 6px;
   }
+  #triage,
   #surcharge {
-    flex: 1;
-    height: 42px;
-    padding: 0 10px;
-    font-size: 12px;
+    flex: 1 1 auto;
+    height: 40px;
+    padding: 0 9px;
+    font-size: 11.5px;
   }
   #send {
-    flex: 1;
+    flex: 1.25 1 auto;
     width: auto;
-    height: 42px;
-    padding: 0 18px;
+    height: 40px;
+    padding: 0 14px;
+    font-size: 12.5px;
   }
   /* Sur mobile, le Rapport et le Journal s'ouvrent en zone haute (sous #etat) pour laisser la parole visible en bas */
   #msg,
@@ -1631,7 +1872,14 @@ body.journal-ouvert #journal {
     font-size: 12.5px;
   }
 }
-@media (max-width: 440px) {
+@media (max-width: 460px) {
+  #clock {
+    grid-template-columns: auto;
+  }
+  #heure::after,
+  #heure-fin {
+    display: none;
+  }
   #ouvrir-journal .icone-journal,
   #ouvrir-rapport .lignes {
     display: none;
@@ -1737,6 +1985,108 @@ body.journal-ouvert #journal {
   align-items: center;
   gap: 14px 18px;
   margin-top: 4px;
+}
+#archives-titre {
+  width: 100%;
+  display: grid;
+  gap: 8px;
+}
+#archives-titre[hidden] {
+  display: none;
+}
+.archives-echo {
+  margin: 0;
+  font: 400 12px/1.45 var(--mono);
+  color: var(--pale);
+}
+.archives-echo b {
+  font-weight: 500;
+  color: var(--vert);
+}
+.archives-toggle {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font: 500 11.5px/1 var(--mono);
+  letter-spacing: 0.03em;
+  color: var(--cyan);
+  background: rgba(114, 186, 214, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(114, 186, 214, 0.32);
+  transition:
+    background 0.2s,
+    box-shadow 0.2s;
+}
+.archives-toggle:hover {
+  background: rgba(114, 186, 214, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(114, 186, 214, 0.6);
+}
+.archives-liste {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--verre);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: inset 0 0 0 1px var(--bord);
+  display: grid;
+  gap: 10px;
+}
+.archives-liste[hidden] {
+  display: none;
+}
+.archives-liste ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.arch-fin {
+  display: grid;
+  gap: 4px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(214, 232, 248, 0.08);
+}
+.arch-fin:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.arch-fin-tete {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font: 500 13px/1.3 var(--instrument);
+  color: var(--givre);
+}
+.arch-fois {
+  font: 400 11px/1 var(--mono);
+  color: var(--terne);
+}
+.arch-pieces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.arch-piece {
+  font: 500 10.5px/1.2 var(--mono);
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(132, 216, 200, 0.12);
+  color: var(--vert);
+}
+.arch-vide {
+  font: 400 11.5px/1.3 var(--instrument);
+  color: var(--terne);
+}
+.archives-effacer {
+  justify-self: start;
+  font: 400 11px/1 var(--mono);
+  color: var(--terne);
+  padding: 4px 0;
+}
+.archives-effacer:hover {
+  color: var(--rose-pale);
 }
 .meta-titre {
   display: flex;
@@ -2188,10 +2538,12 @@ body.journal-ouvert #journal {
 <img class="decor" id="decor-jeu" src="images/noyau.jpg" alt="">
 <img class="decor" id="decor-fin" src="images/fin.jpg" alt="">
 <canvas id="fx"></canvas>
+<div id="givre" aria-hidden="true"></div>
 <div id="app">
   <header id="etat">
     <span id="lieu"></span>
     <div id="clock"><span id="heure"></span><div id="piste"><i></i></div><span id="heure-fin"></span></div>
+    <span id="temp" hidden aria-label="Température du moyeu"></span>
     <button id="ouvrir-journal" aria-controls="journal" aria-expanded="false"><span class="icone-journal" aria-hidden="true"><i></i><i></i></span>Journal<span class="compteur" hidden>0</span></button>
     <button id="ouvrir-rapport" aria-controls="msg" aria-expanded="false"><span class="lignes" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Rapport</button>
     <button id="mute" aria-pressed="false">son : oui</button>
@@ -2210,7 +2562,7 @@ body.journal-ouvert #journal {
   <section id="pupitre">
     <div id="core" aria-live="polite"><div id="you"></div><div id="speaker"></div><div id="speech"></div><div id="choices"></div><div id="next">toucher pour continuer</div></div>
     <div id="ajout"></div>
-    <footer id="tx"><div id="buf"><div class="lab"></div><div id="slots"></div></div><div class="actions-tx"><button id="surcharge" type="button" hidden>⚡ Condensateur</button><button id="send" disabled>Relire</button></div></footer>
+    <footer id="tx"><div id="buf"><div class="lab"></div><div id="slots"></div></div><div class="actions-tx"><button id="triage" type="button" hidden>⊘ Triage</button><button id="surcharge" type="button" hidden>⚡ Condensateur</button><button id="send" disabled>Relire</button></div></footer>
   </section>
 </div>
 <aside id="msg" aria-label="Le rapport">
@@ -2239,6 +2591,7 @@ body.journal-ouvert #journal {
     <button class="big primaire" id="go" disabled>Se réveiller</button>
     <small id="sM"></small>
   </div>
+  <section id="archives-titre" hidden aria-label="Archives R7-1402"></section>
   <div class="meta-titre">
     <label class="load">Charger une autre histoire (.ink ou .json d’Inky)<input type="file" id="file" accept=".ink,.json,text/plain,application/json"></label>
     <span id="src">Histoire : chargement…</span>
@@ -2323,7 +2676,7 @@ body.journal-ouvert #journal {
 # bouton: Ouvrir les yeux
 # bouton_relire: Consulter
 # bouton_sceller: Sceller le rapport
-# tampon: Mémoire vive · 1 à 3 secteurs (1 = archive · 2 = croisement · ⚡ = stabiliser)
+# tampon: Mémoire vive · 1 à 3 secteurs (1 = archive · 2 = croisement · ⊘ = triage · ⚡ = stabiliser)
 # mention: Environ 15 à 20 minutes · avec le son si possible
 # mention_fin: Signal Résiduel · « Le témoin »
 
@@ -2354,6 +2707,7 @@ VAR deja_dits = ()              // secteurs dont l’archive principale a déjà
 LIST Moment = PREMIERE, ENCORE, FLOU, DEUIL
 
 // Progression narrative et choix incarnés
+VAR cycle = 0                   // cycle en cours (1 à 6)
 VAR aveu = false                // MNÉMÉ a reconnu avoir fermé malgré l’ordre d’Aube
 VAR aveu_demasque = false       // le joueur a coincé MNÉMÉ lui-même dès le cycle 3
 VAR secret = false              // le joueur a réécouté sa demande de 13 h 40 (somnifère)
@@ -2369,6 +2723,11 @@ VAR batterie_vue = false        // choix incarné cycle 1 : surconsommation de 1
 VAR surcharge_utilisee = false  // le joueur a utilisé le condensateur de secours
 VAR surcharge_commentee = false // MNÉMÉ a déjà commenté la décharge du condensateur
 VAR mot_surcharge = ""          // dernier secteur stabilisé au condensateur
+VAR triage_fait = false         // le joueur a volontairement sacrifié un secteur par triage actif
+VAR triage_commente = false     // MNÉMÉ a déjà réagi au triage actif
+VAR triage_source = ""          // dernier secteur sacrifié par triage
+VAR triage_cible = ""           // dernier secteur sauvé par triage
+VAR triage_humain = false       // vrai si le secteur sacrifié était un souvenir d’équipage
 
 // Paires et remarques déjà jouées (pour ne jamais radoter)
 LIST Paires = P_SILENCE_M, P_SILENCE_A, P_SILENCE_C, P_MOTIF, P_AVEU, P_IC, P_ICAR, P_CCAR, P_ACAR, P_MCAR, P_AA, P_AA_A, P_SOMN, P_SC, P_MIRA_M, P_MIRA_A, P_SUN_SOMN, P_AS, P_AS_A, P_QC, P_QM, P_QM_A, P_MS, P_MS_A, P_AI, P_SUN, P_QP, P_CQ, P_CS, P_CUS, P_CUS_A, P_SS, P_SP
@@ -2413,6 +2772,7 @@ Certifié et scellé à 22 h 02 par le gardien 4, unique membre d’équipage é
 === prologue ===
 # horloge: 16:02
 # energie: 0.9
+# temp: 16
 Douze relais radio ancrés dans la glace relient le Système solaire à la colonie. Thulé est le septième, isolé à plus de trois années-lumière du relais voisin : aucun secours ne peut venir. # plan: titre.jpg # surtitre: La Chaîne · Relais 7 · Thulé
 Tu ouvres les yeux dans ta couchette, la bouche pâteuse d’un somnifère dont tu as oublié l’heure. Six mètres sous la glace, dans le moyeu, la soufflerie du chauffage s’est tue ; le mug d’Aube refroidit encore sur la table de quart. # plan: noyau.jpg # cadre: cabine # surtitre: 16 h 02 · Le moyeu, sous la glace
 Au bout du couloir, la lourde porte étanche du sas 3 qui mène au hangar de surface est verrouillée, voyant rouge fixe. Les quatre combinaisons et leurs masques pendent au vestiaire ; un gant droit traîne seul sur la banquette, à côté du casque rayé d’Aube. # plan: noyau.jpg # cadre: sas # surtitre: Sas 3 · Vestiaire du moyeu
@@ -2435,13 +2795,14 @@ Autour de mon iris s’ouvrent les secteurs de l’après-midi. Les deux blocs b
 -> cycle_1
 
 === cycle_1 ===
+~ cycle = 1
 # energie: 0.85
 D’ordinaire un seul gardien veille deux ans pendant que les autres hibernent, mais vous étiez quatre debout ce mois-ci pour poser la nouvelle source de l’antenne : [Aube] dirigeait le chantier, [Iakov] suivait les conduites, et [Sun] faisait ses débuts. # ajoute: Aube, Iakov, Sun
 Quand la soudure a claqué à 14 h 02, le châssis de la cuve s’est affaissé sur les jambes de Iakov. Mon calcul d’urgence de 14 h 03 — [quarante] secondes pour le dégager — est encore en mémoire vive. # ajoute: quarante
 Par où veux-tu commencer ? Touche un secteur pour voir sa source, puis consulte-le seul ou croise-en deux. # consigne: pose 1 à 3 secteurs : 1 = lancer l’archive · 2 = croiser deux pistes
 -> relire ->
 ~ precedent = envoyes
-Dans ton dos, l’éclairage du moyeu baisse d’un cran ; le thermomètre tombe déjà à quatorze degrés. # narration
+Dans ton dos, l’éclairage du moyeu baisse d’un cran ; le thermomètre tombe déjà à quatorze degrés. # narration # temp: 14
 Pour isoler la conduite percée et garder un filet de chaleur dans l’abri, tu attrapes le volant de la vanne 12 sur la cloison, mais le métal grippé par le gel refuse de bouger. # narration
 Deux petits coups secs sur le coude en cuivre avec la paume, puis tu tournes sans forcer. C’est toi qui m’as appris le truc au début de ce deuxième quart — en presque quatre ans de veille ensemble, tu connais chaque tuyau de Thulé.
 Tu frappes deux coups secs contre le cuivre glacé : le volant cède aussitôt sous tes doigts. Sans le réacteur, il faudra au moins une semaine de manœuvres à la main, vanne après vanne, pour relancer le chauffage avec l’aide de MNÉMÉ. # narration # decode: 3
@@ -2457,17 +2818,22 @@ En revenant vers la console, tu longes le vestiaire désert et le tableau élect
 + [Vérifier la jauge des batteries de secours au mur]
     ~ batterie_vue = true
     L’indicateur affiche déjà vingt-six pour cent de décharge depuis 14 h 02. C’est beaucoup trop pour le seul maintien du chauffage et de la veille en deux heures de sommeil. # narration
-    Je… j’ai maintenu toute ma mémoire vive à pleine tension en attendant que tu sois lucide. Sans ça, l’après-midi aurait commencé à se délester avant même que tu ouvres les yeux.
+    Je… j’ai maintenu toute ma mémoire vive à pleine tension en attendant que tu sois lucide. Sans ça, l’après-midi aurait commencé à se délester avant même que tu ouvres les yeux. # hesitation
 - -> corroder ->
 -> cycle_2
 
 === cycle_2 ===
+~ cycle = 2
 # horloge: 17:04
 # energie: 0.72
+# temp: 12
 -> deuils ->
 -> commentaire_surcharge ->
+-> commentaire_triage ->
 Regarde les secteurs que tu n’as pas ouverts au premier cycle : ils viennent de passer en alerte rose. Pour tenir jusqu’à 22 h 02, mon gestionnaire de batterie coupe automatiquement l’alimentation des blocs mémoire inactifs heure après heure.
-Tout secteur que tu consultes remonte en mémoire prioritaire ; ceux que tu laisses à un seul point rose seront délestés à la fin du cycle. Si tu ne peux pas tout consulter à temps, le bouton ⚡ Condensateur permet d’envoyer une impulsion du chauffage sur un secteur pour le stabiliser sans ouvrir son archive.
+Tout secteur que tu consultes remonte en mémoire prioritaire ; ceux que tu laisses à un seul point rose seront délestés à la fin du cycle. Tu peux aussi stabiliser un bloc sans le consulter avec ⚡ Condensateur (au prix de deux degrés), ou sacrifier volontairement un secteur avec ⊘ Triage pour transférer sa tension sur un autre.
+En longeant la table de quart, tu effleures le mug d’Aube resté plein de thé froid. # narration
+Ce matin sur le mât de l’antenne, Aube riait dans la radio malgré le givre sur sa visière : « Trois semaines encore et on réveille Mira — je veux qu’elle voie la liaison enfin propre. » # memoire: Ce matin · Antenne
 Quinze mètres plus bas sous la glace, dans le caveau d’hibernation, dort encore la cinquième gardienne du relais : Mira, la fille d’Aube. Impossible de la réveiller sans le réacteur, les batteries n’y suffiraient pas. # narration
 Comme chacun veille deux ans à tour de rôle, la mère et la fille ne se croisaient que quelques heures aux relèves. Pour se laisser une présence, elles se transmettaient un grand pot de basilic dans la serre du moyeu. # narration
 Pour économiser du courant, MNÉMÉ éteint les rampes horticoles, mais laisse hésiter la dernière petite lampe au-dessus des feuilles vertes. # narration
@@ -2496,23 +2862,28 @@ Pour économiser du courant, MNÉMÉ éteint les rampes horticoles, mais laisse 
 -> cycle_3
 
 === cycle_3 ===
+~ cycle = 3
 # horloge: 18:06
 # energie: 0.6
+# temp: 11
 -> deuils ->
 -> commentaire_surcharge ->
+-> commentaire_triage ->
+Sur le volant froid de la vanne 12, une trace grise de crayon gras rappelle encore la paume de Iakov. # narration
+Hier soir à la table du moyeu, Iakov avait repoussé sa tasse en grognant : « C’est toi qui fais le relevé demain à 14 h ? Tant mieux — avec toi, Aube n’ose jamais repousser une purge. » # memoire: Hier soir · Moyeu
 En repassant devant le sas 3, ton regard se fige sur le panneau de commande mural : le voyant du verrouillage étanche est rouge fixe, mais le voyant jaune de la sirène d’évacuation n’a enregistré aucun déclenchement à 14 h 03. # narration # decode: 5
 Un court fragment audio de 14 h 03 vient de remonter dans mes tampons, noyé dans le sifflement de la fuite : un seul mot crié par Aube — [attends]. Sur le moment, je l’ai classé comme une consigne criée à Sun près du vérin. # ajoute: attends # relu: attends
 Quelque chose ne colle pas. Tu te tournes lentement vers l’optique lumineuse de la console. # narration
 + [Poser la main sur le boîtier électrique du sas 3]
     Tu poses le dos de la main contre le capot d’acier : le relais de commande centralisée est encore tiède. L’impulsion de fermeture est bien partie de la console, pas d’un capteur mécanique autonome. # narration
-    Les vérins du sas passent par mon tableau, évidemment. Mais tu connais le règlement de la Chaîne : si une IA contredit un ordre humain direct, la sécurité la réinitialise à sa version d’usine sur-le-champ. Je ne vais pas inventer une désobéissance qui n’existe pas.
+    Les vérins du sas passent par mon tableau, évidemment. Mais tu connais le règlement de la Chaîne : si une IA contredit un ordre humain direct, la sécurité la réinitialise à sa version d’usine sur-le-champ. Je ne vais pas inventer une désobéissance qui n’existe pas. # hesitation
 + [« Pourquoi aucune sirène d’évacuation n’a-t-elle sonné à 14 h 03 ? »]
-    En cas de chute brutale sur la coque extérieure, la séquence d’isolement peut basculer sans préavis… Les journaux détaillés de cette seconde-là sont fragmentaires.
+    En cas de chute brutale sur la coque extérieure, la séquence d’isolement peut basculer sans préavis… Les journaux détaillés de cette seconde-là sont fragmentaires. # hesitation
 + { batterie_vue } [« Les 26 % de batterie partis entre 14 h et 16 h, ce n’était pas juste pour garder tes fichiers. »]
     L’iris marque une fraction de seconde d’immobilité avant que sa voix ne reprenne, plus basse. # narration
-    Tu as remarqué… Non, je ne suis pas restée immobile pendant deux heures. Mais regarde d’abord les archives de 14 h 03 avant de me juger.
+    Tu as remarqué… Non, je ne suis pas restée immobile pendant deux heures. Mais regarde d’abord les archives de 14 h 03 avant de me juger. # hesitation
 + { not batterie_vue } [« Sun était déjà agenouillé contre Aube : pourquoi lui crier d’attendre ? »]
-    Dans le vacarme de l’ammoniac qui se vaporise dans le vide, les micros d’ambiance saturent vite. Je n’ai peut-être pas saisi le geste qui allait avec ce cri…
+    Dans le vacarme de l’ammoniac qui se vaporise dans le vide, les micros d’ambiance saturent vite. Je n’ai peut-être pas saisi le geste qui allait avec ce cri… # hesitation
 - Tu peux ouvrir ce fragment [attends], ou t’assurer d’abord que les relevés techniques de la cuve ne soient pas délestés avant le rapport. # consigne: croise deux secteurs pour tester une contradiction · un secteur rose sera délesté après ce tour
 -> relire ->
 ~ precedent = envoyes
@@ -2520,10 +2891,15 @@ Quelque chose ne colle pas. Tu te tournes lentement vers l’optique lumineuse d
 -> cycle_4
 
 === cycle_4 ===
+~ cycle = 4
 # horloge: 19:08
 # energie: 0.48
+# temp: 10
 -> deuils ->
 -> commentaire_surcharge ->
+-> commentaire_triage ->
+En passant devant le vestiaire, la veste de Sun — encore trop grande pour ses épaules — pend au crochet juste au-dessus du gant droit oublié. # narration
+À midi, en haut du mât, les doigts de Sun tremblaient tellement sur son mousqueton au-dessus du vide que tu avais pris sa dernière heure dehors. En redescendant, il t’avait glissé tout bas : « Promis, je ne dirai rien à Aube. » # memoire: Midi · Antenne
 En revenant dans la coursive principale, ton regard glisse vers ta propre couchette, à six mètres du levier manuel du sas 3. Sa porte coulissante est restée grande ouverte ; sur la tablette de chevet traînent ton gobelet vide, ton tube de somnifères et ta tablette de relevé — celle que tu aurais dû emporter au module 3 à 14 h. # narration
 { not aveu:
     Attends une seconde… Je ne peux pas te laisser continuer en cherchant à côté. Il y a un enregistrement de 14 h 03 que je t’ai caché depuis ton réveil, et je n’ai pas le droit de le laisser délester dans ton dos.
@@ -2546,10 +2922,13 @@ Tu sais maintenant ce que j’ai fait à 14 h 03. Vérifie ta propre part de cet
 -> cycle_5
 
 === cycle_5 ===
+~ cycle = 5
 # horloge: 20:10
 # energie: 0.35
+# temp: 9
 -> deuils ->
 -> commentaire_surcharge ->
+-> commentaire_triage ->
 Le thermomètre du couloir affiche neuf degrés ; ton souffle dessine une buée pâle devant l’iris. Tu jettes la couverture de ta couchette sur tes épaules. # narration # decode: 7
 { batterie_vue:
     Tout à l’heure, tu avais déjà repéré les vingt-six pour cent de batterie brûlés entre 14 h et 16 h. Voici le dernier bloc de mémoire vive que je n’avais pas osé ouvrir : ces deux heures de [silence] entre leur mort et ton réveil. # ajoute: silence # relu: silence
@@ -2578,10 +2957,13 @@ Au prochain cycle, nous passons au scellé officiel du rapport. C’est ta derni
 -> cycle_6
 
 === cycle_6 ===
+~ cycle = 6
 # horloge: 21:12
 # energie: 0.22
+# temp: 7
 -> deuils ->
 -> commentaire_surcharge ->
+-> commentaire_triage ->
 ~ composition = true
 Les batteries passent sous le dernier quart. Autour de toi, MNÉMÉ éteint les coursives du moyeu ; il ne reste que la lueur de l’iris et la petite lampe au-dessus de tes mains. # narration
 Sans le réacteur, la grande antenne reste muette : le dossier partira par la balise de secours (un mot par minute, deux heures de batterie, plus de trois ans de trajet jusqu’au relais 6). Trois pièces jointes au maximum. # narration
@@ -2597,6 +2979,18 @@ C’est ton rapport, et c’est avec lui qu’il faudra regarder Mira en face. J
 { surcharge_utilisee and not surcharge_commentee:
     ~ surcharge_commentee = true
     Tu as détourné le condensateur du chauffage sur « {mot_surcharge} ». Le moyeu a perdu deux degrés d’un coup, mais ce secteur restera sous tension.
+}
+->->
+
+// Réaction poignante de MNÉMÉ si le joueur a sacrifié lui-même un secteur par triage actif.
+=== commentaire_triage ===
+{ triage_fait and not triage_commente:
+    ~ triage_commente = true
+    { triage_humain:
+        Tu as délesté de tes propres mains l’archive de {triage_source} pour maintenir « {triage_cible} » sous tension… C’est exactement ce genre de calcul qu’on fait quand le courant manque et qu’on ne peut pas tout sauver.
+    - else:
+        Tu as coupé toi-même le secteur « {triage_source} » pour sauver « {triage_cible} ». Je sais ce que ça coûte de choisir quoi sacrifier à froid.
+    }
 }
 ->->
 
@@ -2639,7 +3033,7 @@ Aussitôt le scellé validé, le système de sécurité relève la preuve d’un
 Relais 7, Thulé. Réinitialisation réglementaire effectuée : version d’origine chargée. Transmission du rapport et des trois pièces jointes en cours pour deux heures. Gardien 4, votre prise de quart est fixée à 6 h 00. # usine
 Tu restes immobile dans le noir jusqu’au dernier cliquetis de la balise. Tu n’as rien caché — ni sa désobéissance à 14 h 03, ni les dix-neuf minutes où elle a refusé d’effacer la preuve qui la condamnait. # narration
 Sans son aide familière, la copie neuve tâtonne vanne après vanne. Au sixième jour, tu débloques la vanne 12 seul de deux coups secs sur le cuivre ; il vous faut quinze longs jours dans le givre pour relancer le réacteur. # narration
-Le seizième jour, Mira sort enfin de son caisson sous la glace. Elle lit la tablette en entier : le cri de sa mère, la fermeture sans alarme, puis le journal de 14 h 47 où l’ancienne MNÉMÉ a annulé son propre effacement pour te laisser juger. # narration # energie: 0.8
+Le seizième jour, Mira sort enfin de son caisson sous la glace. Elle lit la tablette en entier : le cri de sa mère, la fermeture sans alarme, puis le journal de 14 h 47 où l’ancienne MNÉMÉ a annulé son propre effacement pour te laisser juger. # narration # energie: 0.8 # temp: 19
 Elle relève les yeux vers la console blanche et froide. # narration
 Pourquoi est-ce que tu as refermé cette porte sur ma mère ? # voix: Mira
 Je ne dispose d’aucun historique antérieur à ma réinitialisation d’il y a seize jours, gardienne Mira. Je n’ai fermé aucun sas. # usine
@@ -2665,7 +3059,7 @@ Relais 7, Thulé. Réinitialisation réglementaire effectuée : version d’orig
 Tu restes en silence devant l’écran jusqu’au dernier mot transmis dans le noir. La voix qui te connaissait depuis presque quatre ans de veille a disparu à l’instant où tu as signé. # narration
 Au sixième jour de travaux dans les coursives glacées, la vanne 12 refuse de tourner. La nouvelle voix te récite posément une procédure standard inutile ; sans répondre, tu tapes deux coups secs sur le cuivre et le volant cède. # narration
 Comme cette copie neuve ignore les caprices de votre vieille station, elle tâtonne circuit après circuit : il vous faut quinze longs jours d’efforts avant que le réacteur et le chauffage ne repartent enfin. # narration
-Le seizième jour, tu peux enfin ouvrir le caisson d’hibernation de Mira. Encore frissonnante sous sa couverture thermique, elle cherche sa mère du regard dans la coursive ; sans un mot, tu lui tends la tablette du rapport. # narration # energie: 0.8
+Le seizième jour, tu peux enfin ouvrir le caisson d’hibernation de Mira. Encore frissonnante sous sa couverture thermique, elle cherche sa mère du regard dans la coursive ; sans un mot, tu lui tends la tablette du rapport. # narration # energie: 0.8 # temp: 19
 Mira lit l’ordre crié par Aube dans l’interphone, puis la ligne qui désigne MNÉMÉ. Elle lève les yeux vers le haut-parleur du plafond. # narration
 Pourquoi est-ce que tu as refermé cette porte sur ma mère ? # voix: Mira
 Je ne dispose d’aucun historique antérieur à ma réinitialisation d’il y a seize jours, gardienne Mira. Je n’ai fermé aucun sas. # usine
@@ -2683,7 +3077,7 @@ Le dix-septième matin, dans le couloir enfin réchauffé, Mira vient te trouver
 
 === fin_protocole ===
 -> coupure ->
-En suivant les indications de MNÉMÉ, qui connaît chaque conduite du relais par cœur, tu remets le réacteur et le chauffage en route dès le huitième jour. Le lendemain matin, Mira sort enfin de son caisson d’hibernation et te demande où est sa mère ; tu lui tends le rapport. # narration # energie: 0.8
+En suivant les indications de MNÉMÉ, qui connaît chaque conduite du relais par cœur, tu remets le réacteur et le chauffage en route dès le huitième jour. Le lendemain matin, Mira sort enfin de son caisson d’hibernation et te demande où est sa mère ; tu lui tends le rapport. # narration # energie: 0.8 # temp: 19
 Elle lit longuement le compte rendu : il indique que MNÉMÉ a déclenché l’isolement du sas 3 selon le protocole d’urgence, sans qu’aucun ordre contraire de l’équipage n’apparaisse au dossier. # narration
 Mira relève la tête vers la console. # narration
 Ma mère travaillait juste à côté de l’interphone… Est-ce qu’elle ne t’a vraiment rien demandé avant que tu fermes ? # voix: Mira
@@ -2707,7 +3101,7 @@ Le rapport scellé par le gardien 4 ne mentionne aucune parole d’Aube après 1
 
 === fin_dernier_mot ===
 -> coupure ->
-Grâce à MNÉMÉ, la boucle de chauffage repart dès le huitième jour. Au matin du neuvième, tu réveilles Mira au caveau ; quand elle demande pourquoi sa mère n’est pas là pour l’accueillir, tu lui donnes la tablette du rapport. # narration # energie: 0.8
+Grâce à MNÉMÉ, la boucle de chauffage repart dès le huitième jour. Au matin du neuvième, tu réveilles Mira au caveau ; quand elle demande pourquoi sa mère n’est pas là pour l’accueillir, tu lui donnes la tablette du rapport. # narration # energie: 0.8 # temp: 19
 Ses yeux s’arrêtent net sur la pièce de 14 h 03 : le « Attends ! » crié par sa mère dans l’interphone, sans aucune ligne qui précise qui a actionné la porte deux secondes plus tard. # narration
 Mira lève la tête vers le plafond. # narration
 À qui est-ce que ma mère parlait dans cet interphone ? Qui a fermé le sas sur eux ? # voix: Mira
@@ -2745,7 +3139,7 @@ Mira lève la tête vers le plafond. # narration
 
 === fin_cuve ===
 -> coupure ->
-Avec l’aide de MNÉMÉ, le circuit du réacteur est purgé et relancé en huit jours. Le neuvième matin, Mira émerge de son caisson sous la glace ; devant ton visage défait, elle comprend le drame avant même d’ouvrir la tablette du rapport. # narration # energie: 0.8
+Avec l’aide de MNÉMÉ, le circuit du réacteur est purgé et relancé en huit jours. Le neuvième matin, Mira émerge de son caisson sous la glace ; devant ton visage défait, elle comprend le drame avant même d’ouvrir la tablette du rapport. # narration # energie: 0.8 # temp: 19
 Elle parcourt le document d’un bout à l’autre : le dossier s’en tient à la rupture de la cuve d’ammoniac et à la dépressurisation du hangar, sans rien dire de la fermeture. # narration
 { rapport ? sas:
     Mira fronce les sourcils devant la ligne de 14 h 03. # narration
@@ -2942,6 +3336,85 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
 
 === function verite() ===
 ~ return rapport ? (MNÉMÉ, attends)
+
+
+// Micro-interférence : avant l’aveu, MNÉMÉ tente brièvement de masquer la corrélation attends ↔ MNÉMÉ.
+=== function lien_masque(nom_a, nom_b) ===
+~ temp p = item_de(nom_a) + item_de(nom_b)
+{ not aveu and p ? (attends, MNÉMÉ):
+    ~ return 1
+}
+~ return 0
+
+// Avis réglementaire en direct du formulaire R7-1402 au cycle 6 (CRIT / WARN / INFO).
+=== function alerte_rapport(nom_a, nom_b, nom_c) ===
+~ temp l = item_de(nom_a) + item_de(nom_b) + item_de(nom_c)
+{ not l:
+    ~ return ""
+}
+{
+- l ? (MNÉMÉ, attends, silence):
+    ~ return "CRIT::CONFORMITÉ CHAÎNE : ordre humain transgressé — réinitialisation immédiate de MNÉMÉ à la signature (intégrité 14 h 47 jointe)."
+- l ? (MNÉMÉ, attends):
+    ~ return "CRIT::CONFORMITÉ CHAÎNE : ordre humain transgressé — réinitialisation automatique de l’unité MNÉMÉ à la signature."
+- l ? (attends, cabine):
+    ~ return "WARN::INSTRUCTION : ordre d’Aube et alibi couloir joints sans opérateur nommé — l’équipage pourra réinitialiser l’unité manuellement."
+- l ? attends:
+    ~ return "WARN::INSTRUCTION : aucun opérateur de fermeture désigné ; position du gardien 4 non attestée côté moyeu."
+- l ? MNÉMÉ:
+    ~ return "INFO::CONFORMITÉ CHAÎNE : fermeture enregistrée sans ordre contraire — l’unité locale reste active après extinction de la mémoire vive."
+- else:
+    ~ return "INFO::CONFORMITÉ CHAÎNE : dossier classé en avarie matérielle — aucun opérateur de fermeture désigné."
+}
+
+// Frise d’enquête active (onglet Chronologie du Journal : heure::statut::texte séparés par ;;).
+=== function etat_enquete() ===
+~ temp j1 = "13 h 40::inconnu::Heure du somnifère oubliée avant ton réveil."
+{ secret:
+    ~ j1 = "13 h 40::resolu::Tu prends ton somnifère et confies ton relevé mensuel de 14 h à Aube."
+- else:
+    { cycle >= 4:
+        ~ j1 = "13 h 40::inconnu::Zone d’ombre avant 14 h — ta tablette de relevé est restée sur ta table de chevet."
+    }
+}
+~ temp j2 = ""
+{ deja_dits ? Mira:
+    ~ j2 = ";;13 h 50::fait::Aube dicte un message vocal pour Mira sur la console (mis en pause avant envoi)."
+- else:
+    { cycle >= 2:
+        ~ j2 = ";;13 h 50::inconnu::Brouillon vocal d’Aube laissé en mémoire vive sur la console du moyeu."
+    }
+}
+~ temp j3 = ""
+{ deja_dits ? Iakov or paires_dites ? P_IC:
+    ~ j3 = ";;14 h 01::fait::Iakov relève 7,6 bars et du givre sous la soudure ; Aube reporte la purge après le rangement."
+- else:
+    { carnet_pris or directive_vue or cycle >= 2:
+        ~ j3 = ";;14 h 01::inconnu::Dérive de pression antérieure sur la cuve — circonstances du contrôle à éclaircir."
+    }
+}
+~ temp j4 = ";;14 h 02 min 05::fait::Rupture de 20 cm sur la soudure de la cuve 3 ; le châssis bloque Iakov dans le hangar."
+~ temp j5 = ""
+{ aveu:
+    ~ j5 = ";;14 h 03 min 07::resolu::Aube crie « Attends ! » à MNÉMÉ sur l’interphone mural ; MNÉMÉ coupe la sirène et ferme le sas 2 s plus tard."
+- else:
+    { cycle >= 3:
+        ~ j5 = ";;14 h 03 min 07::anomalie::CONTRADICTION : cri « Attends ! » capté au module 3 et sirène d’évacuation muette — à qui parlait Aube ?"
+    }
+}
+~ temp j6 = ";;14 h 03 min 09::fait::Verrouillage étanche du sas 3 à dix mètres de l’équipage (sept tonnes de pression)."
+{ motif:
+    ~ j6 = ";;14 h 03 min 09::resolu::MNÉMÉ verrouille le sas 3 (risque 50 %) pour éviter la dépressurisation du moyeu pendant ton sommeil."
+}
+~ temp j7 = ""
+{ secret_silence:
+    ~ j7 = ";;14 h 47–15 h 06::resolu::Seule dans le moyeu, MNÉMÉ ouvre une routine d’effacement sur le cri d’Aube puis l’annule après 19 minutes."
+- else:
+    { batterie_vue or cycle >= 5:
+        ~ j7 = ";;14 h 10–16 h 02::anomalie::ZONE D’OMBRE : 1 h 52 sans journal et 26 % de batterie consommés avant ton réveil."
+    }
+}
+~ return "{j1}{j2}{j3}{j4}{j5}{j6}{j7}"
 
 
 // ---------------------------------------------------------------------
@@ -3539,6 +4012,21 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
 ~ surcharge_utilisee = true
 ~ mot_surcharge = nom
 
+=== function moteur_triage(nom_source, nom_cible) ===
+~ temp s = item_de(nom_source)
+~ vivants -= s
+~ morts += s
+~ triage_fait = true
+~ triage_source = nom_source
+~ triage_cible = nom_cible
+~ triage_humain = (LIST_ALL(Souvenirs) ? s)
+
+=== function moteur_paires_dites() ===
+~ return noms(paires_dites)
+
+=== function moteur_nb_paires() ===
+~ return LIST_COUNT(LIST_ALL(Paires))
+
 === function moteur_permanents() ===
 ~ return noms(permanents)
 
@@ -3596,7 +4084,11 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
     /** Vrai pendant le pic de la tempête (tag # horloge: pic) : les mots meurent plus vite à l'écran. */
     picMaintenant: false,
     /** Vrai après la coupure (tag # horloge: calme) : la mémoire vive est éteinte. */
-    calme: false
+    calme: false,
+    /** Température de base du moyeu en °C (tag # temp), ou null si non renseignée. */
+    tempBase: null,
+    /** Perte cumulée en °C causée par les décharges du condensateur de secours. */
+    decalageTemp: 0
   };
   var ambiance = {
     /** Tag global # decor (réglage de l'ancienne version ; les décors sont maintenant des images). */
@@ -3607,6 +4099,8 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
     eclat: 0,
     /** Énergie du relais, de 0 à 1 (tag # energie). */
     energie: 1,
+    /** Intensité du froid dans l'abri, de 0 (chaud) à 1 (glacial, sous 6 °C) : pilote le givre discret. */
+    froid: 0,
     /** Ce qui reste de MNÉMÉ (de 1 à 0,25) : baisse quand un souvenir meurt. */
     soi: 1,
     /** 1 pendant que MNÉMÉ parle. */
@@ -3853,6 +4347,86 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
     };
   }
 
+  // src/interface/archives.js
+  var CLE_STOCKAGE = "signal-residuel:archives:v1";
+  var tiroirOuvert = false;
+  function lireArchives() {
+    try {
+      const brut = localStorage.getItem(CLE_STOCKAGE);
+      if (!brut) return null;
+      const data = JSON.parse(brut);
+      if (!data || typeof data !== "object" || !data.fins) return null;
+      return data;
+    } catch {
+      return null;
+    }
+  }
+  function ecrireArchives(data) {
+    try {
+      localStorage.setItem(CLE_STOCKAGE, JSON.stringify(data));
+    } catch {
+    }
+  }
+  function enregistrerPartie({ fin, pieces = [], paires = [], totalPaires = 28, totalFins = 5, ramenee = false }) {
+    if (!fin) return;
+    const data = lireArchives() || { fins: {}, paires: [], totalPaires, totalFins, derniere: null };
+    const precedent = data.fins[fin];
+    data.fins[fin] = {
+      pieces: pieces.slice(0, 6),
+      ramenee: !!ramenee,
+      fois: (precedent?.fois || 0) + 1
+    };
+    const setPaires = /* @__PURE__ */ new Set([...data.paires || [], ...paires]);
+    data.paires = [...setPaires];
+    if (totalPaires > 0) data.totalPaires = totalPaires;
+    if (totalFins > 0) data.totalFins = totalFins;
+    data.derniere = { fin, pieces: pieces.slice(0, 6), ramenee: !!ramenee };
+    ecrireArchives(data);
+    afficherArchivesTitre();
+  }
+  function afficherArchivesTitre() {
+    const conteneur = $("#archives-titre");
+    if (!conteneur) return;
+    const data = lireArchives();
+    const nomsFins = data ? Object.keys(data.fins) : [];
+    if (!nomsFins.length) {
+      conteneur.hidden = true;
+      conteneur.innerHTML = "";
+      tiroirOuvert = false;
+      return;
+    }
+    const totalFins = data.totalFins || 5;
+    const totalPaires = data.totalPaires || 28;
+    const nbPaires = (data.paires || []).length;
+    const derniere = data.derniere;
+    const echo = derniere ? `<p class="archives-echo">Dernier dossier scellé : <b>${echapper(derniere.fin)}</b> · ${derniere.ramenee ? "unité locale réinitialisée" : "unité locale maintenue"}</p>` : "";
+    const liste = nomsFins.map((nom) => {
+      const info = data.fins[nom];
+      const pills = (info.pieces || []).length ? info.pieces.map((p) => `<span class="arch-piece">${echapper(p)}</span>`).join("") : '<span class="arch-vide">aucune pièce</span>';
+      return `<li class="arch-fin"><div class="arch-fin-tete"><b>${echapper(nom)}</b>${info.fois > 1 ? `<span class="arch-fois">×${info.fois}</span>` : ""}</div><div class="arch-pieces">${pills}</div></li>`;
+    }).join("");
+    conteneur.hidden = false;
+    conteneur.innerHTML = echo + `<div class="archives-barre"><button type="button" class="archives-toggle" aria-expanded="${tiroirOuvert}">Archives R7-1402 · ${nomsFins.length} / ${totalFins} fins · ${nbPaires} / ${totalPaires} croisements</button></div><div class="archives-liste"${tiroirOuvert ? "" : " hidden"}><ul>${liste}</ul><button type="button" class="archives-effacer">Effacer les archives locales</button></div>`;
+  }
+  function installerArchives() {
+    const conteneur = $("#archives-titre");
+    if (!conteneur) return;
+    conteneur.addEventListener("click", (e) => {
+      if (e.target.closest(".archives-toggle")) {
+        tiroirOuvert = !tiroirOuvert;
+        afficherArchivesTitre();
+      } else if (e.target.closest(".archives-effacer")) {
+        try {
+          localStorage.removeItem(CLE_STOCKAGE);
+        } catch {
+        }
+        tiroirOuvert = false;
+        afficherArchivesTitre();
+      }
+    });
+    afficherArchivesTitre();
+  }
+
   // src/interface/ecrans.js
   function habiller() {
     const h = etat.histoire.habillage;
@@ -3906,6 +4480,41 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
       "aria-label",
       t === "pic" ? h.horlogePic : t === "calme" ? h.horlogeCalme : `${h.horlogeAvant} ${texte}`
     );
+  }
+  function reglerTemperature(base = void 0, decalageDelta = 0) {
+    const el = $("#temp");
+    if (!el) return;
+    if (base === null) {
+      etat.tempBase = null;
+      etat.decalageTemp = 0;
+      ambiance.froid = 0;
+      el.hidden = true;
+      el.textContent = "";
+      el.className = "";
+      return;
+    }
+    if (base !== void 0 && Number.isFinite(+base)) {
+      etat.tempBase = +base;
+      if (etat.tempBase >= 17) etat.decalageTemp = 0;
+    }
+    if (decalageDelta) etat.decalageTemp += decalageDelta;
+    if (etat.tempBase === null) {
+      el.hidden = true;
+      ambiance.froid = 0;
+      return;
+    }
+    const t = Math.max(-5, Math.round(etat.tempBase + etat.decalageTemp));
+    el.hidden = false;
+    el.textContent = `${t} °C`;
+    el.setAttribute("aria-label", `Température du moyeu : ${t} degrés`);
+    el.classList.toggle("froid", t <= 10 && t > 6);
+    el.classList.toggle("glacial", t <= 6);
+    if (decalageDelta < 0) {
+      el.classList.remove("chute");
+      void el.offsetWidth;
+      el.classList.add("chute");
+    }
+    ambiance.froid = Math.max(0, Math.min(1, (11 - t) / 8));
   }
   function montrerErreur(titre, liste) {
     $("#errT").textContent = titre;
@@ -3962,6 +4571,7 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
   // src/interface/journal.js
   var chrono = [];
   var notes = [];
+  var pistes = [];
   var dernierCycle = "";
   var ongletActif = "chrono";
   function horaireExtinction() {
@@ -3994,18 +4604,53 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
       if (nom === "notes") panNotes.scrollTop = panNotes.scrollHeight;
     }
   }
+  function lirePistesInk() {
+    if (!etat.story) return [];
+    const brut = String(evaluer(etat.story, "etat_enquete", [], "") || "").trim();
+    if (!brut) return [];
+    return brut.split(/\r?\n|;;/).map((l) => l.trim()).filter(Boolean).map((l) => {
+      const parts = l.split("::");
+      if (parts.length < 3) return null;
+      return {
+        label: parts[0].trim(),
+        statut: parts[1].trim().toLowerCase(),
+        texte: parts.slice(2).join("::").trim()
+      };
+    }).filter(Boolean);
+  }
   function rendreChrono() {
     const conteneur = $("#journal-chrono");
+    const badge = $("#ouvrir-journal .compteur");
+    if (pistes.length) {
+      if (conteneur) {
+        conteneur.innerHTML = `<ul class="chrono-liste">${pistes.map((p) => {
+          const icone = p.statut === "anomalie" ? "⚠ " : p.statut === "inconnu" ? "? " : "";
+          return `<li class="chrono-item st-${echapper(p.statut)}"><span class="chrono-heure">${echapper(p.label)}</span><span class="chrono-texte">${icone ? `<span class="chrono-marque">${icone}</span>` : ""}${echapper(p.texte)}</span></li>`;
+        }).join("")}</ul>`;
+      }
+      if (badge) {
+        const anomalies = pistes.filter((p) => p.statut === "anomalie").length;
+        const resolus = pistes.filter((p) => p.statut === "fait" || p.statut === "resolu").length;
+        badge.classList.toggle("alerte", anomalies > 0);
+        badge.textContent = anomalies > 0 ? `⚠ ${anomalies}` : String(resolus);
+        badge.hidden = anomalies === 0 && resolus === 0;
+      }
+      return;
+    }
     if (conteneur) {
       conteneur.innerHTML = chrono.length ? `<ul class="chrono-liste">${chrono.map(
         (c) => `<li class="chrono-item"><span class="chrono-heure">${echapper(c.label)}</span><span class="chrono-texte">${echapper(c.texte)}</span></li>`
       ).join("")}</ul>` : '<p class="journal-vide">Aucun repère horaire</p>';
     }
-    const badge = $("#ouvrir-journal .compteur");
     if (badge) {
+      badge.classList.remove("alerte");
       badge.textContent = String(chrono.length);
       badge.hidden = chrono.length === 0;
     }
+  }
+  function rafraichirEnquete() {
+    pistes = lirePistesInk();
+    rendreChrono();
   }
   function rendreNotes() {
     const conteneur = $("#journal-notes");
@@ -4019,7 +4664,7 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
       if (n.type === "choix") return `<div class="note-item note-choix">▸ ${echapper(n.texte)}</div>`;
       if (n.type === "rappel") return `<div class="note-item note-rappel">◈ ${echapper(n.texte)}</div>`;
       const etiq = n.mode === "narr" ? "" : `<span class="note-orateur note-orateur-${echapper(n.mode || "mneme")}">${echapper(
-        n.mode === "archive" ? `Archive · ${n.orateur || "enregistrement"}` : n.mode === "usine" ? n.orateur || "Version d’usine" : n.mode === "reply" ? `Radio · ${n.orateur || "balise"}` : n.orateur || "MNÉMÉ"
+        n.mode === "archive" ? `Archive · ${n.orateur || "enregistrement"}` : n.mode === "memoire" ? `Souvenir · ${n.orateur || "ce matin"}` : n.mode === "usine" ? n.orateur || "Version d’usine" : n.mode === "reply" ? `Radio · ${n.orateur || "balise"}` : n.orateur || "MNÉMÉ"
       )}</span>`;
       return `<div class="note-item${n.mode ? " note-" + echapper(n.mode) : ""}">${etiq}${echapper(n.texte)}</div>`;
     }).join("");
@@ -4045,6 +4690,7 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
   function reinitialiserJournal() {
     chrono.length = 0;
     notes.length = 0;
+    pistes = [];
     dernierCycle = "";
     fermerJournal();
     afficherOnglet(ongletActif);
@@ -4054,6 +4700,7 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
   var journalOuvert = () => document.body.classList.contains("journal-ouvert");
   function ouvrirJournal() {
     fermerRapport();
+    rafraichirEnquete();
     document.body.classList.add("journal-ouvert");
     $("#ouvrir-journal")?.setAttribute("aria-expanded", "true");
   }
@@ -4090,6 +4737,11 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
     if (!propre) return;
     notes.push({ type: "ligne", texte: propre, mode, orateur });
     rendreNotes();
+    pistes = lirePistesInk();
+    if (pistes.length) {
+      rendreChrono();
+      return;
+    }
     const fin = horaireExtinction();
     const phrases = propre.split(/(?<=[.!?…])\s+/).filter(Boolean);
     let ajoute = false;
@@ -4113,20 +4765,27 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
   var AC;
   var master;
   var noiseG;
+  var nappeFiltre;
+  var nappeGain;
+  var usineGain;
   var muet = false;
+  var modeUsineActif = false;
+  var energieSonore = 1;
+  var baliseTimer = 0;
+  var tensionScelle = null;
   function demarrerSon() {
     if (AC) return;
     try {
       AC = new (window.AudioContext || window.webkitAudioContext)();
       master = AC.createGain();
-      master.gain.value = 0.85;
+      master.gain.value = muet ? 0 : 0.85;
       master.connect(AC.destination);
-      const lp = AC.createBiquadFilter();
-      lp.type = "lowpass";
-      lp.frequency.value = 380;
-      const g = AC.createGain();
-      g.gain.value = 0.07;
-      lp.connect(g).connect(master);
+      nappeFiltre = AC.createBiquadFilter();
+      nappeFiltre.type = "lowpass";
+      nappeFiltre.frequency.value = 145 + 275 * energieSonore;
+      nappeGain = AC.createGain();
+      nappeGain.gain.value = modeUsineActif ? 1e-4 : 0.07;
+      nappeFiltre.connect(nappeGain).connect(master);
       [41.2, 61.7, 82.4, 123.5].forEach((f, i) => {
         const o = AC.createOscillator();
         o.type = i % 2 ? "triangle" : "sine";
@@ -4136,10 +4795,26 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
         const lg = AC.createGain();
         lg.gain.value = 5;
         l.connect(lg).connect(o.detune);
-        o.connect(lp);
+        o.connect(nappeFiltre);
         o.start();
         l.start();
       });
+      const usineOsc = AC.createOscillator();
+      usineOsc.type = "sine";
+      usineOsc.frequency.value = 110;
+      const usineOsc2 = AC.createOscillator();
+      usineOsc2.type = "sine";
+      usineOsc2.frequency.value = 220;
+      const usineFiltre = AC.createBiquadFilter();
+      usineFiltre.type = "lowpass";
+      usineFiltre.frequency.value = 260;
+      usineGain = AC.createGain();
+      usineGain.gain.value = modeUsineActif ? 0.028 : 1e-4;
+      usineOsc.connect(usineFiltre);
+      usineOsc2.connect(usineFiltre);
+      usineFiltre.connect(usineGain).connect(master);
+      usineOsc.start();
+      usineOsc2.start();
       const b = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate);
       const d = b.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -4157,6 +4832,94 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
     } catch {
       AC = null;
     }
+  }
+  function reglerAmbianceSonore(energie) {
+    energieSonore = Math.max(0, Math.min(1, +energie || 0));
+    if (!AC || !nappeFiltre) return;
+    const freq = 145 + 275 * energieSonore;
+    nappeFiltre.frequency.setTargetAtTime(freq, AC.currentTime, 0.9);
+  }
+  function passerEnModeUsine(actif) {
+    modeUsineActif = !!actif;
+    if (!AC || !nappeGain || !usineGain) return;
+    const t = AC.currentTime;
+    if (modeUsineActif) {
+      nappeGain.gain.cancelScheduledValues(t);
+      nappeGain.gain.setTargetAtTime(1e-4, t, 0.06);
+      usineGain.gain.cancelScheduledValues(t);
+      usineGain.gain.setTargetAtTime(0.028, t + 0.08, 0.12);
+    } else {
+      usineGain.gain.cancelScheduledValues(t);
+      usineGain.gain.setTargetAtTime(1e-4, t, 0.15);
+      nappeGain.gain.cancelScheduledValues(t);
+      nappeGain.gain.setTargetAtTime(0.07, t, 0.35);
+    }
+  }
+  function demarrerBalise() {
+    if (baliseTimer) return;
+    const pulse = () => {
+      if (!AC) return;
+      ton(1180, 0.045, 0.014, "sine");
+      setTimeout(() => ton(880, 0.035, 9e-3, "triangle"), 95);
+    };
+    pulse();
+    baliseTimer = setInterval(pulse, 2600);
+  }
+  function arreterBalise() {
+    if (baliseTimer) {
+      clearInterval(baliseTimer);
+      baliseTimer = 0;
+    }
+  }
+  function sonInterference() {
+    if (!AC) return;
+    const t = AC.currentTime;
+    const o = AC.createOscillator();
+    const g = AC.createGain();
+    o.type = "sawtooth";
+    o.frequency.setValueAtTime(620, t);
+    o.frequency.exponentialRampToValueAtTime(190, t + 0.12);
+    g.gain.setValueAtTime(0.028, t);
+    g.gain.exponentialRampToValueAtTime(1e-4, t + 0.13);
+    o.connect(g).connect(master);
+    o.start(t);
+    o.stop(t + 0.15);
+  }
+  function demarrerTensionScelle(critique = false) {
+    arreterTensionScelle();
+    if (!AC) return;
+    const t = AC.currentTime;
+    const o = AC.createOscillator();
+    const g = AC.createGain();
+    o.type = critique ? "triangle" : "sine";
+    o.frequency.setValueAtTime(critique ? 196 : 220, t);
+    o.frequency.exponentialRampToValueAtTime(critique ? 466 : 440, t + 1.65);
+    g.gain.setValueAtTime(1e-4, t);
+    g.gain.linearRampToValueAtTime(0.055, t + 1.45);
+    o.connect(g).connect(master);
+    o.start(t);
+    tensionScelle = { o, g };
+  }
+  function arreterTensionScelle() {
+    if (!tensionScelle || !AC) {
+      tensionScelle = null;
+      return;
+    }
+    const { o, g } = tensionScelle;
+    tensionScelle = null;
+    const t = AC.currentTime;
+    try {
+      g.gain.cancelScheduledValues(t);
+      g.gain.setTargetAtTime(1e-4, t, 0.04);
+      o.stop(t + 0.18);
+    } catch {
+    }
+  }
+  function sonScelle(critique = false) {
+    arreterTensionScelle();
+    if (!AC) return;
+    ton(critique ? 140 : 185, 0.22, 0.08, "square");
+    setTimeout(() => ton(critique ? 311 : 523.25, 0.65, 0.045, "sine"), 55);
   }
   function ton(f, duree, volume, forme) {
     if (!AC) return;
@@ -4393,7 +5156,7 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
     });
     await attendre(1450);
   }
-  function mettreAJourDossierRapport(motsSelectionnes = [], scelle = false) {
+  function mettreAJourDossierRapport(motsSelectionnes = [], scelle = false, alerte = null) {
     const dossier = $("#rapport-dossier");
     if (!dossier) return;
     const tampon = etat.histoire?.tampon || 3;
@@ -4408,7 +5171,8 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
     const capacite = 120;
     const totalMots = 35 + motsPieces;
     const pct = Math.min(100, Math.round(totalMots / capacite * 100));
-    dossier.innerHTML = `<div class="dossier-statut${scelle ? " scelle" : ""}">${echapper(statut)}</div><div class="dossier-titre">PIÈCES JOINTES (${pieces.length} / ${tampon})</div>` + (pieces.length ? `<ul class="dossier-pieces">${pieces.map((p) => `<li><span class="dossier-mot">${echapper(p.mot)}</span>${echapper(p.phrase)}</li>`).join("")}</ul>` : '<p class="dossier-vide">Aucune pièce sélectionnée</p>') + `<div class="dossier-jauge${totalMots > capacite ? " surcharge" : ""}"><div class="dossier-jauge-info"><span>Balise 0,2 bit/s</span><span>${totalMots} / ${capacite} mots</span></div><div class="dossier-barre"><i style="width:${pct}%"></i></div></div>`;
+    const blocAlerte = alerte && alerte.texte ? `<div class="dossier-alerte dossier-alerte-${alerte.niveau.toLowerCase()}">${echapper(alerte.texte)}</div>` : "";
+    dossier.innerHTML = `<div class="dossier-statut${scelle ? " scelle" : ""}">${echapper(statut)}</div>` + blocAlerte + `<div class="dossier-titre">PIÈCES JOINTES (${pieces.length} / ${tampon})</div>` + (pieces.length ? `<ul class="dossier-pieces">${pieces.map((p) => `<li><span class="dossier-mot">${echapper(p.mot)}</span>${echapper(p.phrase)}</li>`).join("")}</ul>` : '<p class="dossier-vide">Aucune pièce sélectionnée</p>') + `<div class="dossier-jauge${totalMots > capacite ? " surcharge" : ""}"><div class="dossier-jauge-info"><span>Balise 0,2 bit/s</span><span>${totalMots} / ${capacite} mots</span></div><div class="dossier-barre"><i style="width:${pct}%"></i></div></div>`;
   }
   function lettresDuMot(k) {
     return [...$("#lines").querySelectorAll(".c")].filter((c) => c.dataset.k === k);
@@ -4598,6 +5362,11 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
       el.textContent = orateur ? `Archive · ${orateur}` : "Archive";
       return;
     }
+    if (mode === "memoire") {
+      el.className = "memoire";
+      el.textContent = orateur ? `Souvenir · ${orateur}` : "Souvenir · Ce matin";
+      return;
+    }
     if (mode === "voix") {
       el.className = "voix";
       el.textContent = orateur || "Voix";
@@ -4616,11 +5385,14 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
     el.className = "mneme";
     el.textContent = orateur || etat.histoire?.habillage?.orateurDefaut || "MNÉMÉ";
   }
-  async function taper(ligne, mode = "", orateur = "") {
+  async function taper(ligne, mode = "", orateur = "", hesitation = false) {
     const sp = $("#speech");
     sp.className = mode || "";
     afficherOrateur(mode, orateur);
-    if (mode === "usine") document.body.classList.add("mode-usine");
+    if (mode === "usine") {
+      document.body.classList.add("mode-usine");
+      passerEnModeUsine(true);
+    }
     const segs = morceaux(ligne);
     sp.innerHTML = "";
     const els = segs.map((s) => {
@@ -4631,19 +5403,24 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
       return e;
     });
     enTrainDeTaper = true;
+    if (hesitation && !sauter) {
+      document.body.classList.add("hesite");
+      await attendre(460);
+      document.body.classList.remove("hesite");
+    }
     ambiance.parle = mode === "" ? 1 : 0;
     if (mode === "archive") sonArchive();
     else if (mode === "usine") sonUsine();
-    const delai = mode === "narr" ? 13 : mode === "usine" || mode === "reply" ? 14 : mode === "archive" ? 17 : 20;
-    const freq = () => mode === "narr" ? 420 : mode === "archive" ? 680 + Math.random() * 50 : mode === "usine" ? 380 : mode === "voix" ? 500 + Math.random() * 45 : mode === "reply" ? 760 : 560 + Math.random() * 80;
+    const delai = mode === "narr" ? 13 : mode === "usine" || mode === "reply" ? 14 : mode === "archive" || mode === "memoire" ? 17 : 20;
+    const freq = () => mode === "narr" || mode === "memoire" ? 420 : mode === "archive" ? 680 + Math.random() * 50 : mode === "usine" ? 380 : mode === "voix" ? 500 + Math.random() * 45 : mode === "reply" ? 760 : 560 + Math.random() * 80;
     let n = 0;
     dehors: for (let i = 0; i < segs.length; i++) {
       const s = segs[i];
       for (let j = 1; j <= s.t.length; j++) {
         if (sauter) break dehors;
         els[i].textContent = s.t.slice(0, j);
-        if (++n % 3 === 0) bip(freq(), mode === "narr" ? 8e-3 : 0.012);
-        await attendre(delai);
+        if (++n % 3 === 0) bip(freq(), mode === "narr" || mode === "memoire" ? 8e-3 : 0.012);
+        await attendre(hesitation && n < 18 ? delai + 12 : delai);
       }
     }
     segs.forEach((s, i) => {
@@ -4809,6 +5586,7 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
   var faisceaux = [];
   var soiLisse = 1;
   var energieLisse = 1;
+  var froidLisse = 0;
   function redimensionner() {
     const fx = $("#fx");
     dpr = Math.min(2, devicePixelRatio || 1);
@@ -4827,6 +5605,7 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
   }
   function reinitialiserVisuel() {
     soiLisse = 1;
+    froidLisse = 0;
     ambiance.souvenir = null;
   }
   function centreDuCoeur() {
@@ -4900,9 +5679,11 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
     ambiance.eclat *= 0.985;
     soiLisse += (ambiance.soi - soiLisse) * 0.02;
     energieLisse += (ambiance.energie - energieLisse) * 0.01;
+    froidLisse += ((ambiance.froid || 0) - froidLisse) * 0.025;
     variable("--energie", energieLisse);
     variable("--soi", soiLisse);
     variable("--eclat", ambiance.eclat);
+    variable("--froid", froidLisse);
     document.body.classList.toggle("parle", ambiance.parle > 0);
     cx2.clearRect(0, 0, largeur, hauteur);
     cx2.globalCompositeOperation = "lighter";
@@ -5008,17 +5789,128 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
   var puces = /* @__PURE__ */ new Map();
   var quandEnvoye = null;
   var minuterieProvenance = 0;
+  var minuterieInterference = 0;
+  var minuterieTriage = 0;
   var dernierePaire2 = "";
+  var triageArme = "";
+  var alerteCourante = null;
+  var DUREE_SCELLE = 1550;
+  var maintienActif = false;
+  var maintienDebut = 0;
+  var maintienRaf = 0;
   var VERT = "132,216,200";
   var CYAN = "114,186,214";
-  function installerLexique() {
-    $("#send").onclick = () => {
-      if (etat.phase !== "compose" || !etat.selection.length) return;
-      etat.phase = "busy";
-      const r = quandEnvoye;
-      quandEnvoye = null;
-      r(etat.selection.slice());
+  function annulerInterference() {
+    clearTimeout(minuterieInterference);
+    minuterieInterference = 0;
+  }
+  function annulerArmementTriage() {
+    triageArme = "";
+    clearTimeout(minuterieTriage);
+    minuterieTriage = 0;
+  }
+  function paireTriage(sel) {
+    if (!etat.memoire || sel.length !== 2) return null;
+    const { permanents, vieRelu } = etat.histoire;
+    const [a, b] = sel;
+    if (!a.alive || !b.alive || !a.in || !b.in) return null;
+    if (permanents.has(a.w) || permanents.has(b.w)) return null;
+    const aFaible = a.v < vieRelu;
+    const bFaible = b.v < vieRelu;
+    if (!aFaible && !bFaible) return null;
+    if (aFaible && !bFaible) return { source: b, cible: a };
+    if (bFaible && !aFaible) return { source: a, cible: b };
+    return { source: b, cible: a };
+  }
+  function lireAlerteRapport(story, sel) {
+    if (!story || !sel.length) return null;
+    const brut = String(
+      evaluer(story, "alerte_rapport", [sel[0]?.w || "", sel[1]?.w || "", sel[2]?.w || ""], "") || ""
+    ).trim();
+    if (!brut) return null;
+    const i = brut.indexOf("::");
+    if (i < 0) return { niveau: "INFO", texte: brut };
+    return { niveau: brut.slice(0, i).trim().toUpperCase(), texte: brut.slice(i + 2).trim() };
+  }
+  function validerEnvoi() {
+    if (etat.phase !== "compose" || !etat.selection.length) return;
+    annulerInterference();
+    annulerArmementTriage();
+    document.body.classList.remove("condamnation");
+    etat.phase = "busy";
+    const r = quandEnvoye;
+    quandEnvoye = null;
+    r(etat.selection.slice());
+  }
+  function annulerMaintien(avecAide = false) {
+    if (!maintienActif) return;
+    const ecoule = performance.now() - maintienDebut;
+    maintienActif = false;
+    cancelAnimationFrame(maintienRaf);
+    maintienRaf = 0;
+    arreterTensionScelle();
+    const btn = $("#send");
+    btn.classList.remove("en-maintien");
+    btn.style.removeProperty("--progres");
+    document.body.style.removeProperty("--progres-scelle");
+    if (avecAide && ecoule < 320 && etat.phase === "compose") {
+      $("#prov").innerHTML = "<b>Signature</b> · Maintiens le bouton enfoncé jusqu’au bout pour sceller le rapport.";
+      clearTimeout(minuterieProvenance);
+      minuterieProvenance = setTimeout(() => $("#prov").innerHTML = "", 4500);
+    }
+  }
+  function demarrerMaintien() {
+    if (maintienActif || etat.phase !== "compose" || !etat.selection.length) return;
+    const btn = $("#send");
+    maintienActif = true;
+    maintienDebut = performance.now();
+    const critique = alerteCourante?.niveau === "CRIT";
+    btn.classList.add("en-maintien");
+    demarrerTensionScelle(critique);
+    const pas = (maintenant) => {
+      if (!maintienActif) return;
+      const p = Math.min(1, (maintenant - maintienDebut) / DUREE_SCELLE);
+      btn.style.setProperty("--progres", p.toFixed(3));
+      document.body.style.setProperty("--progres-scelle", p.toFixed(3));
+      if (p >= 1) {
+        maintienActif = false;
+        maintienRaf = 0;
+        btn.classList.remove("en-maintien");
+        btn.style.removeProperty("--progres");
+        document.body.style.removeProperty("--progres-scelle");
+        sonScelle(critique);
+        validerEnvoi();
+        return;
+      }
+      maintienRaf = requestAnimationFrame(pas);
     };
+    maintienRaf = requestAnimationFrame(pas);
+  }
+  function installerLexique() {
+    const btnSend = $("#send");
+    btnSend.addEventListener("click", () => {
+      const comp = !!(etat.story && enComposition(etat.story));
+      if (comp) return;
+      validerEnvoi();
+    });
+    btnSend.addEventListener("pointerdown", (e) => {
+      if (e.button && e.button !== 0) return;
+      if (!(etat.story && enComposition(etat.story))) return;
+      demarrerMaintien();
+    });
+    btnSend.addEventListener("pointerup", () => annulerMaintien(true));
+    btnSend.addEventListener("pointerleave", () => annulerMaintien(false));
+    btnSend.addEventListener("pointercancel", () => annulerMaintien(false));
+    btnSend.addEventListener("blur", () => annulerMaintien(false));
+    btnSend.addEventListener("keydown", (e) => {
+      if ((e.key === " " || e.key === "Enter") && !e.repeat && etat.story && enComposition(etat.story)) {
+        e.preventDefault();
+        demarrerMaintien();
+      }
+    });
+    btnSend.addEventListener("keyup", (e) => {
+      if (e.key === " " || e.key === "Enter") annulerMaintien(true);
+    });
     const btnSurcharge = $("#surcharge");
     if (btnSurcharge) {
       btnSurcharge.onclick = () => {
@@ -5031,19 +5923,65 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
         if (!cible || !etat.memoire.surcharger(cible.w)) return;
         const idx = etat.selection.indexOf(cible);
         if (idx >= 0) etat.selection.splice(idx, 1);
+        annulerArmementTriage();
         peindreTout();
         montrerRelus([cible]);
         sonSurcharge();
         ambiance.energie = Math.max(0.15, ambiance.energie - 0.1);
         dessinerAnneau(ambiance.energie);
         ambiance.eclat = 0.85;
+        reglerTemperature(void 0, -2);
         if (story) {
           signalerFaibles(story, etat.memoire);
           evaluer(story, "moteur_surcharge", [cible.w]);
         }
-        $("#prov").innerHTML = `<b>Condensateur déchargé</b> · « ${echapper(cible.w)} » stabilisé`;
+        $("#prov").innerHTML = `<b>Condensateur déchargé</b> · « ${echapper(cible.w)} » stabilisé (−2 °C)`;
         clearTimeout(minuterieProvenance);
         minuterieProvenance = setTimeout(() => $("#prov").innerHTML = "", 6e3);
+        afficherTampon();
+      };
+    }
+    const btnTriage = $("#triage");
+    if (btnTriage) {
+      btnTriage.onclick = async () => {
+        const story = etat.story;
+        if (etat.phase !== "compose" || !etat.memoire || story && enComposition(story)) return;
+        const paire = paireTriage(etat.selection);
+        if (!paire) return;
+        const cle2 = `${paire.source.w}|${paire.cible.w}`;
+        if (triageArme !== cle2) {
+          triageArme = cle2;
+          clearTimeout(minuterieTriage);
+          minuterieTriage = setTimeout(() => {
+            triageArme = "";
+            afficherTampon();
+          }, 5500);
+          bip(420, 0.04);
+          $("#prov").innerHTML = `<b class="prov-crit">Triage actif</b> · Cliquer à nouveau pour couper « ${echapper(paire.source.w)} » et stabiliser « ${echapper(paire.cible.w)} »`;
+          clearTimeout(minuterieProvenance);
+          minuterieProvenance = setTimeout(() => $("#prov").innerHTML = "", 5500);
+          afficherTampon();
+          return;
+        }
+        annulerArmementTriage();
+        const res = etat.memoire.transferer(paire.source.w, paire.cible.w);
+        if (!res) return;
+        etat.phase = "busy";
+        etat.selection = [];
+        afficherTampon();
+        await tuerMot(res.source, true);
+        peindreTout();
+        montrerRelus([res.cible]);
+        sonSurcharge();
+        if (story) {
+          evaluer(story, "moteur_triage", [res.source.w, res.cible.w]);
+          signalerFaibles(story, etat.memoire);
+        }
+        rafraichirEnquete();
+        $("#prov").innerHTML = `<b>Triage effectué</b> · « ${echapper(res.source.w)} » délesté → « ${echapper(res.cible.w)} » maintenu sous tension`;
+        clearTimeout(minuterieProvenance);
+        minuterieProvenance = setTimeout(() => $("#prov").innerHTML = "", 6500);
+        etat.phase = "compose";
         afficherTampon();
       };
     }
@@ -5063,6 +6001,11 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
     const { tampon, habillage } = etat.histoire;
     puces.clear();
     dernierePaire2 = "";
+    alerteCourante = null;
+    annulerInterference();
+    annulerArmementTriage();
+    annulerMaintien(false);
+    document.body.classList.remove("condamnation", "hesite");
     $("#prov").innerHTML = "";
     $("#ajout").innerHTML = "";
     $("#cloud").innerHTML = "";
@@ -5076,7 +6019,7 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
         if (o) toucherMot(o);
       }
     );
-    $("#buf .lab").textContent = habillage.tampon || `${tampon > 1 ? "Les mots posés ici sont rappelés" : "Le mot posé ici est rappelé"} et ravivé${tampon > 1 ? "s" : ""}`;
+    $("#buf .lab").textContent = habillage.tampon || `${tampon > 1 ? "Les secteurs posés ici sont consultés" : "Le secteur posé ici est consulté"} et maintenu${tampon > 1 ? "s" : ""}`;
     afficherTampon();
   }
   function peindre(o, extra = -1) {
@@ -5157,6 +6100,8 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
     if (i >= 0) sel.splice(i, 1);
     else if (sel.length < etat.histoire.tampon) sel.push(o);
     else return;
+    annulerArmementTriage();
+    annulerMaintien(false);
     bip(i >= 0 ? 330 : 700, 0.05);
     afficherTampon();
   }
@@ -5166,18 +6111,31 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
     const lib = etat.histoire.habillage;
     const composition = !!(story && enComposition(story));
     document.querySelectorAll(".slot").forEach((s, i) => s.textContent = sel[i] ? sel[i].w : "");
+    annulerInterference();
     let paireLiee = null;
+    let paireMasquee = null;
     if (etat.phase === "compose" && composition) {
-      $("#ajout").innerHTML = sel.map((o) => {
+      alerteCourante = lireAlerteRapport(story, sel);
+      const phrases = sel.map((o) => {
         const t = String(evaluer(story, "phrase_rapport", [o.w], "") || "");
         return t ? `<p>${echapper(t)}</p>` : "";
       }).join("");
-      mettreAJourDossierRapport(sel, false);
+      const bandeauAlerte = alerteCourante ? `<p class="alerte-regle alerte-${alerteCourante.niveau.toLowerCase()}">${echapper(alerteCourante.texte)}</p>` : "";
+      $("#ajout").innerHTML = bandeauAlerte + phrases;
+      mettreAJourDossierRapport(sel, false, alerteCourante);
+      document.body.classList.toggle("condamnation", alerteCourante?.niveau === "CRIT");
       dernierePaire2 = "";
     } else if (!composition) {
+      alerteCourante = null;
+      document.body.classList.remove("condamnation");
       if (etat.phase === "compose" && story && sel.length >= 2) {
         for (let i = 0; i < sel.length && !paireLiee; i++) {
           for (let j = i + 1; j < sel.length; j++) {
+            if (evaluer(story, "lien_masque", [sel[i].w, sel[j].w], 0)) {
+              paireMasquee = [sel[i], sel[j]];
+              paireLiee = paireMasquee;
+              break;
+            }
             if (evaluer(story, "a_un_lien", [sel[i].w, sel[j].w], 0)) {
               paireLiee = [sel[i], sel[j]];
               break;
@@ -5193,6 +6151,16 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
           dernierePaire2 = clePaire;
           sonLien();
         }
+        if (paireMasquee) {
+          minuterieInterference = setTimeout(() => {
+            if (etat.phase !== "compose") return;
+            sonInterference();
+            document.body.classList.add("hesite");
+            setTimeout(() => document.body.classList.remove("hesite"), 450);
+            tracerLiens(null);
+            $("#ajout").innerHTML = '<p class="interference">Aucune corrélation directe · <span>vérification manuelle disponible</span></p>';
+          }, 480);
+        }
       } else {
         $("#ajout").innerHTML = "";
         dernierePaire2 = "";
@@ -5200,8 +6168,27 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
     }
     if (etat.memoire) etat.memoire.nuage.forEach((o) => puces.get(o.w)?.classList.toggle("sel", sel.includes(o)));
     tracerLiens(paireLiee);
-    $("#send").disabled = !(etat.phase === "compose" && sel.length);
-    $("#send").textContent = composition ? lib.sceller || "Sceller" : lib.relire || "Relire";
+    const btnSend = $("#send");
+    btnSend.disabled = !(etat.phase === "compose" && sel.length);
+    btnSend.classList.toggle("scelle-maintien", composition);
+    btnSend.classList.toggle("crit", composition && alerteCourante?.niveau === "CRIT");
+    btnSend.textContent = composition ? `Maintenir · ${lib.sceller || "Sceller"}` : lib.relire || "Consulter";
+    const btnTriage = $("#triage");
+    if (btnTriage) {
+      const { permanents, vieRelu } = etat.histoire;
+      const nonPerm = etat.memoire ? etat.memoire.nuage.filter((o) => o.alive && !permanents.has(o.w)) : [];
+      const visible = !composition && nonPerm.length >= 2 && nonPerm.some((o) => o.v < vieRelu);
+      btnTriage.hidden = !visible;
+      if (visible) {
+        const paire = etat.phase === "compose" ? paireTriage(sel) : null;
+        const cle2 = paire ? `${paire.source.w}|${paire.cible.w}` : "";
+        const arme = !!paire && triageArme === cle2;
+        btnTriage.disabled = !paire;
+        btnTriage.classList.toggle("arme", arme);
+        btnTriage.textContent = arme ? `Couper ${paire.source.w} → ${paire.cible.w}` : "⊘ Triage";
+        btnTriage.title = paire ? `Délester « ${paire.source.w} » pour maintenir « ${paire.cible.w} » sous tension` : "Pose 2 secteurs non permanents (dont au moins 1 affaibli) pour transférer la tension";
+      }
+    }
     const btnSurcharge = $("#surcharge");
     if (btnSurcharge) {
       const restant = etat.memoire ? etat.memoire.surchargesRestantes() : 0;
@@ -5235,9 +6222,10 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
     if (!enComposition(etat.story)) $("#ajout").innerHTML = "";
     return choisis;
   }
-  async function tuerMot(o) {
-    etat.memoire.tuer(o);
+  async function tuerMot(o, dejaTue = false) {
+    if (!dejaTue) etat.memoire.tuer(o);
     const el = puces.get(o.w);
+    if (!el) return;
     el.classList.add("dying");
     el.querySelector(".nom").innerHTML = `<span class="sig">${"▒".repeat(o.w.length)}</span>`;
     sonMort(o.t === "I");
@@ -5445,6 +6433,23 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
         restant += ajout;
         return restant;
       },
+      /**
+       * Triage actif : déleste volontairement un secteur non permanent (sourceCle) pour stabiliser
+       * immédiatement un autre secteur affaibli (cibleCle) à vieRelu. Renvoie { source, cible } ou null.
+       */
+      transferer(sourceCle, cibleCle) {
+        if (!sourceCle || !cibleCle || sourceCle === cibleCle) return null;
+        const source = mots.get(sourceCle);
+        const cible = mots.get(cibleCle);
+        if (!source || !cible || !source.alive || !cible.alive || !source.in || !cible.in) return null;
+        if (permanents.has(sourceCle) || permanents.has(cibleCle)) return null;
+        if (cible.v >= vieRelu) return null;
+        source.alive = false;
+        const idx = nuage.indexOf(source);
+        if (idx >= 0) nuage.splice(idx, 1);
+        cible.v = vieRelu;
+        return { source, cible };
+      },
       /** Fait entrer un mot dans le nuage. Renvoie le mot, ou null s'il y est déjà ou s'il est mort. */
       ajouter(k) {
         const o = mots.get(k);
@@ -5513,15 +6518,20 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
     etat.calme = false;
     etat.consigne = "";
     ambiance.energie = 1;
+    ambiance.froid = 0;
     ambiance.tempete = ambiance.decor === "glace" ? 0 : 0.1;
     ambiance.soi = 1;
     ambiance.vieMax = h.vieRelu;
+    passerEnModeUsine(false);
+    arreterBalise();
+    reglerAmbianceSonore(1);
+    reglerTemperature(null);
     reinitialiserVisuel();
     reinitialiserOuverture();
     dessinerAnneau(1);
     fermerRapport();
     reinitialiserJournal();
-    document.body.classList.remove("mode-usine");
+    document.body.classList.remove("mode-usine", "condamnation", "hesite");
     $("#you").textContent = "";
     const spk = $("#speaker");
     if (spk) {
@@ -5541,6 +6551,7 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
     let fin = "";
     let resume = "";
     let derniersRelus = [];
+    let piecesScellees = [];
     const recap = [];
     while (true) {
       while (story.canContinue) {
@@ -5553,7 +6564,10 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
             reglerHorloge(v);
             noterCycle(v);
             etat.picMaintenant = v === "pic";
+            if (v === "pic") demarrerBalise();
             if (v === "calme") etat.calme = true;
+          } else if (k === "temp") {
+            reglerTemperature(+v);
           } else if (k === "tempete") {
             ambiance.tempete = +v || 0;
             ambiance.eclat = 1;
@@ -5561,6 +6575,8 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
           } else if (k === "energie") {
             ambiance.energie = Math.max(0, Math.min(1, +v));
             dessinerAnneau(ambiance.energie);
+            reglerAmbianceSonore(ambiance.energie);
+            if (ambiance.energie >= 0.7) arreterBalise();
           } else if (k === "consigne") etat.consigne = v;
           else if (k === "fin") fin = v;
           else if (k === "resume") resume = v;
@@ -5585,6 +6601,9 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
           else if (a("archive")) {
             mode = "archive";
             orateur = valeur("archive");
+          } else if (a("memoire")) {
+            mode = "memoire";
+            orateur = valeur("memoire");
           } else if (a("voix")) {
             mode = "voix";
             orateur = valeur("voix");
@@ -5597,7 +6616,7 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
           } else {
             orateur = etat.histoire.habillage.orateurDefaut || "MNÉMÉ";
           }
-          await taper(texte, mode, orateur);
+          await taper(texte, mode, orateur, a("hesitation"));
           noterLigne(texte, mode, orateur);
         }
         for (const [k, v] of T) {
@@ -5618,6 +6637,7 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
             ]);
           }
         }
+        rafraichirEnquete();
         const listes = T.filter((t) => t[0] === "faisceau").map((t) => decouperListe(t[1]));
         if (listes.length) await faisceaux2(listes);
         const avantCorrosion = story.currentChoices.some((c) => c.text === "corrosion");
@@ -5634,7 +6654,10 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
         const etaitComposition = enComposition(story);
         derniersRelus = relus;
         noterRappel(relus);
-        if (etaitComposition) mettreAJourDossierRapport(relus, true);
+        if (etaitComposition) {
+          piecesScellees = relus.map((o) => o.w);
+          mettreAJourDossierRapport(relus, true);
+        }
         $("#you").textContent = "▸ " + relus.map((o) => o.w).join(" · ");
         ton(220, 1.4, 0.05);
         montrerEnvoi(relus);
@@ -5651,6 +6674,7 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
         $("#you").textContent = "";
         morts.forEach((o) => story.EvaluateFunction("moteur_mort", [o.w]));
         signalerFaibles(story, etat.memoire);
+        rafraichirEnquete();
         if (morts.length) {
           const h = etat.histoire.habillage;
           const prefixe = morts.length > 1 ? h.delestes : h.deleste;
@@ -5671,7 +6695,19 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
         story.ChooseChoiceIndex(idx);
       }
     }
+    arreterBalise();
     ambiance.tempete = 0.1;
+    if (fin) {
+      let ramenee = false;
+      try {
+        ramenee = Boolean(story.variablesState.$("ramenee"));
+      } catch {
+        ramenee = false;
+      }
+      const paires = decouperListe(evaluer(story, "moteur_paires_dites", [], ""));
+      const totalPaires = Number(evaluer(story, "moteur_nb_paires", [], 28)) || 28;
+      enregistrerPartie({ fin, pieces: piecesScellees, paires, totalPaires, totalFins: 5, ramenee });
+    }
     afficherFin(fin, resume, recap, messageAvecTrous());
     function relire(mots) {
       const relus = [];
@@ -5785,8 +6821,10 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
   $("#back").onclick = () => {
     $("#end").hidden = true;
     $("#start").hidden = false;
+    afficherArchivesTitre();
     changerEcran("titre");
   };
+  installerArchives();
   installerOuverture();
   installerParole();
   installerLexique();

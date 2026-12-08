@@ -68,6 +68,47 @@ export function reglerHorloge(t) {
   );
 }
 
+/**
+ * Température du moyeu dans la barre d'état (#temp, tag # temp: N et décharges du condensateur).
+ * base = nombre en °C (ou null pour masquer), decalageDelta = variation (ex. -2 au condensateur).
+ */
+export function reglerTemperature(base = undefined, decalageDelta = 0) {
+  const el = $('#temp');
+  if (!el) return;
+  if (base === null) {
+    etat.tempBase = null;
+    etat.decalageTemp = 0;
+    ambiance.froid = 0;
+    el.hidden = true;
+    el.textContent = '';
+    el.className = '';
+    return;
+  }
+  if (base !== undefined && Number.isFinite(+base)) {
+    etat.tempBase = +base;
+    // Quand le réacteur repart (température remontée >= 17 °C), on efface la perte due aux condensateurs.
+    if (etat.tempBase >= 17) etat.decalageTemp = 0;
+  }
+  if (decalageDelta) etat.decalageTemp += decalageDelta;
+  if (etat.tempBase === null) {
+    el.hidden = true;
+    ambiance.froid = 0;
+    return;
+  }
+  const t = Math.max(-5, Math.round(etat.tempBase + etat.decalageTemp));
+  el.hidden = false;
+  el.textContent = `${t} °C`;
+  el.setAttribute('aria-label', `Température du moyeu : ${t} degrés`);
+  el.classList.toggle('froid', t <= 10 && t > 6);
+  el.classList.toggle('glacial', t <= 6);
+  if (decalageDelta < 0) {
+    el.classList.remove('chute');
+    void el.offsetWidth;
+    el.classList.add('chute');
+  }
+  ambiance.froid = Math.max(0, Math.min(1, (11 - t) / 8));
+}
+
 /** Affiche une erreur en haut de l'écran ; les numéros de ligne Ink sont mis en évidence. */
 export function montrerErreur(titre, liste) {
   $('#errT').textContent = titre;

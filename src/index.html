@@ -18,10 +18,12 @@
 <img class="decor" id="decor-jeu" src="images/noyau.jpg" alt="">
 <img class="decor" id="decor-fin" src="images/fin.jpg" alt="">
 <canvas id="fx"></canvas>
+<div id="givre" aria-hidden="true"></div>
 <div id="app">
   <header id="etat">
     <span id="lieu"></span>
     <div id="clock"><span id="heure"></span><div id="piste"><i></i></div><span id="heure-fin"></span></div>
+    <span id="temp" hidden aria-label="Température du moyeu"></span>
     <button id="ouvrir-journal" aria-controls="journal" aria-expanded="false"><span class="icone-journal" aria-hidden="true"><i></i><i></i></span>Journal<span class="compteur" hidden>0</span></button>
     <button id="ouvrir-rapport" aria-controls="msg" aria-expanded="false"><span class="lignes" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Rapport</button>
     <button id="mute" aria-pressed="false">son : oui</button>
@@ -40,7 +42,7 @@
   <section id="pupitre">
     <div id="core" aria-live="polite"><div id="you"></div><div id="speaker"></div><div id="speech"></div><div id="choices"></div><div id="next">toucher pour continuer</div></div>
     <div id="ajout"></div>
-    <footer id="tx"><div id="buf"><div class="lab"></div><div id="slots"></div></div><div class="actions-tx"><button id="surcharge" type="button" hidden>⚡ Condensateur</button><button id="send" disabled>Relire</button></div></footer>
+    <footer id="tx"><div id="buf"><div class="lab"></div><div id="slots"></div></div><div class="actions-tx"><button id="triage" type="button" hidden>⊘ Triage</button><button id="surcharge" type="button" hidden>⚡ Condensateur</button><button id="send" disabled>Relire</button></div></footer>
   </section>
 </div>
 <aside id="msg" aria-label="Le rapport">
@@ -69,6 +71,7 @@
     <button class="big primaire" id="go" disabled>Se réveiller</button>
     <small id="sM"></small>
   </div>
+  <section id="archives-titre" hidden aria-label="Archives R7-1402"></section>
   <div class="meta-titre">
     <label class="load">Charger une autre histoire (.ink ou .json d’Inky)<input type="file" id="file" accept=".ink,.json,text/plain,application/json"></label>
     <span id="src">Histoire : chargement…</span>

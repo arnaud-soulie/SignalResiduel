@@ -2,6 +2,7 @@
 import { $ } from './utilitaires.js';
 import { ambiance, etat } from './etat.js';
 import { chargerHistoire } from './moteur/histoire.js';
+import { afficherArchivesTitre, installerArchives } from './interface/archives.js';
 import { cacherErreur, changerEcran, habiller, montrerErreur } from './interface/ecrans.js';
 import { installerJournal } from './interface/journal.js';
 import { installerLexique } from './interface/lexique.js';
@@ -91,9 +92,11 @@ $('#again').onclick = () => {
 $('#back').onclick = () => {
   $('#end').hidden = true;
   $('#start').hidden = false;
+  afficherArchivesTitre();
   changerEcran('titre');
 };
 
+installerArchives();
 installerOuverture();
 installerParole();
 installerLexique();

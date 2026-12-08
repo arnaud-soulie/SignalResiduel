@@ -30,7 +30,9 @@
    [MNÉMÉ] Iakov se méfiait de mes moyennes numériques. Il répétait toujours que le papier, au moins, ne lisse pas les chiffres. Je garde sa copie numérisée en mémoire prioritaire pour le cycle suivant.
 
    [MNÉMÉ] Regarde les secteurs que tu n’as pas ouverts au premier cycle : ils viennent de passer en alerte rose. Pour tenir jusqu’à 22 h 02, mon gestionnaire de batterie coupe automatiquement l’alimentation des blocs mémoire inactifs heure après heure.
-   [MNÉMÉ] Tout secteur que tu consultes remonte en mémoire prioritaire ; ceux que tu laisses à un seul point rose seront délestés à la fin du cycle. Si tu ne peux pas tout consulter à temps, le bouton ⚡ Condensateur permet d’envoyer une impulsion du chauffage sur un secteur pour le stabiliser sans ouvrir son archive.
+   [MNÉMÉ] Tout secteur que tu consultes remonte en mémoire prioritaire ; ceux que tu laisses à un seul point rose seront délestés à la fin du cycle. Tu peux aussi stabiliser un bloc sans le consulter avec ⚡ Condensateur (au prix de deux degrés), ou sacrifier volontairement un secteur avec ⊘ Triage pour transférer sa tension sur un autre.
+   § En longeant la table de quart, tu effleures le mug d’Aube resté plein de thé froid.
+   [SOUVENIR · Ce matin · Antenne] Ce matin sur le mât de l’antenne, Aube riait dans la radio malgré le givre sur sa visière : « Trois semaines encore et on réveille Mira — je veux qu’elle voie la liaison enfin propre. »
    § Quinze mètres plus bas sous la glace, dans le caveau d’hibernation, dort encore la cinquième gardienne du relais : Mira, la fille d’Aube. Impossible de la réveiller sans le réacteur, les batteries n’y suffiraient pas.
    § Comme chacun veille deux ans à tour de rôle, la mère et la fille ne se croisaient que quelques heures aux relèves. Pour se laisser une présence, elles se transmettaient un grand pot de basilic dans la serre du moyeu.
    § Pour économiser du courant, MNÉMÉ éteint les rampes horticoles, mais laisse hésiter la dernière petite lampe au-dessus des feuilles vertes.
@@ -50,6 +52,8 @@
    § Secteurs délestés : Sun
 
    [MNÉMÉ] Le secteur Sun ⊘ vient d’être délesté : la bande vidéo de son demi-tour devant la porte ouverte est perdue.
+   § Sur le volant froid de la vanne 12, une trace grise de crayon gras rappelle encore la paume de Iakov.
+   [SOUVENIR · Hier soir · Moyeu] Hier soir à la table du moyeu, Iakov avait repoussé sa tasse en grognant : « C’est toi qui fais le relevé demain à 14 h ? Tant mieux — avec toi, Aube n’ose jamais repousser une purge. »
    § En repassant devant le sas 3, ton regard se fige sur le panneau de commande mural : le voyant du verrouillage étanche est rouge fixe, mais le voyant jaune de la sirène d’évacuation n’a enregistré aucun déclenchement à 14 h 03.
    [MNÉMÉ] Un court fragment audio de 14 h 03 vient de remonter dans mes tampons, noyé dans le sifflement de la fuite : un seul mot crié par Aube — attends. Sur le moment, je l’ai classé comme une consigne criée à Sun près du vérin.
    [relu] attends
@@ -64,6 +68,8 @@
    [MNÉMÉ] Elle n’avait aucune raison d’appuyer sur l’interphone pour parler à Sun, juste à côté d’elle… C’est côté console qu’elle s’adressait.
    [MNÉMÉ] Dix minutes avant la brèche, Aube avait posé sa tasse encore chaude à côté de la console avant de suivre Iakov. Si tu ne joins pas Mira au rapport, cette bande s’éteint définitivement à 22 h 02.
 
+   § En passant devant le vestiaire, la veste de Sun — encore trop grande pour ses épaules — pend au crochet juste au-dessus du gant droit oublié.
+   [SOUVENIR · Midi · Antenne] À midi, en haut du mât, les doigts de Sun tremblaient tellement sur son mousqueton au-dessus du vide que tu avais pris sa dernière heure dehors. En redescendant, il t’avait glissé tout bas : « Promis, je ne dirai rien à Aube. »
    § En revenant dans la coursive principale, ton regard glisse vers ta propre couchette, à six mètres du levier manuel du sas 3. Sa porte coulissante est restée grande ouverte ; sur la tablette de chevet traînent ton gobelet vide, ton tube de somnifères et ta tablette de relevé — celle que tu aurais dû emporter au module 3 à 14 h.
    [MNÉMÉ] Attends une seconde… Je ne peux pas te laisser continuer en cherchant à côté. Il y a un enregistrement de 14 h 03 que je t’ai caché depuis ton réveil, et je n’ai pas le droit de le laisser délester dans ton dos.
    § Pendant qu’elle rassemble l’archive, même le léger souffle de la ventilation s’interrompt dans l’abri pour lui laisser toute la puissance disponible.

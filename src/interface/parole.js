@@ -1,10 +1,10 @@
-// La parole et les registres vocaux : MNÉMÉ, narration, archives rejouées, voix humaines, version d'usine et balise radio.
+// La parole et les registres vocaux : MNÉMÉ, narration, archives rejouées, souvenirs humains, voix humaines, version d'usine et balise radio.
 // Dans le texte Ink : [mot] = référence à un secteur mémoire (en menthe s'il vit, en rose barré s'il a été délesté) ;
 // [mot/autre] = « autre » en rose si le secteur est délesté.
 import { $, attendre } from '../utilitaires.js';
 import { ambiance, etat } from '../etat.js';
 import { segmenter } from '../moteur/texte.js';
-import { bip, sonArchive, sonUsine } from '../son/son.js';
+import { bip, passerEnModeUsine, sonArchive, sonUsine } from '../son/son.js';
 
 let enTrainDeTaper = false;
 let sauter = false;
@@ -67,6 +67,11 @@ function afficherOrateur(mode, orateur) {
     el.textContent = orateur ? `Archive · ${orateur}` : 'Archive';
     return;
   }
+  if (mode === 'memoire') {
+    el.className = 'memoire';
+    el.textContent = orateur ? `Souvenir · ${orateur}` : 'Souvenir · Ce matin';
+    return;
+  }
   if (mode === 'voix') {
     el.className = 'voix';
     el.textContent = orateur || 'Voix';
@@ -88,13 +93,16 @@ function afficherOrateur(mode, orateur) {
 
 /**
  * Affiche une ligne lettre à lettre.
- * mode : '' (MNÉMÉ), 'narr' (narration), 'archive' (enregistrement rejoué), 'voix' (humain), 'usine' (copie neuve), 'reply' (radio).
+ * mode : '' (MNÉMÉ), 'narr' (narration), 'archive', 'memoire' (flash humain), 'voix' (humain), 'usine', 'reply' (radio).
  */
-export async function taper(ligne, mode = '', orateur = '') {
+export async function taper(ligne, mode = '', orateur = '', hesitation = false) {
   const sp = $('#speech');
   sp.className = mode || '';
   afficherOrateur(mode, orateur);
-  if (mode === 'usine') document.body.classList.add('mode-usine');
+  if (mode === 'usine') {
+    document.body.classList.add('mode-usine');
+    passerEnModeUsine(true);
+  }
   const segs = morceaux(ligne);
   sp.innerHTML = '';
   const els = segs.map((s) => {
@@ -105,12 +113,24 @@ export async function taper(ligne, mode = '', orateur = '') {
     return e;
   });
   enTrainDeTaper = true;
+  if (hesitation && !sauter) {
+    document.body.classList.add('hesite');
+    await attendre(460);
+    document.body.classList.remove('hesite');
+  }
   ambiance.parle = mode === '' ? 1 : 0;
   if (mode === 'archive') sonArchive();
   else if (mode === 'usine') sonUsine();
-  const delai = mode === 'narr' ? 13 : mode === 'usine' || mode === 'reply' ? 14 : mode === 'archive' ? 17 : 20;
-  const freq = () =>
+  const delai =
     mode === 'narr'
+      ? 13
+      : mode === 'usine' || mode === 'reply'
+        ? 14
+        : mode === 'archive' || mode === 'memoire'
+          ? 17
+          : 20;
+  const freq = () =>
+    mode === 'narr' || mode === 'memoire'
       ? 420
       : mode === 'archive'
         ? 680 + Math.random() * 50
@@ -127,8 +147,8 @@ export async function taper(ligne, mode = '', orateur = '') {
     for (let j = 1; j <= s.t.length; j++) {
       if (sauter) break dehors;
       els[i].textContent = s.t.slice(0, j);
-      if (++n % 3 === 0) bip(freq(), mode === 'narr' ? 0.008 : 0.012);
-      await attendre(delai);
+      if (++n % 3 === 0) bip(freq(), mode === 'narr' || mode === 'memoire' ? 0.008 : 0.012);
+      await attendre(hesitation && n < 18 ? delai + 12 : delai);
     }
   }
   segs.forEach((s, i) => {

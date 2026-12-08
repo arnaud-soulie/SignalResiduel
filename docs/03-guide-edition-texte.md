@@ -1,6 +1,6 @@
 # Signal Résiduel : guide d'écriture
 
-Pour l'histoire actuelle, « Le témoin ». Mis à jour le 7 décembre 2026.
+Pour l'histoire actuelle, « Le témoin ». Mis à jour le 8 décembre 2026.
 
 ## En bref
 
@@ -88,6 +88,9 @@ Le fichier est découpé en parties numérotées, avec un titre en commentaire. 
 | `… # narration` | Cette ligne n'est pas dite par MNÉMÉ : c'est de la narration (action ou décor), affichée en italique sans nom d'orateur. |
 | `… # archive: 14 h 01 · Micro module 3` | Un extrait direct d'enregistrement (audio, caméra, journal), affiché dans un encart cyan avec sa source. |
 | `… # voix: Mira` | Une réplique directe d'un personnage humain (comme Mira dans les fins), avec son nom affiché en doré pâle. |
+| `… # memoire: Ce matin` | Un flash de souvenir humain involontaire du protagoniste (en italique ivoire à filet pointillé). |
+| `… # hesitation` | Ajoute une brève hésitation lumineuse de l'iris et de la frappe avant la réplique. |
+| `… # temp: 12` | Règle la température affichée du moyeu en °C (pilote aussi le givre discret sous 10 °C). |
 | `… # usine` | Une réplique de la version d'usine froide et impersonnelle, en police machine blanche. |
 | `… # radio: Relais 6` | Une transmission radio / balise, affichée en police machine cyan. |
 | `[Aube]` | Référence à un des treize secteurs : en vert s'il est encore en ligne, en rose barré (`⊘`) s'il a été délesté. |
@@ -215,6 +218,6 @@ Le détail technique de ce que le jeu attend du fichier (fonctions, variables, t
 **Tous les tags reconnus par le moteur** :
 
 - En haut du fichier : `titre`, `lieu`, `bandeau`, `horloge_avant`, `horloge_pic`, `horloge_calme`, `horloge_debut`, `horloge_fin`, `orateur_defaut`, `deleste`, `delestes`, `pitch`, `regle`, `bouton`, `bouton_relire`, `bouton_sceller`, `tampon`, `mention`, `mention_fin`, `decor` (sans effet aujourd'hui).
-- Sur une ligne : `plan: fichier.jpg` (tableau d'ouverture plein écran), `cadre: mot` (image-souvenir centrale sur un plan), `surtitre: …` (repère en haut d'un plan), `narration`, `archive: source` (extrait direct d'enregistrement), `voix: Nom` (parole directe d'un personnage humain), `usine` (copie d'usine froide), `radio: source` / `terre` (transmission balise en cyan), `ajoute: a, b`, `relu: a, b` (remet ces secteurs à 3 points), `gain_surcharge: N` (ajoute des impulsions au condensateur), `decode: N`, `horloge: HH:MM` (ou `pic`, `calme`), `energie: 0..1` (l'anneau autour de l'iris et la lumière du décor), `tempete: 0..1.4` (un grondement), `consigne: …`, `faisceau: a, b` (un faisceau de transmission par tag), `fin: …`, `resume: …`, `recap_titre: …` et `recap: …` (blocs de l'écran final ; `@message` y est remplacé par le rapport).
+- Sur une ligne : `plan: fichier.jpg` (tableau d'ouverture plein écran), `cadre: mot` (image-souvenir centrale sur un plan), `surtitre: …` (repère en haut d'un plan), `narration`, `archive: source` (extrait direct d'enregistrement), `memoire: repère` (flash humain), `voix: Nom` (parole directe d'un personnage humain), `usine` (copie d'usine froide avec coupure sonore), `radio: source` / `terre` (transmission balise en cyan), `hesitation` (bref recul optique), `temp: N` (température en °C), `ajoute: a, b`, `relu: a, b` (remet ces secteurs à 3 points), `gain_surcharge: N` (ajoute des impulsions au condensateur), `decode: N`, `horloge: HH:MM` (ou `pic`, `calme`), `energie: 0..1` (l'anneau autour de l'iris, la lumière et la chaleur de la nappe sonore), `tempete: 0..1.4` (un grondement), `consigne: …`, `faisceau: a, b` (un faisceau de transmission par tag), `fin: …`, `resume: …`, `recap_titre: …` et `recap: …` (blocs de l'écran final ; `@message` y est remplacé par le rapport).
 
 **Ce que le moteur lit ou écrit dans l'Ink** : `vie_initiale`, `vie_relu`, `taille_tampon`, `surcharges_initiales`, `permanents`, `composition` ; il écrit `vivants`, `morts`, `morts_recents`, `envoyes`, `faibles` via les fonctions `moteur_*` (et appelle `moteur_surcharge(nom)` lors d'une décharge du condensateur), et lit `phrase_rapport(nom)`, `provenance(nom)`, `a_un_lien(a, b)` ainsi que le nœud structuré `message_terrien` (`::`, `##`, lignes de contenu). Les choix nommés exactement « tampon » et « corrosion » lui sont réservés ; tout autre choix Ink s'affiche en bouton.

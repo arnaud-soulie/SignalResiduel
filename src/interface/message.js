@@ -124,8 +124,8 @@ export async function decoder(i) {
   await attendre(1450);
 }
 
-/** Met à jour le dossier technique sous #lines (statut, pièces jointes et bande passante balise). */
-export function mettreAJourDossierRapport(motsSelectionnes = [], scelle = false) {
+/** Met à jour le dossier technique sous #lines (statut, pièces jointes, avis réglementaire et bande passante). */
+export function mettreAJourDossierRapport(motsSelectionnes = [], scelle = false, alerte = null) {
   const dossier = $('#rapport-dossier');
   if (!dossier) return;
   const tampon = etat.histoire?.tampon || 3;
@@ -145,8 +145,14 @@ export function mettreAJourDossierRapport(motsSelectionnes = [], scelle = false)
   const totalMots = 35 + motsPieces;
   const pct = Math.min(100, Math.round((totalMots / capacite) * 100));
 
+  const blocAlerte =
+    alerte && alerte.texte
+      ? `<div class="dossier-alerte dossier-alerte-${alerte.niveau.toLowerCase()}">${echapper(alerte.texte)}</div>`
+      : '';
+
   dossier.innerHTML =
     `<div class="dossier-statut${scelle ? ' scelle' : ''}">${echapper(statut)}</div>` +
+    blocAlerte +
     `<div class="dossier-titre">PIÈCES JOINTES (${pieces.length} / ${tampon})</div>` +
     (pieces.length
       ? `<ul class="dossier-pieces">${pieces

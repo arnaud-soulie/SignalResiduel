@@ -12,6 +12,7 @@ const faisceaux = [];
 // Valeurs lissées (elles suivent ambiance.soi et ambiance.energie en douceur).
 let soiLisse = 1;
 let energieLisse = 1;
+let froidLisse = 0;
 
 function redimensionner() {
   const fx = $('#fx');
@@ -35,6 +36,7 @@ export function installerVisuel() {
 /** Nouvelle partie : MNÉMÉ redevient entière tout de suite. */
 export function reinitialiserVisuel() {
   soiLisse = 1;
+  froidLisse = 0;
   ambiance.souvenir = null;
 }
 
@@ -124,9 +126,11 @@ function image() {
   ambiance.eclat *= 0.985;
   soiLisse += (ambiance.soi - soiLisse) * 0.02;
   energieLisse += (ambiance.energie - energieLisse) * 0.01;
+  froidLisse += ((ambiance.froid || 0) - froidLisse) * 0.025;
   variable('--energie', energieLisse);
   variable('--soi', soiLisse);
   variable('--eclat', ambiance.eclat);
+  variable('--froid', froidLisse);
   document.body.classList.toggle('parle', ambiance.parle > 0);
 
   cx.clearRect(0, 0, largeur, hauteur);

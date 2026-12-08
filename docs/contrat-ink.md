@@ -18,6 +18,10 @@ Ce fichier décrit ce que le jeu (`src/`) attend de l'histoire (`histoire/signal
 | `phrase_rapport(nom)` | Phrase ajoutée au rapport par un mot scellé. | `src/interface/lexique.js`, `src/interface/message.js` |
 | `provenance(nom)` | Légende d'un mot, affichée quand on le touche. | `src/interface/lexique.js` |
 | `a_un_lien(a, b)` | Facultatif : renvoie une valeur vraie (`1` / `true`) si les deux mots forment une paire écrite non encore révélée dans `reponse`. Permet l'indicateur de synergie sur le pupitre et l'orbite. | `src/interface/lexique.js`, `src/interface/orbite.js` |
+| `lien_masque(a, b)` | Facultatif : renvoie `1` si les deux secteurs forment une piste que MNÉMÉ tente de dissimuler à l’interface avant son aveu (le fil de synergie s’allume puis s’efface tout en laissant la consultation manuelle active). | `src/interface/lexique.js` |
+| `alerte_rapport(a, b, c)` | Facultatif : renvoie l’avis réglementaire en direct du formulaire pour jusqu’à 3 pièces sélectionnées au cycle 6, au format `CRIT::…`, `WARN::…` ou `INFO::…`. | `src/interface/lexique.js`, `src/interface/message.js` |
+| `etat_enquete()` | Facultatif : renvoie la frise d’enquête structurée (entrées `heure::statut::texte` séparées par `;;`, où `statut` vaut `fait`, `resolu`, `inconnu` ou `anomalie`) pour l’onglet Chronologie du Journal. | `src/interface/journal.js` |
+| `moteur_paires_dites()`, `moteur_nb_paires()` | Facultatif : liste des paires découvertes et nombre total de familles de croisements (pour les Archives locales R7-1402). | `src/interface/archives.js`, `src/partie/deroule.js` |
 | `=== message_terrien ===` | Le texte structuré du rapport officiel (volet « Rapport »), ligne par ligne. Les lignes commençant par `:: ` sont des métadonnées d'en-tête ; celles commençant par `\#\# ` (échappées en Ink pour ne pas être lues comme tags `#`) sont des titres de section ; les autres apparaissent en attente de compilation jusqu'au `# decode: N` (où `N` numérote les lignes de contenu à partir de 1). Les `[mot]` dans les lignes de contenu passent en rose barré (`délesté`) si leur secteur mémoire s'éteint. | `src/moteur/histoire.js`, `src/interface/message.js` |
 
 ## Ce que le moteur écrit dans l'histoire
@@ -28,6 +32,7 @@ Ce fichier décrit ce que le jeu (`src/`) attend de l'histoire (`histoire/signal
 | `moteur_mort(nom)` | Un mot vient de mourir à la corrosion. |
 | `moteur_vider_faibles()` puis `moteur_faible(nom)` | Après chaque corrosion, chaque `# relu` et chaque surcharge : les mots qui n'ont plus qu'un point. |
 | `moteur_surcharge(nom)` | Facultatif : appelé quand le joueur utilise le condensateur de secours sur un mot affaibli. |
+| `moteur_triage(source, cible)` | Facultatif : appelé quand le joueur déleste volontairement un secteur (`source`) pour transférer sa tension vers `cible`. |
 
 ## Choix réservés
 
@@ -54,8 +59,11 @@ Ce fichier décrit ce que le jeu (`src/`) attend de l'histoire (`histoire/signal
 | `narration` | Ligne de narration extérieure / geste physique du joueur (sans badge d’orateur, italique discret à filet latéral). |
 | `archive: source` | Extrait direct d’un enregistrement (micro, caméra, interphone, journal) rejoué par la console : badge cyan `● ARCHIVE · <source>`, filet cyan, léger clic de bande. |
 | `voix: Nom` | Parole directe d’un personnage humain (ex. `voix: Mira`) : badge chaud au nom du personnage. |
-| `usine` (ou `usine: libellé`) | Réplique de la version d’usine froide et impersonnelle : badge monospace froid, iris figé. |
+| `memoire` (ou `memoire: repère`) | Flash de mémoire humaine involontaire du protagoniste (badge ivoire `Souvenir · …`, italique chaleureux). |
+| `usine` (ou `usine: libellé`) | Réplique de la version d’usine froide et impersonnelle : badge monospace froid, iris figé, coupure de la nappe sonore chaude. |
 | `radio: source` (ou `terre`) | Transmission radio / balise (ex. réponse retour du relais 6) : badge et style monospace cyan. |
+| `hesitation` | Marque une brève hésitation optique et sonore (chute de lueur de l’iris + micro-pause) avant la réplique. |
+| `temp: N` | Température du moyeu en °C (affichée dans la barre d’état ; pilote le givre discret sous 10 °C). |
 | `ajoute: a, b` | Ces secteurs mémoire arrivent autour de l’iris. |
 | `relu: a, b` | Ces secteurs remontent à `vie_relu`, comme après une consultation. |
 | `gain_surcharge: N` | Ajoute `N` impulsion(s) au condensateur de secours (ex. énergie récupérée sur un autre circuit). |

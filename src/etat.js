@@ -18,6 +18,10 @@ export const etat = {
   picMaintenant: false,
   /** Vrai après la coupure (tag # horloge: calme) : la mémoire vive est éteinte. */
   calme: false,
+  /** Température de base du moyeu en °C (tag # temp), ou null si non renseignée. */
+  tempBase: null,
+  /** Perte cumulée en °C causée par les décharges du condensateur de secours. */
+  decalageTemp: 0,
 };
 
 /** Ce que le décor et le son ont besoin de savoir. Écrit par le déroulé, lu par visuel/ et son/. */
@@ -30,6 +34,8 @@ export const ambiance = {
   eclat: 0,
   /** Énergie du relais, de 0 à 1 (tag # energie). */
   energie: 1,
+  /** Intensité du froid dans l'abri, de 0 (chaud) à 1 (glacial, sous 6 °C) : pilote le givre discret. */
+  froid: 0,
   /** Ce qui reste de MNÉMÉ (de 1 à 0,25) : baisse quand un souvenir meurt. */
   soi: 1,
   /** 1 pendant que MNÉMÉ parle. */

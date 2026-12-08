@@ -76,6 +76,10 @@ for (const [nom, options] of Object.entries(ECRANS)) {
         }
         assert.ok((await page.locator('#cloud .w').count()) >= 6, 'mots affichés autour de l’iris au cycle 1');
 
+        // Température du moyeu visible dans la barre d'état.
+        assert.equal(await page.isVisible('#temp'), true, 'température du moyeu affichée');
+        assert.match(await page.textContent('#temp'), /\d+\s*°C/);
+
         // Volet Rapport : métadonnées, sections, dossier R7-1402 et aucun glyphe fictif.
         await page.click('#ouvrir-rapport');
         await page.waitForFunction(() => document.body.classList.contains('rapport-ouvert'), null, { timeout: 5000 });
@@ -87,11 +91,15 @@ for (const [nom, options] of Object.entries(ECRANS)) {
         await page.click('#fermer-rapport');
         await page.waitForFunction(() => !document.body.classList.contains('rapport-ouvert'), null, { timeout: 5000 });
 
-        // Volet Journal : onglets Chronologie et Notes.
+        // Volet Journal : chronologie d'enquête structurée (zones d'ombre + faits) et Notes.
         await page.click('#ouvrir-journal');
         await page.waitForFunction(() => document.body.classList.contains('journal-ouvert'), null, { timeout: 5000 });
         assert.equal(await page.isVisible('#journal-chrono'), true, 'onglet Chronologie visible par défaut');
-        assert.ok((await page.locator('#journal-chrono .chrono-item').count()) >= 1, 'repères horaires extraits');
+        assert.ok(
+          (await page.locator('#journal-chrono .chrono-item.st-inconnu').count()) >= 1,
+          'zone d’ombre affichée',
+        );
+        assert.ok((await page.locator('#journal-chrono .chrono-item.st-fait').count()) >= 1, 'fait établi affiché');
         await page.click('#journal .onglet[data-onglet="notes"]');
         assert.equal(await page.isVisible('#journal-notes'), true, 'onglet Notes affiché après clic');
         assert.equal(await page.isVisible('#journal-chrono'), false, 'onglet Chronologie masqué');
@@ -99,19 +107,27 @@ for (const [nom, options] of Object.entries(ECRANS)) {
         await page.click('#fermer-journal');
         await page.waitForFunction(() => !document.body.classList.contains('journal-ouvert'), null, { timeout: 5000 });
 
-        // Pose de 2 mots liés (Iakov + Aube) → état d'alimentation + indicateur .synergie dans #ajout.
+        // Pose de 2 mots liés (Iakov + Aube) → état d'alimentation, indicateur .synergie et bouton Triage actif.
         await page.click('#cloud .w[data-w="Iakov"]');
         assert.equal(await page.isVisible('#prov .prov-etat'), true, 'état d’alimentation affiché dans #prov');
         await page.click('#cloud .w[data-w="Aube"]');
         assert.equal(await page.isVisible('#ajout .synergie'), true, 'indicateur .synergie visible');
         assert.match(await page.textContent('#ajout .synergie'), /Iakov.*Aube|Aube.*Iakov/);
+        assert.equal(await page.isVisible('#triage'), true, 'bouton Triage visible');
+        assert.equal(await page.isDisabled('#triage'), false, 'bouton Triage actif sur 2 secteurs éligibles');
 
-        // Bouton Condensateur (#surcharge) sur un mot à 2 points (Iakov) → décharge et libère la case.
+        // Armement du Triage au 1er clic (sans confirmer pour garder Aube vivant).
+        await page.click('#triage');
+        assert.match(await page.textContent('#triage'), /Couper/i);
+
+        // Bouton Condensateur (#surcharge) sur un mot à 2 points (Iakov) → décharge, chute de température (-2 °C) et libère la case.
+        const tempAvant = parseInt(await page.textContent('#temp'), 10);
         assert.equal(await page.isVisible('#surcharge'), true, 'bouton Condensateur visible');
         assert.equal(await page.isDisabled('#surcharge'), false, 'bouton Condensateur actif sur mot à 2 points');
         await page.click('#surcharge');
         assert.equal(await page.isVisible('#surcharge'), false, 'bouton Condensateur masqué après décharge unique');
         assert.equal(await page.getAttribute('#cloud .w[data-w="Iakov"]', 'data-v'), '3', 'Iakov stabilisé à 3 points');
+        assert.equal(parseInt(await page.textContent('#temp'), 10), tempAvant - 2, 'température baissée de 2 °C');
         assert.equal(await page.textContent('#slots .slot >> nth=0'), 'Aube', 'case libérée après décharge');
         assert.equal(await page.textContent('#slots .slot >> nth=1'), '', 'deuxième case vide');
         assert.match(await page.textContent('#prov'), /Condensateur déchargé/);

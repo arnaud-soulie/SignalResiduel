@@ -47,6 +47,24 @@ export function creerMemoire({ lexique, permanents = new Set(), vieInitiale, vie
       return restant;
     },
 
+    /**
+     * Triage actif : déleste volontairement un secteur non permanent (sourceCle) pour stabiliser
+     * immédiatement un autre secteur affaibli (cibleCle) à vieRelu. Renvoie { source, cible } ou null.
+     */
+    transferer(sourceCle, cibleCle) {
+      if (!sourceCle || !cibleCle || sourceCle === cibleCle) return null;
+      const source = mots.get(sourceCle);
+      const cible = mots.get(cibleCle);
+      if (!source || !cible || !source.alive || !cible.alive || !source.in || !cible.in) return null;
+      if (permanents.has(sourceCle) || permanents.has(cibleCle)) return null;
+      if (cible.v >= vieRelu) return null;
+      source.alive = false;
+      const idx = nuage.indexOf(source);
+      if (idx >= 0) nuage.splice(idx, 1);
+      cible.v = vieRelu;
+      return { source, cible };
+    },
+
     /** Fait entrer un mot dans le nuage. Renvoie le mot, ou null s'il y est déjà ou s'il est mort. */
     ajouter(k) {
       const o = mots.get(k);

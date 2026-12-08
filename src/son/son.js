@@ -1,9 +1,13 @@
-// Le son : nappe de fond, bips, grondement de la tempête, mort d'un mot. Tout est synthétisé (Web Audio), sans fichier.
-
+// Le son : nappe évolutive, bourdonnement d'usine, bips, balise, tension du scellé, mort d'un secteur.
+// Tout est synthétisé (Web Audio), sans fichier audio externe.
 import { $ } from '../utilitaires.js';
 
-let AC, master, noiseG;
+let AC, master, noiseG, nappeFiltre, nappeGain, usineGain;
 let muet = false;
+let modeUsineActif = false;
+let energieSonore = 1;
+let baliseTimer = 0;
+let tensionScelle = null;
 
 /** Démarre le son (à appeler sur un geste du joueur : les navigateurs l'exigent). */
 export function demarrerSon() {
@@ -11,15 +15,16 @@ export function demarrerSon() {
   try {
     AC = new (window.AudioContext || window.webkitAudioContext)();
     master = AC.createGain();
-    master.gain.value = 0.85;
+    master.gain.value = muet ? 0 : 0.85;
     master.connect(AC.destination);
-    // Nappe : quatre oscillateurs graves, légèrement désaccordés, filtrés.
-    const lp = AC.createBiquadFilter();
-    lp.type = 'lowpass';
-    lp.frequency.value = 380;
-    const g = AC.createGain();
-    g.gain.value = 0.07;
-    lp.connect(g).connect(master);
+
+    // Nappe chaude de MNÉMÉ : quatre oscillateurs graves, légèrement désaccordés, filtrés selon l'énergie.
+    nappeFiltre = AC.createBiquadFilter();
+    nappeFiltre.type = 'lowpass';
+    nappeFiltre.frequency.value = 145 + 275 * energieSonore;
+    nappeGain = AC.createGain();
+    nappeGain.gain.value = modeUsineActif ? 0.0001 : 0.07;
+    nappeFiltre.connect(nappeGain).connect(master);
     [41.2, 61.7, 82.4, 123.5].forEach((f, i) => {
       const o = AC.createOscillator();
       o.type = i % 2 ? 'triangle' : 'sine';
@@ -29,11 +34,30 @@ export function demarrerSon() {
       const lg = AC.createGain();
       lg.gain.value = 5;
       l.connect(lg).connect(o.detune);
-      o.connect(lp);
+      o.connect(nappeFiltre);
       o.start();
       l.start();
     });
-    // Souffle de la tempête : bruit blanc filtré, volume réglé par grondement().
+
+    // Bourdonnement clinique plat (version d'usine après réinitialisation).
+    const usineOsc = AC.createOscillator();
+    usineOsc.type = 'sine';
+    usineOsc.frequency.value = 110;
+    const usineOsc2 = AC.createOscillator();
+    usineOsc2.type = 'sine';
+    usineOsc2.frequency.value = 220;
+    const usineFiltre = AC.createBiquadFilter();
+    usineFiltre.type = 'lowpass';
+    usineFiltre.frequency.value = 260;
+    usineGain = AC.createGain();
+    usineGain.gain.value = modeUsineActif ? 0.028 : 0.0001;
+    usineOsc.connect(usineFiltre);
+    usineOsc2.connect(usineFiltre);
+    usineFiltre.connect(usineGain).connect(master);
+    usineOsc.start();
+    usineOsc2.start();
+
+    // Souffle froid : bruit blanc filtré, volume réglé par grondement().
     const b = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate);
     const d = b.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -51,6 +75,111 @@ export function demarrerSon() {
   } catch {
     AC = null;
   }
+}
+
+/** Ajuste la chaleur de la nappe selon l'énergie du relais (0 à 1) : plus la batterie baisse, plus le son se refroidit. */
+export function reglerAmbianceSonore(energie) {
+  energieSonore = Math.max(0, Math.min(1, +energie || 0));
+  if (!AC || !nappeFiltre) return;
+  const freq = 145 + 275 * energieSonore;
+  nappeFiltre.frequency.setTargetAtTime(freq, AC.currentTime, 0.9);
+}
+
+/** Coupe net la nappe harmonique chaude et passe au bourdonnement clinique plat (version d'usine), ou revient à la normale. */
+export function passerEnModeUsine(actif) {
+  modeUsineActif = !!actif;
+  if (!AC || !nappeGain || !usineGain) return;
+  const t = AC.currentTime;
+  if (modeUsineActif) {
+    nappeGain.gain.cancelScheduledValues(t);
+    nappeGain.gain.setTargetAtTime(0.0001, t, 0.06);
+    usineGain.gain.cancelScheduledValues(t);
+    usineGain.gain.setTargetAtTime(0.028, t + 0.08, 0.12);
+  } else {
+    usineGain.gain.cancelScheduledValues(t);
+    usineGain.gain.setTargetAtTime(0.0001, t, 0.15);
+    nappeGain.gain.cancelScheduledValues(t);
+    nappeGain.gain.setTargetAtTime(0.07, t, 0.35);
+  }
+}
+
+/** Lance le cliquetis lent et discret de la balise de secours (0,2 bit/s) pendant le scellé et l'émission. */
+export function demarrerBalise() {
+  if (baliseTimer) return;
+  const pulse = () => {
+    if (!AC) return;
+    ton(1180, 0.045, 0.014, 'sine');
+    setTimeout(() => ton(880, 0.035, 0.009, 'triangle'), 95);
+  };
+  pulse();
+  baliseTimer = setInterval(pulse, 2600);
+}
+
+/** Arrête le cliquetis de balise. */
+export function arreterBalise() {
+  if (baliseTimer) {
+    clearInterval(baliseTimer);
+    baliseTimer = 0;
+  }
+}
+
+/** Micro-interférence sèche quand MNÉMÉ masque une corrélation. */
+export function sonInterference() {
+  if (!AC) return;
+  const t = AC.currentTime;
+  const o = AC.createOscillator();
+  const g = AC.createGain();
+  o.type = 'sawtooth';
+  o.frequency.setValueAtTime(620, t);
+  o.frequency.exponentialRampToValueAtTime(190, t + 0.12);
+  g.gain.setValueAtTime(0.028, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
+  o.connect(g).connect(master);
+  o.start(t);
+  o.stop(t + 0.15);
+}
+
+/** Montée harmonique douce pendant le maintien du bouton « Sceller ». */
+export function demarrerTensionScelle(critique = false) {
+  arreterTensionScelle();
+  if (!AC) return;
+  const t = AC.currentTime;
+  const o = AC.createOscillator();
+  const g = AC.createGain();
+  o.type = critique ? 'triangle' : 'sine';
+  o.frequency.setValueAtTime(critique ? 196 : 220, t);
+  o.frequency.exponentialRampToValueAtTime(critique ? 466 : 440, t + 1.65);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(0.055, t + 1.45);
+  o.connect(g).connect(master);
+  o.start(t);
+  tensionScelle = { o, g };
+}
+
+/** Annule la montée sonore si le joueur relâche avant la fin du maintien. */
+export function arreterTensionScelle() {
+  if (!tensionScelle || !AC) {
+    tensionScelle = null;
+    return;
+  }
+  const { o, g } = tensionScelle;
+  tensionScelle = null;
+  const t = AC.currentTime;
+  try {
+    g.gain.cancelScheduledValues(t);
+    g.gain.setTargetAtTime(0.0001, t, 0.04);
+    o.stop(t + 0.18);
+  } catch {
+    // déjà arrêté
+  }
+}
+
+/** Clac sec de relais électrique à la signature définitive du rapport. */
+export function sonScelle(critique = false) {
+  arreterTensionScelle();
+  if (!AC) return;
+  ton(critique ? 140 : 185, 0.22, 0.08, 'square');
+  setTimeout(() => ton(critique ? 311 : 523.25, 0.65, 0.045, 'sine'), 55);
 }
 
 /** Une note : fréquence (Hz), durée (s), volume, forme d'onde. */

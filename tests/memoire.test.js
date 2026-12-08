@@ -91,3 +91,29 @@ test('surcharger : remonte un mot affaibli du nuage et décrémente les surcharg
   assert.equal(res2.v, 3);
   assert.equal(m.surchargesRestantes(), 0);
 });
+
+test('transferer (triage actif) : déleste un secteur non permanent pour stabiliser un secteur affaibli', () => {
+  const m = creerMemoire({
+    lexique: creerLexique(['sas', 'cuve', 'carnet', 'MNÉMÉ'], ['Lise']),
+    permanents: new Set(['MNÉMÉ']),
+    vieInitiale: 2,
+    vieRelu: 3,
+  });
+  ['sas', 'cuve', 'MNÉMÉ', 'Lise'].forEach((k) => m.ajouter(k));
+  // Permanent interdit en source ou en cible, et même mot interdit
+  assert.equal(m.transferer('MNÉMÉ', 'cuve'), null);
+  assert.equal(m.transferer('Lise', 'MNÉMÉ'), null);
+  assert.equal(m.transferer('Lise', 'Lise'), null);
+  // Secteur absent du nuage refusé
+  assert.equal(m.transferer('carnet', 'cuve'), null);
+  // Transfert valide : Lise sacrifiée pour stabiliser cuve (v=2 -> 3)
+  const res = m.transferer('Lise', 'cuve');
+  assert.ok(res);
+  assert.equal(res.source.w, 'Lise');
+  assert.equal(res.cible.w, 'cuve');
+  assert.equal(m.mot('Lise').alive, false);
+  assert.equal(m.estDansNuage('Lise'), false);
+  assert.equal(m.mot('cuve').v, 3);
+  // cuve est déjà à vieRelu=3 : impossible de transférer encore vers cuve
+  assert.equal(m.transferer('sas', 'cuve'), null);
+});

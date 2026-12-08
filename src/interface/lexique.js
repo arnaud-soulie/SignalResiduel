@@ -1,33 +1,170 @@
-// Les mots de MNÉMÉ, en orbite autour de son iris, et les cases de rappel où le joueur pose 1 à 3 mots.
-// Chaque mot montre sa vie en points (trois au plus) ; un mot qui va mourir vacille en rose.
-// Les règles de vie et de mort des mots sont dans moteur/memoire.js ; ici, seulement l'affichage et les gestes.
+// Les secteurs mémoire de MNÉMÉ, en orbite autour de son iris, et les cases de consultation (1 à 3 secteurs).
+// Gère aussi le condensateur de secours, le triage actif (sacrifier un secteur pour en sauver un autre),
+// les micro-interférences (lien_masque) et le maintien pour sceller avec avis réglementaire au cycle 6.
 import { $, attendre, echapper } from '../utilitaires.js';
 import { etat, ambiance } from '../etat.js';
 import { enComposition, evaluer, signalerFaibles } from '../moteur/histoire.js';
+import { reglerTemperature } from './ecrans.js';
+import { rafraichirEnquete } from './journal.js';
 import { corrompre, lettresDuMot, mettreAJourDossierRapport } from './message.js';
 import { dessinerAnneau, placerMots, tracerLiens } from './orbite.js';
 import { indice } from './parole.js';
 import { ecranLarge, fermerRapport, rapportOuvert, signalerRapport } from './rapport.js';
-import { bip, sonLien, sonMort, sonSurcharge, ton } from '../son/son.js';
+import {
+  arreterTensionScelle,
+  bip,
+  demarrerTensionScelle,
+  sonInterference,
+  sonLien,
+  sonMort,
+  sonScelle,
+  sonSurcharge,
+  ton,
+} from '../son/son.js';
 import { briserMot, etincelles } from '../visuel/effets.js';
 
-/** clé du mot → son bouton dans le nuage */
+/** clé du secteur → son bouton dans le nuage */
 const puces = new Map();
 let quandEnvoye = null;
 let minuterieProvenance = 0;
+let minuterieInterference = 0;
+let minuterieTriage = 0;
 let dernierePaire = '';
+let triageArme = '';
+let alerteCourante = null;
+
+// État du maintien pour sceller (cycle 6)
+const DUREE_SCELLE = 1550;
+let maintienActif = false;
+let maintienDebut = 0;
+let maintienRaf = 0;
 
 const VERT = '132,216,200';
 const CYAN = '114,186,214';
 
-export function installerLexique() {
-  $('#send').onclick = () => {
-    if (etat.phase !== 'compose' || !etat.selection.length) return;
-    etat.phase = 'busy';
-    const r = quandEnvoye;
-    quandEnvoye = null;
-    r(etat.selection.slice());
+function annulerInterference() {
+  clearTimeout(minuterieInterference);
+  minuterieInterference = 0;
+}
+
+function annulerArmementTriage() {
+  triageArme = '';
+  clearTimeout(minuterieTriage);
+  minuterieTriage = 0;
+}
+
+/** Détermine la paire (source à couper, cible à sauver) pour le triage actif lorsque 2 secteurs sont sélectionnés. */
+function paireTriage(sel) {
+  if (!etat.memoire || sel.length !== 2) return null;
+  const { permanents, vieRelu } = etat.histoire;
+  const [a, b] = sel;
+  if (!a.alive || !b.alive || !a.in || !b.in) return null;
+  if (permanents.has(a.w) || permanents.has(b.w)) return null;
+  const aFaible = a.v < vieRelu;
+  const bFaible = b.v < vieRelu;
+  if (!aFaible && !bFaible) return null;
+  if (aFaible && !bFaible) return { source: b, cible: a };
+  if (bFaible && !aFaible) return { source: a, cible: b };
+  // Si les deux sont affaiblis : le premier posé est sauvé en coupant le second.
+  return { source: b, cible: a };
+}
+
+/** Lit l'avis réglementaire en direct du rapport pour les pièces sélectionnées au cycle 6. */
+function lireAlerteRapport(story, sel) {
+  if (!story || !sel.length) return null;
+  const brut = String(
+    evaluer(story, 'alerte_rapport', [sel[0]?.w || '', sel[1]?.w || '', sel[2]?.w || ''], '') || '',
+  ).trim();
+  if (!brut) return null;
+  const i = brut.indexOf('::');
+  if (i < 0) return { niveau: 'INFO', texte: brut };
+  return { niveau: brut.slice(0, i).trim().toUpperCase(), texte: brut.slice(i + 2).trim() };
+}
+
+function validerEnvoi() {
+  if (etat.phase !== 'compose' || !etat.selection.length) return;
+  annulerInterference();
+  annulerArmementTriage();
+  document.body.classList.remove('condamnation');
+  etat.phase = 'busy';
+  const r = quandEnvoye;
+  quandEnvoye = null;
+  r(etat.selection.slice());
+}
+
+function annulerMaintien(avecAide = false) {
+  if (!maintienActif) return;
+  const ecoule = performance.now() - maintienDebut;
+  maintienActif = false;
+  cancelAnimationFrame(maintienRaf);
+  maintienRaf = 0;
+  arreterTensionScelle();
+  const btn = $('#send');
+  btn.classList.remove('en-maintien');
+  btn.style.removeProperty('--progres');
+  document.body.style.removeProperty('--progres-scelle');
+  if (avecAide && ecoule < 320 && etat.phase === 'compose') {
+    $('#prov').innerHTML = '<b>Signature</b> · Maintiens le bouton enfoncé jusqu’au bout pour sceller le rapport.';
+    clearTimeout(minuterieProvenance);
+    minuterieProvenance = setTimeout(() => ($('#prov').innerHTML = ''), 4500);
+  }
+}
+
+function demarrerMaintien() {
+  if (maintienActif || etat.phase !== 'compose' || !etat.selection.length) return;
+  const btn = $('#send');
+  maintienActif = true;
+  maintienDebut = performance.now();
+  const critique = alerteCourante?.niveau === 'CRIT';
+  btn.classList.add('en-maintien');
+  demarrerTensionScelle(critique);
+
+  const pas = (maintenant) => {
+    if (!maintienActif) return;
+    const p = Math.min(1, (maintenant - maintienDebut) / DUREE_SCELLE);
+    btn.style.setProperty('--progres', p.toFixed(3));
+    document.body.style.setProperty('--progres-scelle', p.toFixed(3));
+    if (p >= 1) {
+      maintienActif = false;
+      maintienRaf = 0;
+      btn.classList.remove('en-maintien');
+      btn.style.removeProperty('--progres');
+      document.body.style.removeProperty('--progres-scelle');
+      sonScelle(critique);
+      validerEnvoi();
+      return;
+    }
+    maintienRaf = requestAnimationFrame(pas);
   };
+  maintienRaf = requestAnimationFrame(pas);
+}
+
+export function installerLexique() {
+  const btnSend = $('#send');
+  btnSend.addEventListener('click', () => {
+    const comp = !!(etat.story && enComposition(etat.story));
+    if (comp) return;
+    validerEnvoi();
+  });
+  btnSend.addEventListener('pointerdown', (e) => {
+    if (e.button && e.button !== 0) return;
+    if (!(etat.story && enComposition(etat.story))) return;
+    demarrerMaintien();
+  });
+  btnSend.addEventListener('pointerup', () => annulerMaintien(true));
+  btnSend.addEventListener('pointerleave', () => annulerMaintien(false));
+  btnSend.addEventListener('pointercancel', () => annulerMaintien(false));
+  btnSend.addEventListener('blur', () => annulerMaintien(false));
+  btnSend.addEventListener('keydown', (e) => {
+    if ((e.key === ' ' || e.key === 'Enter') && !e.repeat && etat.story && enComposition(etat.story)) {
+      e.preventDefault();
+      demarrerMaintien();
+    }
+  });
+  btnSend.addEventListener('keyup', (e) => {
+    if (e.key === ' ' || e.key === 'Enter') annulerMaintien(true);
+  });
+
   const btnSurcharge = $('#surcharge');
   if (btnSurcharge) {
     btnSurcharge.onclick = () => {
@@ -40,23 +177,73 @@ export function installerLexique() {
       if (!cible || !etat.memoire.surcharger(cible.w)) return;
       const idx = etat.selection.indexOf(cible);
       if (idx >= 0) etat.selection.splice(idx, 1);
+      annulerArmementTriage();
       peindreTout();
       montrerRelus([cible]);
       sonSurcharge();
       ambiance.energie = Math.max(0.15, ambiance.energie - 0.1);
       dessinerAnneau(ambiance.energie);
       ambiance.eclat = 0.85;
+      reglerTemperature(undefined, -2);
       if (story) {
         signalerFaibles(story, etat.memoire);
         evaluer(story, 'moteur_surcharge', [cible.w]);
       }
-      $('#prov').innerHTML = `<b>Condensateur déchargé</b> · « ${echapper(cible.w)} » stabilisé`;
+      $('#prov').innerHTML = `<b>Condensateur déchargé</b> · « ${echapper(cible.w)} » stabilisé (−2 °C)`;
       clearTimeout(minuterieProvenance);
       minuterieProvenance = setTimeout(() => ($('#prov').innerHTML = ''), 6000);
       afficherTampon();
     };
   }
-  // Les mots fragiles grésillent brièvement : une seule lettre intérieure passe en glyphe puis revient, sans gêner la lecture.
+
+  const btnTriage = $('#triage');
+  if (btnTriage) {
+    btnTriage.onclick = async () => {
+      const story = etat.story;
+      if (etat.phase !== 'compose' || !etat.memoire || (story && enComposition(story))) return;
+      const paire = paireTriage(etat.selection);
+      if (!paire) return;
+      const cle = `${paire.source.w}|${paire.cible.w}`;
+      if (triageArme !== cle) {
+        triageArme = cle;
+        clearTimeout(minuterieTriage);
+        minuterieTriage = setTimeout(() => {
+          triageArme = '';
+          afficherTampon();
+        }, 5500);
+        bip(420, 0.04);
+        $('#prov').innerHTML =
+          `<b class="prov-crit">Triage actif</b> · Cliquer à nouveau pour couper « ${echapper(paire.source.w)} » et stabiliser « ${echapper(paire.cible.w)} »`;
+        clearTimeout(minuterieProvenance);
+        minuterieProvenance = setTimeout(() => ($('#prov').innerHTML = ''), 5500);
+        afficherTampon();
+        return;
+      }
+      annulerArmementTriage();
+      const res = etat.memoire.transferer(paire.source.w, paire.cible.w);
+      if (!res) return;
+      etat.phase = 'busy';
+      etat.selection = [];
+      afficherTampon();
+      await tuerMot(res.source, true);
+      peindreTout();
+      montrerRelus([res.cible]);
+      sonSurcharge();
+      if (story) {
+        evaluer(story, 'moteur_triage', [res.source.w, res.cible.w]);
+        signalerFaibles(story, etat.memoire);
+      }
+      rafraichirEnquete();
+      $('#prov').innerHTML =
+        `<b>Triage effectué</b> · « ${echapper(res.source.w)} » délesté → « ${echapper(res.cible.w)} » maintenu sous tension`;
+      clearTimeout(minuterieProvenance);
+      minuterieProvenance = setTimeout(() => ($('#prov').innerHTML = ''), 6500);
+      etat.phase = 'compose';
+      afficherTampon();
+    };
+  }
+
+  // Les secteurs fragiles grésillent brièvement : une seule lettre intérieure passe en trame puis revient, sans gêner la lecture.
   setInterval(() => {
     if (!etat.memoire || etat.phase === 'corrode') return;
     etat.memoire.nuage.forEach((o) => {
@@ -82,6 +269,11 @@ export function reinitialiserLexique() {
   const { tampon, habillage } = etat.histoire;
   puces.clear();
   dernierePaire = '';
+  alerteCourante = null;
+  annulerInterference();
+  annulerArmementTriage();
+  annulerMaintien(false);
+  document.body.classList.remove('condamnation', 'hesite');
   $('#prov').innerHTML = '';
   $('#ajout').innerHTML = '';
   $('#cloud').innerHTML = '';
@@ -100,11 +292,11 @@ export function reinitialiserLexique() {
   );
   $('#buf .lab').textContent =
     habillage.tampon ||
-    `${tampon > 1 ? 'Les mots posés ici sont rappelés' : 'Le mot posé ici est rappelé'} et ravivé${tampon > 1 ? 's' : ''}`;
+    `${tampon > 1 ? 'Les secteurs posés ici sont consultés' : 'Le secteur posé ici est consulté'} et maintenu${tampon > 1 ? 's' : ''}`;
   afficherTampon();
 }
 
-/** Dessine un mot selon sa vie : toujours lisible d'un coup d'œil, avec un grésillement de trame ponctuel si fragile. */
+/** Dessine un secteur selon sa tension : toujours lisible d'un coup d'œil, avec un grésillement de trame ponctuel si fragile. */
 export function peindre(o, extra = -1) {
   const puce = puces.get(o.w);
   if (!puce) return;
@@ -125,12 +317,12 @@ export function peindre(o, extra = -1) {
   );
 }
 
-/** Repeint tous les mots du nuage (après une corrosion). */
+/** Repeint tous les secteurs du nuage (après une corrosion). */
 export function peindreTout() {
   etat.memoire.nuage.forEach((o) => peindre(o));
 }
 
-/** Un mot arrive dans le nuage (tag # ajoute). */
+/** Un secteur arrive dans le nuage (tag # ajoute). */
 export function ajouterMot(w) {
   const k = etat.histoire.lexique.cle(w);
   if (!k) {
@@ -157,7 +349,7 @@ export function ajouterMot(w) {
   setTimeout(() => etincelles(b, 16, VERT), 820);
 }
 
-/** Des mots viennent d'être relus (tag # relu) : ils se réparent à l'écran. */
+/** Des secteurs viennent d'être consultés (tag # relu) : ils remontent en priorité. */
 export function montrerRelus(mots) {
   mots.forEach((o) => {
     const el = puces.get(o.w);
@@ -167,7 +359,7 @@ export function montrerRelus(mots) {
   });
 }
 
-/** Étincelles sur les mots que le joueur vient d'envoyer. */
+/** Étincelles sur les secteurs que le joueur vient d'envoyer. */
 export function montrerEnvoi(mots) {
   mots.forEach((o) => etincelles(puces.get(o.w), 20, CYAN));
 }
@@ -192,7 +384,7 @@ function montrerProvenance(o) {
   minuterieProvenance = setTimeout(() => ($('#prov').innerHTML = ''), 6500);
 }
 
-/** Toucher un mot : montre sa provenance ; pendant la composition, le pose dans le tampon ou l'en retire. */
+/** Toucher un secteur : montre sa provenance ; pendant la consultation, le pose dans le tampon ou l'en retire. */
 function toucherMot(o) {
   if (!o.alive) return;
   montrerProvenance(o);
@@ -202,11 +394,13 @@ function toucherMot(o) {
   if (i >= 0) sel.splice(i, 1);
   else if (sel.length < etat.histoire.tampon) sel.push(o);
   else return;
+  annulerArmementTriage();
+  annulerMaintien(false);
   bip(i >= 0 ? 330 : 700, 0.05);
   afficherTampon();
 }
 
-/** Met à jour les cases de rappel, le bouton (Rappeler ou Sceller), le condensateur et les liens ou phrases du rapport. */
+/** Met à jour les cases de consultation, le bouton (Consulter ou Maintenir pour sceller), le triage, le condensateur et les liens/avis. */
 export function afficherTampon() {
   const sel = etat.selection;
   const story = etat.story;
@@ -214,20 +408,36 @@ export function afficherTampon() {
   const composition = !!(story && enComposition(story));
   document.querySelectorAll('.slot').forEach((s, i) => (s.textContent = sel[i] ? sel[i].w : ''));
 
+  annulerInterference();
   let paireLiee = null;
+  let paireMasquee = null;
+
   if (etat.phase === 'compose' && composition) {
-    $('#ajout').innerHTML = sel
+    alerteCourante = lireAlerteRapport(story, sel);
+    const phrases = sel
       .map((o) => {
         const t = String(evaluer(story, 'phrase_rapport', [o.w], '') || '');
         return t ? `<p>${echapper(t)}</p>` : '';
       })
       .join('');
-    mettreAJourDossierRapport(sel, false);
+    const bandeauAlerte = alerteCourante
+      ? `<p class="alerte-regle alerte-${alerteCourante.niveau.toLowerCase()}">${echapper(alerteCourante.texte)}</p>`
+      : '';
+    $('#ajout').innerHTML = bandeauAlerte + phrases;
+    mettreAJourDossierRapport(sel, false, alerteCourante);
+    document.body.classList.toggle('condamnation', alerteCourante?.niveau === 'CRIT');
     dernierePaire = '';
   } else if (!composition) {
+    alerteCourante = null;
+    document.body.classList.remove('condamnation');
     if (etat.phase === 'compose' && story && sel.length >= 2) {
       for (let i = 0; i < sel.length && !paireLiee; i++) {
         for (let j = i + 1; j < sel.length; j++) {
+          if (evaluer(story, 'lien_masque', [sel[i].w, sel[j].w], 0)) {
+            paireMasquee = [sel[i], sel[j]];
+            paireLiee = paireMasquee;
+            break;
+          }
           if (evaluer(story, 'a_un_lien', [sel[i].w, sel[j].w], 0)) {
             paireLiee = [sel[i], sel[j]];
             break;
@@ -243,6 +453,17 @@ export function afficherTampon() {
         dernierePaire = clePaire;
         sonLien();
       }
+      if (paireMasquee) {
+        minuterieInterference = setTimeout(() => {
+          if (etat.phase !== 'compose') return;
+          sonInterference();
+          document.body.classList.add('hesite');
+          setTimeout(() => document.body.classList.remove('hesite'), 450);
+          tracerLiens(null);
+          $('#ajout').innerHTML =
+            '<p class="interference">Aucune corrélation directe · <span>vérification manuelle disponible</span></p>';
+        }, 480);
+      }
     } else {
       $('#ajout').innerHTML = '';
       dernierePaire = '';
@@ -251,8 +472,31 @@ export function afficherTampon() {
 
   if (etat.memoire) etat.memoire.nuage.forEach((o) => puces.get(o.w)?.classList.toggle('sel', sel.includes(o)));
   tracerLiens(paireLiee);
-  $('#send').disabled = !(etat.phase === 'compose' && sel.length);
-  $('#send').textContent = composition ? lib.sceller || 'Sceller' : lib.relire || 'Relire';
+
+  const btnSend = $('#send');
+  btnSend.disabled = !(etat.phase === 'compose' && sel.length);
+  btnSend.classList.toggle('scelle-maintien', composition);
+  btnSend.classList.toggle('crit', composition && alerteCourante?.niveau === 'CRIT');
+  btnSend.textContent = composition ? `Maintenir · ${lib.sceller || 'Sceller'}` : lib.relire || 'Consulter';
+
+  const btnTriage = $('#triage');
+  if (btnTriage) {
+    const { permanents, vieRelu } = etat.histoire;
+    const nonPerm = etat.memoire ? etat.memoire.nuage.filter((o) => o.alive && !permanents.has(o.w)) : [];
+    const visible = !composition && nonPerm.length >= 2 && nonPerm.some((o) => o.v < vieRelu);
+    btnTriage.hidden = !visible;
+    if (visible) {
+      const paire = etat.phase === 'compose' ? paireTriage(sel) : null;
+      const cle = paire ? `${paire.source.w}|${paire.cible.w}` : '';
+      const arme = !!paire && triageArme === cle;
+      btnTriage.disabled = !paire;
+      btnTriage.classList.toggle('arme', arme);
+      btnTriage.textContent = arme ? `Couper ${paire.source.w} → ${paire.cible.w}` : '⊘ Triage';
+      btnTriage.title = paire
+        ? `Délester « ${paire.source.w} » pour maintenir « ${paire.cible.w} » sous tension`
+        : 'Pose 2 secteurs non permanents (dont au moins 1 affaibli) pour transférer la tension';
+    }
+  }
 
   const btnSurcharge = $('#surcharge');
   if (btnSurcharge) {
@@ -268,7 +512,7 @@ export function afficherTampon() {
   }
 }
 
-/** Le joueur compose : attend qu'il pose ses mots et appuie sur Relire (ou Sceller). Renvoie les mots choisis. */
+/** Le joueur compose : attend qu'il pose ses secteurs et consulte (ou maintienne pour sceller). Renvoie les secteurs choisis. */
 export async function attendreRelecture() {
   const { tampon, permanents } = etat.histoire;
   etat.phase = 'compose';
@@ -295,14 +539,15 @@ export async function attendreRelecture() {
 }
 
 /** Un secteur mémoire est délesté sous les yeux du joueur : il grésille en trame rose, se brise ; le rapport marque la preuve perdue. */
-export async function tuerMot(o) {
-  etat.memoire.tuer(o);
+export async function tuerMot(o, dejaTue = false) {
+  if (!dejaTue) etat.memoire.tuer(o);
   const el = puces.get(o.w);
+  if (!el) return;
   el.classList.add('dying');
   el.querySelector('.nom').innerHTML = `<span class="sig">${'▒'.repeat(o.w.length)}</span>`;
   sonMort(o.t === 'I');
   await attendre(650);
-  // Tout mot cité entre crochets dans le rapport s'y corrompt à sa mort ; sinon ses éclats s'effacent.
+  // Tout secteur cité entre crochets dans le rapport s'y marque délesté ; sinon ses éclats s'effacent.
   const cibles = lettresDuMot(o.w);
   briserMot(o.w, el.querySelector('.nom').getBoundingClientRect(), rapportOuvert() ? cibles : []);
   if (cibles.length && !rapportOuvert()) signalerRapport();

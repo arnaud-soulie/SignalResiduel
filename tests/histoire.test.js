@@ -128,6 +128,25 @@ test('a_un_lien distingue les paires inédites des combinaisons sans lien', () =
   const s = new ink.Story(json);
   assert.equal(Number(s.EvaluateFunction('a_un_lien', ['Iakov', 'carnet'])), 1);
   assert.equal(Number(s.EvaluateFunction('a_un_lien', ['sas', 'Mira'])), 0);
+  assert.equal(Number(s.EvaluateFunction('lien_masque', ['attends', 'MNÉMÉ'])), 1);
+  assert.equal(Number(s.EvaluateFunction('lien_masque', ['Iakov', 'cuve'])), 0);
+});
+
+test('alerte_rapport, etat_enquete et moteur_triage répondent de façon cohérente', () => {
+  const { json } = compilerFichier();
+  const s = new ink.Story(json);
+  assert.match(String(s.EvaluateFunction('alerte_rapport', ['MNÉMÉ', 'attends', ''])), /^CRIT::.*réinitialisation/i);
+  assert.match(String(s.EvaluateFunction('alerte_rapport', ['attends', '', ''])), /^WARN::.*aucun opérateur/i);
+  assert.match(String(s.EvaluateFunction('alerte_rapport', ['cuve', 'carnet', ''])), /^INFO::.*avarie matérielle/i);
+  const enquete = String(s.EvaluateFunction('etat_enquete'));
+  assert.match(enquete, /13 h 40::inconnu::/);
+  assert.match(enquete, /14 h 02 min 05::fait::/);
+  s.EvaluateFunction('moteur_triage', ['Sun', 'cuve']);
+  assert.ok(s.variablesState.$('triage_fait'));
+  assert.ok(s.variablesState.$('triage_humain'));
+  assert.equal(String(s.variablesState.$('triage_source')), 'Sun');
+  assert.equal(String(s.variablesState.$('triage_cible')), 'cuve');
+  assert.ok(Number(s.EvaluateFunction('moteur_nb_paires')) >= 28);
 });
 
 test('surcharges_initiales vaut 1 et moteur_surcharge met à jour l’état Ink', () => {

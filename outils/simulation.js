@@ -83,13 +83,15 @@ export function preparer(fichier) {
               ? '   § '
               : a('archive')
                 ? `   [ARCHIVE · ${val('archive') || 'enregistrement'}] `
-                : a('voix')
-                  ? `   [${val('voix') || 'Voix'}] `
-                  : a('usine')
-                    ? `   [${val('usine') || 'UNITÉ MNÉMÉ · USINE'}] `
-                    : a('radio') || a('terre')
-                      ? `   [RADIO · ${val('radio') || 'balise'}] `
-                      : '   [MNÉMÉ] ';
+                : a('memoire')
+                  ? `   [SOUVENIR · ${val('memoire') || 'ce matin'}] `
+                  : a('voix')
+                    ? `   [${val('voix') || 'Voix'}] `
+                    : a('usine')
+                      ? `   [${val('usine') || 'UNITÉ MNÉMÉ · USINE'}] `
+                      : a('radio') || a('terre')
+                        ? `   [RADIO · ${val('radio') || 'balise'}] `
+                        : '   [MNÉMÉ] ';
           transcription.push(prefixe + affiche);
         }
         for (const [k, v] of tags) {
