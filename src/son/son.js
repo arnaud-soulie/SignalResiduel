@@ -161,6 +161,33 @@ export function sonLien() {
   setTimeout(() => ton(1318.5, 0.45, 0.014, 'sine'), 55);
 }
 
+/** Début d'un extrait d'archive audio/caméra : bref déclic de relais et souffle filtré. */
+export function sonArchive() {
+  if (!AC) return;
+  const t = AC.currentTime;
+  ton(1040, 0.055, 0.024, 'square');
+  setTimeout(() => ton(720, 0.09, 0.018, 'triangle'), 45);
+  const b = AC.createBuffer(1, Math.floor(AC.sampleRate * 0.14), AC.sampleRate);
+  const d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) * 0.35;
+  const s = AC.createBufferSource();
+  s.buffer = b;
+  const bp = AC.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.value = 1800;
+  bp.Q.value = 1.4;
+  const g = AC.createGain();
+  g.gain.value = 0.035;
+  s.connect(bp).connect(g).connect(master);
+  s.start(t);
+}
+
+/** Réplique de la version d'usine : bref bip clinique parfaitement plat. */
+export function sonUsine() {
+  if (!AC) return;
+  ton(440, 0.09, 0.022, 'sine');
+}
+
 /** Branche le bouton « son : oui / non ». */
 export function installerSon() {
   $('#mute').onclick = () => {

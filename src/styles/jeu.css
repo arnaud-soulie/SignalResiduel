@@ -9,7 +9,7 @@
   height: 100%;
   height: 100dvh;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) clamp(242px, 27dvh, 278px);
+  grid-template-rows: auto minmax(0, 1fr) clamp(252px, 28dvh, 292px);
   gap: 10px;
   max-width: 1120px;
   margin: 0 auto;
@@ -232,6 +232,13 @@ body.parle #iris .halo {
 body.parle #iris img {
   transform: scale(1.028);
 }
+body.mode-usine #iris .halo {
+  background: radial-gradient(circle, rgba(220, 232, 244, 0.24) 26%, rgba(190, 206, 224, 0.08) 52%, transparent 72%);
+  animation: none;
+}
+body.mode-usine #iris img {
+  filter: grayscale(0.95) brightness(1.05);
+}
 #iris .halo {
   position: absolute;
   inset: -12%;
@@ -311,7 +318,7 @@ body.parle #iris img {
   left: 50%;
   bottom: 2px;
   transform: translateX(-50%);
-  width: min(38em, 94%);
+  width: min(48em, 94%);
   text-align: center;
   font: 400 12.5px/1.4 var(--instrument);
   color: var(--pale);
@@ -322,6 +329,31 @@ body.parle #iris img {
 #prov b {
   font-weight: 600;
   color: var(--givre);
+}
+#prov .prov-etat {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font: 500 10.5px/1.3 var(--mono);
+  letter-spacing: 0.03em;
+  vertical-align: 1px;
+}
+#prov .prov-etat.perm {
+  background: rgba(237, 244, 250, 0.14);
+  color: var(--givre);
+}
+#prov .prov-etat.fort {
+  background: rgba(132, 216, 200, 0.16);
+  color: var(--vert);
+}
+#prov .prov-etat.moyen {
+  background: rgba(114, 186, 214, 0.16);
+  color: var(--cyan);
+}
+#prov .prov-etat.crit {
+  background: rgba(230, 143, 168, 0.2);
+  color: var(--rose-pale);
 }
 
 /* Les mots, en orbite autour de l'iris (positions calculées par interface/orbite.js) */
@@ -367,7 +399,10 @@ body.parle #iris img {
   font: italic 300 15.5px/1.15 var(--voix);
   letter-spacing: 0.01em;
 }
-.w .nom .gc {
+.w .nom .gc,
+.w .nom .sig {
+  font-family: var(--mono);
+  font-style: normal;
   color: var(--rose);
 }
 .w .points {
@@ -469,10 +504,55 @@ body.parle #iris img {
 #you:empty {
   display: none;
 }
+#speaker {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 7px;
+  font: 500 11px/1.3 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+#speaker:empty {
+  display: none;
+}
+#speaker::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  margin-top: 4px;
+  border-radius: 50%;
+  flex: none;
+  background: currentColor;
+}
+#speaker.mneme {
+  color: var(--vert);
+}
+#speaker.archive {
+  color: var(--cyan);
+}
+#speaker.archive::before {
+  box-shadow: 0 0 6px rgba(114, 186, 214, 0.75);
+}
+#speaker.voix {
+  color: var(--humain);
+}
+#speaker.usine {
+  color: #d6e2ee;
+}
+#speaker.usine::before {
+  border-radius: 1px;
+}
+#speaker.reply {
+  color: var(--cyan);
+}
+#speaker.reply::before {
+  border-radius: 1px;
+  transform: rotate(45deg);
+}
 #speech {
-  font: 300 clamp(17.5px, 1.75vw, 21px) / 1.48 var(--voix);
+  font: 300 clamp(17.5px, 1.7vw, 20.5px) / 1.48 var(--voix);
   letter-spacing: -0.005em;
-  min-height: 2.96em;
+  min-height: 2.6em;
   color: var(--givre);
   text-wrap: pretty;
 }
@@ -482,15 +562,61 @@ body.parle #iris img {
   color: var(--vert);
 }
 #speech .lost {
+  color: var(--rose-pale);
+}
+#speech .lost-bloc {
+  font-family: var(--mono);
+  font-size: 0.9em;
+  font-style: normal;
   color: var(--rose);
+  text-decoration: line-through;
+  text-decoration-color: rgba(230, 143, 168, 0.75);
+  padding: 0 4px;
+  border-radius: 4px;
+  background: rgba(230, 143, 168, 0.1);
+}
+#speech .lost-bloc::after {
+  content: ' ⊘';
+  display: inline-block;
+  text-decoration: none;
+  font-size: 0.85em;
+  opacity: 0.9;
 }
 #speech.narr {
-  font: 400 14.5px/1.62 var(--instrument);
+  font: italic 400 14.5px/1.6 var(--instrument);
   color: var(--pale);
+  border-left: 2px solid rgba(182, 200, 218, 0.34);
+  padding-left: 12px;
+}
+#speech.archive {
+  font: 400 clamp(15.5px, 1.5vw, 17.5px) / 1.54 var(--instrument);
+  color: #e4f3fa;
+  border-left: 2px solid var(--cyan);
+  padding: 6px 12px;
+  background: rgba(114, 186, 214, 0.075);
+  border-radius: 0 10px 10px 0;
+}
+#speech.voix {
+  font: 400 clamp(17px, 1.65vw, 19.5px) / 1.5 var(--voix);
+  color: #f8efe2;
+  border-left: 2px solid rgba(240, 207, 160, 0.65);
+  padding-left: 12px;
+}
+#speech.usine {
+  font: 400 14.5px/1.58 var(--mono);
+  color: #dce6f0;
+  border-left: 2px solid rgba(214, 232, 248, 0.45);
+  padding: 6px 12px;
+  background: rgba(214, 232, 248, 0.045);
+  border-radius: 0 10px 10px 0;
 }
 #speech.reply {
-  font: 400 15.5px/1.55 var(--mono);
+  font: 400 14.5px/1.56 var(--mono);
   color: var(--cyan);
+  border-left: 2px dashed rgba(114, 186, 214, 0.65);
+  padding: 6px 12px;
+  background: rgba(114, 186, 214, 0.055);
+  border-radius: 0 10px 10px 0;
 }
 #next {
   font: 400 11.5px/1.3 var(--mono);
@@ -728,8 +854,11 @@ body.rapport-ouvert #msg {
 #lines p.on {
   color: #e4eef7;
 }
-#lines p:not(.on) .gc {
-  opacity: 0.68;
+#lines .c.redact {
+  font-family: var(--mono);
+  font-size: 0.72em;
+  opacity: 0.42;
+  letter-spacing: 0.02em;
 }
 #lines .wd {
   white-space: nowrap;
@@ -742,6 +871,23 @@ body.rapport-ouvert #msg {
 }
 #lines .dead {
   color: var(--rose);
+}
+#lines .ref-mot.dead {
+  font-family: var(--mono);
+  font-size: 0.92em;
+  color: var(--rose);
+  text-decoration: line-through;
+  text-decoration-color: rgba(230, 143, 168, 0.75);
+  padding: 0 3px;
+  border-radius: 4px;
+  background: rgba(230, 143, 168, 0.11);
+}
+#lines .ref-mot.dead::after {
+  content: ' ⊘';
+  display: inline-block;
+  text-decoration: none;
+  font-size: 0.85em;
+  opacity: 0.9;
 }
 #lines .flash {
   animation: eclair 1.2s ease-out;
@@ -967,14 +1113,55 @@ body.journal-ouvert #journal {
 .note-item {
   font: 400 13px/1.5 var(--instrument);
   color: var(--pale);
-  margin: 0 0 7px;
+  margin: 0 0 8px;
 }
+.note-orateur {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font: 500 10px/1.35 var(--mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  vertical-align: 1px;
+  background: rgba(132, 216, 200, 0.12);
+  color: var(--vert);
+}
+.note-orateur-archive {
+  background: rgba(114, 186, 214, 0.14);
+  color: var(--cyan);
+}
+.note-orateur-voix {
+  background: rgba(240, 207, 160, 0.16);
+  color: var(--humain);
+}
+.note-orateur-usine {
+  background: rgba(214, 232, 248, 0.12);
+  color: var(--givre);
+}
+.note-orateur-reply {
+  background: rgba(114, 186, 214, 0.14);
+  color: var(--cyan);
+}
+.note-item.note-archive {
+  color: #d8eef8;
+  border-left: 2px solid rgba(114, 186, 214, 0.55);
+  padding-left: 8px;
+}
+.note-item.note-voix {
+  color: #f6eadb;
+}
+.note-item.note-usine,
 .note-item.note-reply {
   font-family: var(--mono);
   font-size: 12px;
   color: var(--cyan);
 }
+.note-item.note-usine {
+  color: #d6e2ee;
+}
 .note-item.note-narr {
+  font-style: italic;
   color: var(--terne);
 }
 .note-item.note-choix {
@@ -1019,12 +1206,15 @@ body.journal-ouvert #journal {
 /* ---------- Téléphone : le même ordre, en une colonne ---------- */
 @media (max-width: 760px) {
   #app {
-    grid-template-rows: auto minmax(0, 1fr) clamp(256px, 33dvh, 304px);
+    grid-template-rows: auto minmax(0, 1fr) clamp(266px, 34dvh, 318px);
     gap: 8px;
     padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
   }
   #app:has(#choices:not(:empty)) {
-    grid-template-rows: auto minmax(0, 1fr) clamp(280px, 40dvh, 360px);
+    grid-template-rows: auto minmax(0, 1fr) clamp(288px, 41dvh, 368px);
+  }
+  #app:has(#cloud.locked) #tx {
+    display: none;
   }
   #etat {
     grid-template-columns: minmax(0, 1fr) auto auto auto;
@@ -1114,16 +1304,32 @@ body.journal-ouvert #journal {
     padding: 12px 13px 11px;
     border-radius: 16px;
   }
+  #speaker {
+    font-size: 10px;
+    letter-spacing: 0.06em;
+  }
+  #speaker::before {
+    margin-top: 3.5px;
+  }
   #speech {
-    font-size: 16px;
+    font-size: 15.5px;
     line-height: 1.46;
-    min-height: 2.5em;
+    min-height: 2.3em;
   }
   #speech.narr {
     font-size: 13.5px;
   }
-  #speech.reply {
+  #speech.archive {
     font-size: 14px;
+    padding: 5px 10px;
+  }
+  #speech.voix {
+    font-size: 15.5px;
+  }
+  #speech.usine,
+  #speech.reply {
+    font-size: 13px;
+    padding: 5px 10px;
   }
   .ch {
     width: 100%;

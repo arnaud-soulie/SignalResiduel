@@ -40,6 +40,13 @@ export function creerMemoire({ lexique, permanents = new Set(), vieInitiale, vie
       return o;
     },
 
+    /** Ajoute n impulsions au condensateur de secours (ex. énergie économisée ailleurs). */
+    ajouterSurcharge(n = 1) {
+      const ajout = Math.max(0, Math.floor(+n || 0));
+      restant += ajout;
+      return restant;
+    },
+
     /** Fait entrer un mot dans le nuage. Renvoie le mot, ou null s'il y est déjà ou s'il est mort. */
     ajouter(k) {
       const o = mots.get(k);

@@ -52,12 +52,13 @@ for (const [nom, options] of Object.entries(ECRANS)) {
         );
 
         // Avancer jusqu'au choix incarné du prologue et cliquer le premier choix.
-        for (let i = 0; i < 6; i++) {
+        for (let i = 0; i < 8; i++) {
           if ((await page.locator('#choices .ch').count()) > 0) break;
           await page.click('#speech');
           await page.waitForTimeout(150);
         }
         assert.ok((await page.locator('#choices .ch').count()) > 0, 'choix incarné du prologue affiché');
+        assert.equal((await page.textContent('#speaker')).trim(), 'MNÉMÉ', 'badge orateur MNÉMÉ visible');
         await page.click('#choices .ch >> nth=0');
         await page.waitForTimeout(200);
 
@@ -75,11 +76,12 @@ for (const [nom, options] of Object.entries(ECRANS)) {
         }
         assert.ok((await page.locator('#cloud .w').count()) >= 6, 'mots affichés autour de l’iris au cycle 1');
 
-        // Volet Rapport : métadonnées, sections et dossier R7-1402.
+        // Volet Rapport : métadonnées, sections, dossier R7-1402 et aucun glyphe fictif.
         await page.click('#ouvrir-rapport');
         await page.waitForFunction(() => document.body.classList.contains('rapport-ouvert'), null, { timeout: 5000 });
         assert.ok((await page.locator('#lines .rapport-meta').count()) >= 2, 'métadonnées .rapport-meta présentes');
         assert.ok((await page.locator('#lines .rapport-section').count()) >= 6, 'sections .rapport-section présentes');
+        assert.equal(await page.locator('#lines .gc').count(), 0, 'aucun glyphe fictif dans le rapport');
         assert.equal(await page.isVisible('#rapport-dossier'), true, '#rapport-dossier visible');
         assert.match(await page.textContent('#rapport-dossier'), /PIÈCES JOINTES/);
         await page.click('#fermer-rapport');
@@ -97,8 +99,9 @@ for (const [nom, options] of Object.entries(ECRANS)) {
         await page.click('#fermer-journal');
         await page.waitForFunction(() => !document.body.classList.contains('journal-ouvert'), null, { timeout: 5000 });
 
-        // Pose de 2 mots liés (Iakov + Aube) → indicateur .synergie dans #ajout.
+        // Pose de 2 mots liés (Iakov + Aube) → état d'alimentation + indicateur .synergie dans #ajout.
         await page.click('#cloud .w[data-w="Iakov"]');
+        assert.equal(await page.isVisible('#prov .prov-etat'), true, 'état d’alimentation affiché dans #prov');
         await page.click('#cloud .w[data-w="Aube"]');
         assert.equal(await page.isVisible('#ajout .synergie'), true, 'indicateur .synergie visible');
         assert.match(await page.textContent('#ajout .synergie'), /Iakov.*Aube|Aube.*Iakov/);
@@ -112,6 +115,13 @@ for (const [nom, options] of Object.entries(ECRANS)) {
         assert.equal(await page.textContent('#slots .slot >> nth=0'), 'Aube', 'case libérée après décharge');
         assert.equal(await page.textContent('#slots .slot >> nth=1'), '', 'deuxième case vide');
         assert.match(await page.textContent('#prov'), /Condensateur déchargé/);
+
+        // Consulter Aube → vérifie le registre # archive: (badge Archive · 14 h 02...).
+        await page.click('#send');
+        await page.waitForFunction(() => document.querySelector('#speaker')?.classList.contains('archive'), null, {
+          timeout: 10000,
+        });
+        assert.match(await page.textContent('#speaker'), /Archive/i);
 
         assert.equal(await page.isVisible('#err'), false, 'message d’erreur affiché');
         assert.deepEqual(erreurs, []);

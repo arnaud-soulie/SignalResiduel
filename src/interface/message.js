@@ -1,10 +1,9 @@
-// Le rapport (volet #msg, nœud message_terrien de l'Ink) : en-tête méta, sections et lignes
-// écrites en glyphes puis décodées ligne par ligne (tag # decode: N). Les mots-clés morts
-// y restent corrompus en rose, et #rapport-dossier affiche les pièces jointes et la bande passante.
+// Le rapport officiel (volet #msg, nœud message_terrien de l'Ink) : en-tête méta, sections et lignes
+// en attente de compilation puis révélées ligne par ligne (tag # decode: N). Les références [mot] dont
+// le secteur mémoire a été délesté passent en rose barré, et #rapport-dossier suit pièces jointes et bande passante.
 import { $, attendre, echapper } from '../utilitaires.js';
 import { etat } from '../etat.js';
 import { evaluer } from '../moteur/histoire.js';
-import { glyphe } from './glyphes.js';
 import { ouvrirRapport } from './rapport.js';
 import { cliquetis } from '../son/son.js';
 
@@ -12,7 +11,7 @@ function normaliserEntree(entree) {
   return Array.isArray(entree) ? { type: 'ligne', morceaux: entree } : entree;
 }
 
-/** Construit le message structuré (métadonnées, titres de section et lignes en glyphes). */
+/** Construit le dossier structuré (métadonnées, titres de section et lignes en attente de compilation). */
 export function construireMessage() {
   const lignes = $('#lines');
   lignes.innerHTML = '';
@@ -36,7 +35,24 @@ export function construireMessage() {
     p.className = 'rapport-ligne';
     let mot = null;
     entree.morceaux.forEach((m) => {
+      const estRef = typeof m !== 'string' && !!m.k;
       const texte = typeof m === 'string' ? m : m.d;
+      if (estRef) {
+        const ref = document.createElement('span');
+        ref.className = 'wd ref-mot';
+        ref.dataset.k = m.k;
+        for (const ch of texte) {
+          const c = document.createElement('span');
+          c.className = 'c redact';
+          c.dataset.ch = ch;
+          c.dataset.k = m.k;
+          c.textContent = /\s/.test(ch) ? ch : '▪';
+          ref.appendChild(c);
+        }
+        p.appendChild(ref);
+        mot = null;
+        return;
+      }
       for (const ch of texte) {
         if (ch === ' ') {
           p.appendChild(document.createTextNode(' '));
@@ -49,10 +65,9 @@ export function construireMessage() {
           p.appendChild(mot);
         }
         const c = document.createElement('span');
-        c.className = 'c';
+        c.className = 'c redact';
         c.dataset.ch = ch;
-        if (m.k) c.dataset.k = m.k;
-        c.innerHTML = glyphe(ch) || ch;
+        c.textContent = /[\p{L}\p{N}]/u.test(ch) ? '▪' : '·';
         mot.appendChild(c);
       }
     });
@@ -61,7 +76,7 @@ export function construireMessage() {
   mettreAJourDossierRapport([], false);
 }
 
-/** Décode la ligne de contenu i (0 = la première .rapport-ligne) : les lettres apparaissent une à une. */
+/** Compile la ligne de contenu i (0 = la première .rapport-ligne) : les caractères apparaissent en clair. */
 export async function decoder(i) {
   const lignes = $('#lines');
   const p = lignes.querySelectorAll('.rapport-ligne')[i];
@@ -80,21 +95,33 @@ export async function decoder(i) {
   M.scrollTop = Math.max(0, p.offsetTop - M.offsetTop - 24);
   const cs = [...p.querySelectorAll('.c')];
   cliquetis();
-  cs.forEach((c) =>
+  cs.forEach((c) => {
+    const delai = 140 + Math.random() * 1150;
     setTimeout(
       () => {
-        const k = c.dataset.k;
-        if (k && !etat.memoire.mot(k).alive) {
-          c.classList.add('dead');
-          return;
-        }
-        c.textContent = c.dataset.ch;
-        if (k) c.classList.add('k');
+        c.textContent = '░';
       },
-      200 + Math.random() * 1400,
-    ),
-  );
-  await attendre(1700);
+      Math.max(40, delai - 90),
+    );
+    setTimeout(() => {
+      c.classList.remove('redact');
+      c.textContent = c.dataset.ch;
+      const k = c.dataset.k;
+      if (!k) return;
+      const ref = c.closest('.ref-mot');
+      if (!etat.memoire.mot(k).alive) {
+        c.classList.add('dead');
+        if (ref) {
+          ref.classList.add('dead');
+          ref.title = 'Secteur mémoire délesté — preuve source hors ligne';
+        }
+      } else {
+        c.classList.add('k');
+        if (ref) ref.classList.add('k');
+      }
+    }, delai);
+  });
+  await attendre(1450);
 }
 
 /** Met à jour le dossier technique sous #lines (statut, pièces jointes et bande passante balise). */
@@ -132,25 +159,37 @@ export function mettreAJourDossierRapport(motsSelectionnes = [], scelle = false)
     `</div>`;
 }
 
-/** Les lettres du message qui appartiennent au mot-clé k. */
+/** Les lettres du rapport qui appartiennent au secteur mémoire k. */
 export function lettresDuMot(k) {
   return [...$('#lines').querySelectorAll('.c')].filter((c) => c.dataset.k === k);
 }
 
-/** Les lettres d'un mot mort se corrompent dans le message, avec un éclair. */
+/** Marque comme délestée (rose barré, lisible) une référence de secteur mémoire dans le rapport. */
 export function corrompre(lettres) {
+  const refs = new Set();
   lettres.forEach((c) => {
     c.classList.remove('k');
     c.classList.add('dead', 'flash');
-    c.innerHTML = glyphe(c.dataset.ch) || c.dataset.ch;
+    if (c.closest('.rapport-ligne')?.classList.contains('on')) c.textContent = c.dataset.ch;
+    const ref = c.closest('.ref-mot');
+    if (ref) refs.add(ref);
+  });
+  refs.forEach((ref) => {
+    ref.classList.remove('k');
+    ref.classList.add('dead', 'flash');
+    ref.title = 'Secteur mémoire délesté — preuve source hors ligne';
   });
 }
 
-/** Le message en clair, avec ▒▒▒ à la place des mots morts (pour @message sur l'écran de fin). */
+/** Le rapport en clair, avec [délesté] à côté des secteurs perdus (pour @message sur l'écran de fin). */
 export function messageAvecTrous() {
   return etat.histoire.message
     .map(normaliserEntree)
     .filter((e) => e.type === 'ligne')
-    .map((e) => e.morceaux.map((m) => (typeof m === 'string' ? m : etat.memoire.mot(m.k).alive ? m.d : '▒▒▒')).join(''))
+    .map((e) =>
+      e.morceaux
+        .map((m) => (typeof m === 'string' ? m : etat.memoire.mot(m.k).alive ? m.d : `${m.d} [délesté]`))
+        .join(''),
+    )
     .join(' ');
 }

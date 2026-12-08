@@ -72,11 +72,25 @@ export function preparer(fichier) {
               if (m.mot === undefined) return m.texte;
               const o = cle(m.mot) && memoire.mot(cle(m.mot));
               if (!o || o.alive) return m.mot;
-              return m.remplacant !== undefined ? m.remplacant : '▒'.repeat(m.mot.length);
+              return m.remplacant !== undefined ? m.remplacant : `${m.mot} ⊘`;
             })
             .join('');
           const a = (k) => tags.some((t) => t[0] === k);
-          transcription.push((a('narration') ? '   § ' : a('terre') ? '   ~ ' : '') + affiche);
+          const val = (k) => tags.find((t) => t[0] === k)?.[1] || '';
+          const prefixe = a('plan')
+            ? '   [PLAN] '
+            : a('narration')
+              ? '   § '
+              : a('archive')
+                ? `   [ARCHIVE · ${val('archive') || 'enregistrement'}] `
+                : a('voix')
+                  ? `   [${val('voix') || 'Voix'}] `
+                  : a('usine')
+                    ? `   [${val('usine') || 'UNITÉ MNÉMÉ · USINE'}] `
+                    : a('radio') || a('terre')
+                      ? `   [RADIO · ${val('radio') || 'balise'}] `
+                      : '   [MNÉMÉ] ';
+          transcription.push(prefixe + affiche);
         }
         for (const [k, v] of tags) {
           if (k === 'ajoute')
@@ -93,6 +107,10 @@ export function preparer(fichier) {
             }
             signalerFaibles(s, memoire);
             transcription.push('   [relu] ' + v);
+          }
+          if (k === 'gain_surcharge') {
+            memoire.ajouterSurcharge(+v || 1);
+            transcription.push('   [condensateur +' + (+v || 1) + ']');
           }
           if (k === 'fin') fin = v;
           if (k === 'recap_titre') transcription.push('   [récap] ' + v);
@@ -138,7 +156,7 @@ export function preparer(fichier) {
           s.EvaluateFunction('moteur_mort', [o.w]);
         });
         signalerFaibles(s, memoire);
-        if (morts.length) transcription.push('   § Corrompus : ' + morts.map((o) => o.w).join(', '));
+        if (morts.length) transcription.push('   § Secteurs délestés : ' + morts.map((o) => o.w).join(', '));
         transcription.push('');
         s.ChooseChoiceIndex(c.index);
       } else {

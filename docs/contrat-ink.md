@@ -18,7 +18,7 @@ Ce fichier décrit ce que le jeu (`src/`) attend de l'histoire (`histoire/signal
 | `phrase_rapport(nom)` | Phrase ajoutée au rapport par un mot scellé. | `src/interface/lexique.js`, `src/interface/message.js` |
 | `provenance(nom)` | Légende d'un mot, affichée quand on le touche. | `src/interface/lexique.js` |
 | `a_un_lien(a, b)` | Facultatif : renvoie une valeur vraie (`1` / `true`) si les deux mots forment une paire écrite non encore révélée dans `reponse`. Permet l'indicateur de synergie sur le pupitre et l'orbite. | `src/interface/lexique.js`, `src/interface/orbite.js` |
-| `=== message_terrien ===` | Le texte structuré du rapport officiel (volet « Rapport »), ligne par ligne. Les lignes commençant par `:: ` sont des métadonnées d'en-tête ; celles commençant par `\#\# ` (échappées en Ink pour ne pas être lues comme tags `#`) sont des titres de section ; les autres sont des lignes de contenu en glyphes jusqu'au `# decode: N` (où `N` numérote les lignes de contenu à partir de 1). Les `[mot]` dans les lignes de contenu se corrompent en glyphes roses si le mot meurt. | `src/moteur/histoire.js`, `src/interface/message.js` |
+| `=== message_terrien ===` | Le texte structuré du rapport officiel (volet « Rapport »), ligne par ligne. Les lignes commençant par `:: ` sont des métadonnées d'en-tête ; celles commençant par `\#\# ` (échappées en Ink pour ne pas être lues comme tags `#`) sont des titres de section ; les autres apparaissent en attente de compilation jusqu'au `# decode: N` (où `N` numérote les lignes de contenu à partir de 1). Les `[mot]` dans les lignes de contenu passent en rose barré (`délesté`) si leur secteur mémoire s'éteint. | `src/moteur/histoire.js`, `src/interface/message.js` |
 
 ## Ce que le moteur écrit dans l'histoire
 
@@ -37,12 +37,12 @@ Ce fichier décrit ce que le jeu (`src/`) attend de l'histoire (`histoire/signal
 
 ## Dans le texte
 
-- `[mot]` : un mot du lexique, en vert s'il vit, en glyphes roses s'il est mort.
-- `[mot/autre]` : affiche « autre » si le mot est mort.
+- `[mot]` : référence à un secteur mémoire du lexique — en menthe s’il est encore sous tension, en rose barré (`délesté`) s’il a été purgé de la mémoire vive. Les occurrences ordinaires du mot hors crochets ne sont jamais altérées dans la parole de MNÉMÉ.
+- `[mot/autre]` : affiche « autre » en rose si le secteur mémoire correspondant a été délesté.
 
 ## Tags
 
-**En tête du fichier (tags globaux)** : `titre`, `lieu`, `bandeau`, `horloge_avant`, `horloge_pic`, `horloge_calme`, `horloge_debut` et `horloge_fin` (les heures `HH:MM` aux deux bouts de la piste du temps ; sans elles, pas de piste), `pitch` (plusieurs), `regle` (plusieurs), `bouton`, `bouton_relire`, `bouton_sceller`, `tampon`, `mention`, `mention_fin`, `decor` (sans effet depuis la direction « Aurore » : les décors sont des images). Lus par `lireHabillage` dans `src/moteur/histoire.js`.
+**En tête du fichier (tags globaux)** : `titre`, `lieu`, `bandeau`, `horloge_avant`, `horloge_pic`, `horloge_calme`, `horloge_debut` et `horloge_fin` (les heures `HH:MM` aux deux bouts de la piste du temps ; sans elles, pas de piste), `pitch` (plusieurs), `regle` (plusieurs), `bouton`, `bouton_relire`, `bouton_sceller`, `tampon`, `orateur_defaut` (nom affiché sur les répliques par défaut, `MNÉMÉ` sinon), `deleste` / `delestes` (préfixe affiché lorsqu’un ou plusieurs secteurs mémoire s’effacent en fin de cycle), `mention`, `mention_fin`, `decor` (sans effet depuis la direction « Aurore » : les décors sont des images). Lus par `lireHabillage` dans `src/moteur/histoire.js`.
 
 **Sur une ligne** (traités par `src/partie/deroule.js`) :
 
@@ -51,19 +51,23 @@ Ce fichier décrit ce que le jeu (`src/`) attend de l'histoire (`histoire/signal
 | `plan: fichier.jpg` | Affiche la ligne dans la séquence d’ouverture plein écran avec ce décor (`src/images/<fichier>`). Tant que les lignes portent `plan:`, le jeu reste sur l’ouverture (avec bouton « Passer ») ; la première ligne sans `plan:` ouvre l’iris. |
 | `cadre: mot` | Facultatif avec `plan:` : affiche en surimpression centrale nette l’image-souvenir de ce mot (`src/images/souvenirs/<mot>.jpg`) dans un cadre optique. |
 | `surtitre: texte` | Facultatif avec `plan:` : affiche un court repère de lieu ou d’heure en haut de l’écran d’ouverture. |
-| `narration` | Ligne de narration (police machine, grise). |
-| `terre` | Réplique en cyan (ancienne version). |
-| `ajoute: a, b` | Ces mots arrivent autour de l'iris. |
-| `relu: a, b` | Ces mots remontent à `vie_relu`, comme une relecture. |
-| `decode: N` | La N-ième ligne de contenu de `message_terrien` devient lisible dans le volet Rapport. |
-| `horloge: HH:MM`, `horloge: pic`, `horloge: calme` | L'horloge de l'en-tête. Pendant `pic`, les mots meurent plus vite. |
+| `narration` | Ligne de narration extérieure / geste physique du joueur (sans badge d’orateur, italique discret à filet latéral). |
+| `archive: source` | Extrait direct d’un enregistrement (micro, caméra, interphone, journal) rejoué par la console : badge cyan `● ARCHIVE · <source>`, filet cyan, léger clic de bande. |
+| `voix: Nom` | Parole directe d’un personnage humain (ex. `voix: Mira`) : badge chaud au nom du personnage. |
+| `usine` (ou `usine: libellé`) | Réplique de la version d’usine froide et impersonnelle : badge monospace froid, iris figé. |
+| `radio: source` (ou `terre`) | Transmission radio / balise (ex. réponse retour du relais 6) : badge et style monospace cyan. |
+| `ajoute: a, b` | Ces secteurs mémoire arrivent autour de l’iris. |
+| `relu: a, b` | Ces secteurs remontent à `vie_relu`, comme après une consultation. |
+| `gain_surcharge: N` | Ajoute `N` impulsion(s) au condensateur de secours (ex. énergie récupérée sur un autre circuit). |
+| `decode: N` | La N-ième ligne de contenu de `message_terrien` se compile et devient lisible dans le volet Rapport. |
+| `horloge: HH:MM`, `horloge: pic`, `horloge: calme` | L’horloge de l’en-tête. Pendant `pic`, le délestage s’accélère. |
 | `energie: 0..1` | Énergie du relais : les arcs allumés de l’anneau autour de l’iris ; assombrit le décor et l’iris. |
 | `tempete: 0..1.4` | Force de la tempête (traînées, souffle). |
 | `consigne: texte` | Remplace la consigne du prochain tour du joueur. |
 | `faisceaux` | Deux faisceaux : mots-clés vivants et souvenirs vivants. |
 | `faisceau: a, b` | Un faisceau avec ces mots (un tag par faisceau). |
-| `fin: Titre`, `resume: texte` | Titre et sous-titre de l'écran de fin. |
-| `recap_titre: …`, `recap: …` | Blocs de l'écran de fin ; `@message` y est remplacé par le rapport avec ses trous. |
+| `fin: Titre`, `resume: texte` | Titre et sous-titre de l’écran de fin. |
+| `recap_titre: …`, `recap: …` | Blocs de l’écran de fin ; `@message` y est remplacé par le rapport avec ses mentions `[délesté]`. |
 
 ## Comment vérifier
 
