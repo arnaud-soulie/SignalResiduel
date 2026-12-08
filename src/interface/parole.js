@@ -1,11 +1,10 @@
-// La parole de MNÉMÉ : texte tapé lettre à lettre, « toucher pour continuer », choix ordinaires.
-// Dans le texte Ink : [mot] = mot du lexique (en vert s'il vit, en glyphes s'il est mort) ;
-// [mot/autre] = « autre » si le mot est mort.
+// La parole et les registres vocaux : MNÉMÉ, narration, archives rejouées, voix humaines, version d'usine et balise radio.
+// Dans le texte Ink : [mot] = référence à un secteur mémoire (en menthe s'il vit, en rose barré s'il a été délesté) ;
+// [mot/autre] = « autre » en rose si le secteur est délesté.
 import { $, attendre } from '../utilitaires.js';
 import { ambiance, etat } from '../etat.js';
 import { segmenter } from '../moteur/texte.js';
-import { motAbime, motEnGlyphes } from './glyphes.js';
-import { bip } from '../son/son.js';
+import { bip, sonArchive, sonUsine } from '../son/son.js';
 
 let enTrainDeTaper = false;
 let sauter = false;
@@ -40,77 +39,100 @@ export function installerParole() {
   });
 }
 
-/** Découpe un texte normal de MNÉMÉ pour abîmer en rose tout mot du lexique déjà éteint. */
-function abimerMotsMorts(texte) {
-  const morts = etat.histoire.lexique.tous.filter((k) => {
-    const o = etat.memoire.mot(k);
-    return o && !o.alive;
-  });
-  if (!morts.length) return [{ t: texte }];
-  const echap = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const motif = morts
-    .slice()
-    .sort((a, b) => b.length - a.length)
-    .map(echap)
-    .join('|');
-  const re = new RegExp(`(?<![\\p{L}\\p{N}])(${motif})(?![\\p{L}\\p{N}])`, 'giu');
-  const out = [];
-  let debut = 0;
-  for (const m of texte.matchAll(re)) {
-    if (m.index > debut) out.push({ t: texte.slice(debut, m.index) });
-    out.push({ t: m[0], c: 'lost', g: 2 });
-    debut = m.index + m[0].length;
-  }
-  if (debut < texte.length) out.push({ t: texte.slice(debut) });
-  return out;
-}
-
-/** Morceaux d'une ligne, avec le style de chaque mot du lexique selon qu'il vit ou non. */
-function morceaux(ligne, mode) {
+/** Morceaux d'une ligne, avec le style de chaque référence [mot] selon que le secteur est encore sous tension ou délesté. */
+function morceaux(ligne) {
   const { lexique } = etat.histoire;
-  const veroler = !mode && !etat.calme;
   return segmenter(ligne).flatMap(({ texte, mot, remplacant }) => {
-    if (mot === undefined) return veroler ? abimerMotsMorts(texte) : [{ t: texte }];
+    if (mot === undefined) return [{ t: texte }];
     const k = lexique.cle(mot);
     const o = k && etat.memoire.mot(k);
     if (!o) return [{ t: mot }];
     if (o.alive) return [{ t: mot, c: 'kw' }];
     if (remplacant !== undefined) return [{ t: remplacant, c: 'lost' }];
-    return [{ t: mot, c: 'lost', g: 1 }];
+    return [{ t: mot, c: 'lost-bloc', titre: 'Secteur mémoire délesté' }];
   });
 }
 
-/** Affiche une ligne lettre à lettre. mode : '' (MNÉMÉ), 'narr' (narration) ou 'reply' (la Terre). */
-export async function taper(ligne, mode) {
+/** Met à jour le badge d'orateur (#speaker) selon le mode et la source. */
+function afficherOrateur(mode, orateur) {
+  const el = $('#speaker');
+  if (!el) return;
+  if (mode === 'narr') {
+    el.className = '';
+    el.textContent = '';
+    return;
+  }
+  if (mode === 'archive') {
+    el.className = 'archive';
+    el.textContent = orateur ? `Archive · ${orateur}` : 'Archive';
+    return;
+  }
+  if (mode === 'voix') {
+    el.className = 'voix';
+    el.textContent = orateur || 'Voix';
+    return;
+  }
+  if (mode === 'usine') {
+    el.className = 'usine';
+    el.textContent = orateur || 'Unité MNÉMÉ · Version d’usine';
+    return;
+  }
+  if (mode === 'reply') {
+    el.className = 'reply';
+    el.textContent = orateur ? `Balise radio · ${orateur}` : 'Balise radio';
+    return;
+  }
+  el.className = 'mneme';
+  el.textContent = orateur || etat.histoire?.habillage?.orateurDefaut || 'MNÉMÉ';
+}
+
+/**
+ * Affiche une ligne lettre à lettre.
+ * mode : '' (MNÉMÉ), 'narr' (narration), 'archive' (enregistrement rejoué), 'voix' (humain), 'usine' (copie neuve), 'reply' (radio).
+ */
+export async function taper(ligne, mode = '', orateur = '') {
   const sp = $('#speech');
   sp.className = mode || '';
-  const segs = morceaux(ligne, mode);
+  afficherOrateur(mode, orateur);
+  if (mode === 'usine') document.body.classList.add('mode-usine');
+  const segs = morceaux(ligne);
   sp.innerHTML = '';
   const els = segs.map((s) => {
     const e = document.createElement('span');
     if (s.c) e.className = s.c;
+    if (s.titre) e.title = s.titre;
     sp.appendChild(e);
     return e;
   });
   enTrainDeTaper = true;
-  ambiance.parle = mode ? 0 : 1;
+  ambiance.parle = mode === '' ? 1 : 0;
+  if (mode === 'archive') sonArchive();
+  else if (mode === 'usine') sonUsine();
+  const delai = mode === 'narr' ? 13 : mode === 'usine' || mode === 'reply' ? 14 : mode === 'archive' ? 17 : 20;
+  const freq = () =>
+    mode === 'narr'
+      ? 420
+      : mode === 'archive'
+        ? 680 + Math.random() * 50
+        : mode === 'usine'
+          ? 380
+          : mode === 'voix'
+            ? 500 + Math.random() * 45
+            : mode === 'reply'
+              ? 760
+              : 560 + Math.random() * 80;
   let n = 0;
   dehors: for (let i = 0; i < segs.length; i++) {
     const s = segs[i];
-    if (s.g) {
-      els[i].innerHTML = s.g === 2 ? motAbime(s.t) : motEnGlyphes(s.t);
-      continue;
-    }
     for (let j = 1; j <= s.t.length; j++) {
       if (sauter) break dehors;
       els[i].textContent = s.t.slice(0, j);
-      if (++n % 3 === 0) bip(mode ? 440 : 560 + Math.random() * 90, 0.012);
-      await attendre(mode ? 14 : 21);
+      if (++n % 3 === 0) bip(freq(), mode === 'narr' ? 0.008 : 0.012);
+      await attendre(delai);
     }
   }
   segs.forEach((s, i) => {
-    if (s.g) els[i].innerHTML = s.g === 2 ? motAbime(s.t) : motEnGlyphes(s.t);
-    else els[i].textContent = s.t;
+    els[i].textContent = s.t;
   });
   enTrainDeTaper = false;
   sauter = false;

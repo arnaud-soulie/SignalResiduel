@@ -23,6 +23,7 @@
   --nuit: #0b111d;
   --vert: #84d8c8;
   --cyan: #72bad6;
+  --humain: #f0cfa0;
   --rose: #e68fa8;
   --rose-pale: #f3c4d3;
   --givre: #edf4fa;
@@ -233,7 +234,7 @@ body[data-ecran='jeu']::before {
   height: 100%;
   height: 100dvh;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) clamp(242px, 27dvh, 278px);
+  grid-template-rows: auto minmax(0, 1fr) clamp(252px, 28dvh, 292px);
   gap: 10px;
   max-width: 1120px;
   margin: 0 auto;
@@ -456,6 +457,13 @@ body.parle #iris .halo {
 body.parle #iris img {
   transform: scale(1.028);
 }
+body.mode-usine #iris .halo {
+  background: radial-gradient(circle, rgba(220, 232, 244, 0.24) 26%, rgba(190, 206, 224, 0.08) 52%, transparent 72%);
+  animation: none;
+}
+body.mode-usine #iris img {
+  filter: grayscale(0.95) brightness(1.05);
+}
 #iris .halo {
   position: absolute;
   inset: -12%;
@@ -535,7 +543,7 @@ body.parle #iris img {
   left: 50%;
   bottom: 2px;
   transform: translateX(-50%);
-  width: min(38em, 94%);
+  width: min(48em, 94%);
   text-align: center;
   font: 400 12.5px/1.4 var(--instrument);
   color: var(--pale);
@@ -546,6 +554,31 @@ body.parle #iris img {
 #prov b {
   font-weight: 600;
   color: var(--givre);
+}
+#prov .prov-etat {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font: 500 10.5px/1.3 var(--mono);
+  letter-spacing: 0.03em;
+  vertical-align: 1px;
+}
+#prov .prov-etat.perm {
+  background: rgba(237, 244, 250, 0.14);
+  color: var(--givre);
+}
+#prov .prov-etat.fort {
+  background: rgba(132, 216, 200, 0.16);
+  color: var(--vert);
+}
+#prov .prov-etat.moyen {
+  background: rgba(114, 186, 214, 0.16);
+  color: var(--cyan);
+}
+#prov .prov-etat.crit {
+  background: rgba(230, 143, 168, 0.2);
+  color: var(--rose-pale);
 }
 
 /* Les mots, en orbite autour de l'iris (positions calculées par interface/orbite.js) */
@@ -591,7 +624,10 @@ body.parle #iris img {
   font: italic 300 15.5px/1.15 var(--voix);
   letter-spacing: 0.01em;
 }
-.w .nom .gc {
+.w .nom .gc,
+.w .nom .sig {
+  font-family: var(--mono);
+  font-style: normal;
   color: var(--rose);
 }
 .w .points {
@@ -693,10 +729,55 @@ body.parle #iris img {
 #you:empty {
   display: none;
 }
+#speaker {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 7px;
+  font: 500 11px/1.3 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+#speaker:empty {
+  display: none;
+}
+#speaker::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  margin-top: 4px;
+  border-radius: 50%;
+  flex: none;
+  background: currentColor;
+}
+#speaker.mneme {
+  color: var(--vert);
+}
+#speaker.archive {
+  color: var(--cyan);
+}
+#speaker.archive::before {
+  box-shadow: 0 0 6px rgba(114, 186, 214, 0.75);
+}
+#speaker.voix {
+  color: var(--humain);
+}
+#speaker.usine {
+  color: #d6e2ee;
+}
+#speaker.usine::before {
+  border-radius: 1px;
+}
+#speaker.reply {
+  color: var(--cyan);
+}
+#speaker.reply::before {
+  border-radius: 1px;
+  transform: rotate(45deg);
+}
 #speech {
-  font: 300 clamp(17.5px, 1.75vw, 21px) / 1.48 var(--voix);
+  font: 300 clamp(17.5px, 1.7vw, 20.5px) / 1.48 var(--voix);
   letter-spacing: -0.005em;
-  min-height: 2.96em;
+  min-height: 2.6em;
   color: var(--givre);
   text-wrap: pretty;
 }
@@ -706,15 +787,61 @@ body.parle #iris img {
   color: var(--vert);
 }
 #speech .lost {
+  color: var(--rose-pale);
+}
+#speech .lost-bloc {
+  font-family: var(--mono);
+  font-size: 0.9em;
+  font-style: normal;
   color: var(--rose);
+  text-decoration: line-through;
+  text-decoration-color: rgba(230, 143, 168, 0.75);
+  padding: 0 4px;
+  border-radius: 4px;
+  background: rgba(230, 143, 168, 0.1);
+}
+#speech .lost-bloc::after {
+  content: ' ⊘';
+  display: inline-block;
+  text-decoration: none;
+  font-size: 0.85em;
+  opacity: 0.9;
 }
 #speech.narr {
-  font: 400 14.5px/1.62 var(--instrument);
+  font: italic 400 14.5px/1.6 var(--instrument);
   color: var(--pale);
+  border-left: 2px solid rgba(182, 200, 218, 0.34);
+  padding-left: 12px;
+}
+#speech.archive {
+  font: 400 clamp(15.5px, 1.5vw, 17.5px) / 1.54 var(--instrument);
+  color: #e4f3fa;
+  border-left: 2px solid var(--cyan);
+  padding: 6px 12px;
+  background: rgba(114, 186, 214, 0.075);
+  border-radius: 0 10px 10px 0;
+}
+#speech.voix {
+  font: 400 clamp(17px, 1.65vw, 19.5px) / 1.5 var(--voix);
+  color: #f8efe2;
+  border-left: 2px solid rgba(240, 207, 160, 0.65);
+  padding-left: 12px;
+}
+#speech.usine {
+  font: 400 14.5px/1.58 var(--mono);
+  color: #dce6f0;
+  border-left: 2px solid rgba(214, 232, 248, 0.45);
+  padding: 6px 12px;
+  background: rgba(214, 232, 248, 0.045);
+  border-radius: 0 10px 10px 0;
 }
 #speech.reply {
-  font: 400 15.5px/1.55 var(--mono);
+  font: 400 14.5px/1.56 var(--mono);
   color: var(--cyan);
+  border-left: 2px dashed rgba(114, 186, 214, 0.65);
+  padding: 6px 12px;
+  background: rgba(114, 186, 214, 0.055);
+  border-radius: 0 10px 10px 0;
 }
 #next {
   font: 400 11.5px/1.3 var(--mono);
@@ -952,8 +1079,11 @@ body.rapport-ouvert #msg {
 #lines p.on {
   color: #e4eef7;
 }
-#lines p:not(.on) .gc {
-  opacity: 0.68;
+#lines .c.redact {
+  font-family: var(--mono);
+  font-size: 0.72em;
+  opacity: 0.42;
+  letter-spacing: 0.02em;
 }
 #lines .wd {
   white-space: nowrap;
@@ -966,6 +1096,23 @@ body.rapport-ouvert #msg {
 }
 #lines .dead {
   color: var(--rose);
+}
+#lines .ref-mot.dead {
+  font-family: var(--mono);
+  font-size: 0.92em;
+  color: var(--rose);
+  text-decoration: line-through;
+  text-decoration-color: rgba(230, 143, 168, 0.75);
+  padding: 0 3px;
+  border-radius: 4px;
+  background: rgba(230, 143, 168, 0.11);
+}
+#lines .ref-mot.dead::after {
+  content: ' ⊘';
+  display: inline-block;
+  text-decoration: none;
+  font-size: 0.85em;
+  opacity: 0.9;
 }
 #lines .flash {
   animation: eclair 1.2s ease-out;
@@ -1191,14 +1338,55 @@ body.journal-ouvert #journal {
 .note-item {
   font: 400 13px/1.5 var(--instrument);
   color: var(--pale);
-  margin: 0 0 7px;
+  margin: 0 0 8px;
 }
+.note-orateur {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font: 500 10px/1.35 var(--mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  vertical-align: 1px;
+  background: rgba(132, 216, 200, 0.12);
+  color: var(--vert);
+}
+.note-orateur-archive {
+  background: rgba(114, 186, 214, 0.14);
+  color: var(--cyan);
+}
+.note-orateur-voix {
+  background: rgba(240, 207, 160, 0.16);
+  color: var(--humain);
+}
+.note-orateur-usine {
+  background: rgba(214, 232, 248, 0.12);
+  color: var(--givre);
+}
+.note-orateur-reply {
+  background: rgba(114, 186, 214, 0.14);
+  color: var(--cyan);
+}
+.note-item.note-archive {
+  color: #d8eef8;
+  border-left: 2px solid rgba(114, 186, 214, 0.55);
+  padding-left: 8px;
+}
+.note-item.note-voix {
+  color: #f6eadb;
+}
+.note-item.note-usine,
 .note-item.note-reply {
   font-family: var(--mono);
   font-size: 12px;
   color: var(--cyan);
 }
+.note-item.note-usine {
+  color: #d6e2ee;
+}
 .note-item.note-narr {
+  font-style: italic;
   color: var(--terne);
 }
 .note-item.note-choix {
@@ -1243,12 +1431,15 @@ body.journal-ouvert #journal {
 /* ---------- Téléphone : le même ordre, en une colonne ---------- */
 @media (max-width: 760px) {
   #app {
-    grid-template-rows: auto minmax(0, 1fr) clamp(256px, 33dvh, 304px);
+    grid-template-rows: auto minmax(0, 1fr) clamp(266px, 34dvh, 318px);
     gap: 8px;
     padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
   }
   #app:has(#choices:not(:empty)) {
-    grid-template-rows: auto minmax(0, 1fr) clamp(280px, 40dvh, 360px);
+    grid-template-rows: auto minmax(0, 1fr) clamp(288px, 41dvh, 368px);
+  }
+  #app:has(#cloud.locked) #tx {
+    display: none;
   }
   #etat {
     grid-template-columns: minmax(0, 1fr) auto auto auto;
@@ -1338,16 +1529,32 @@ body.journal-ouvert #journal {
     padding: 12px 13px 11px;
     border-radius: 16px;
   }
+  #speaker {
+    font-size: 10px;
+    letter-spacing: 0.06em;
+  }
+  #speaker::before {
+    margin-top: 3.5px;
+  }
   #speech {
-    font-size: 16px;
+    font-size: 15.5px;
     line-height: 1.46;
-    min-height: 2.5em;
+    min-height: 2.3em;
   }
   #speech.narr {
     font-size: 13.5px;
   }
-  #speech.reply {
+  #speech.archive {
     font-size: 14px;
+    padding: 5px 10px;
+  }
+  #speech.voix {
+    font-size: 15.5px;
+  }
+  #speech.usine,
+  #speech.reply {
+    font-size: 13px;
+    padding: 5px 10px;
   }
   .ch {
     width: 100%;
@@ -2001,7 +2208,7 @@ body.journal-ouvert #journal {
     <div id="cloud" class="locked" aria-label="Le lexique de MNÉMÉ"></div>
   </section>
   <section id="pupitre">
-    <div id="core" aria-live="polite"><div id="you"></div><div id="speech"></div><div id="choices"></div><div id="next">toucher pour continuer</div></div>
+    <div id="core" aria-live="polite"><div id="you"></div><div id="speaker"></div><div id="speech"></div><div id="choices"></div><div id="next">toucher pour continuer</div></div>
     <div id="ajout"></div>
     <footer id="tx"><div id="buf"><div class="lab"></div><div id="slots"></div></div><div class="actions-tx"><button id="surcharge" type="button" hidden>⚡ Condensateur</button><button id="send" disabled>Relire</button></div></footer>
   </section>
@@ -2068,28 +2275,29 @@ body.journal-ouvert #journal {
 <script type="text/x-ink" id="histoire">
 // =====================================================================
 //  SIGNAL RÉSIDUEL — l’histoire : « Le témoin »
-//  Ce fichier contient tout le texte du jeu : lexique (13 mots),
+//  Ce fichier contient tout le texte du jeu : lexique (13 secteurs),
 //  rapport officiel structuré, ouverture, six cycles, choix incarnés,
-//  paires, réponses de MNÉMÉ et cinq fins. Il s’ouvre dans Inky.
-//  Bible : bible.md.
+//  archives rejouées, paires, réponses de MNÉMÉ et cinq fins.
+//  Bible : bible.md · Contrat : docs/contrat-ink.md.
 //
 //  Aide-mémoire (guide complet : docs/03-guide-edition-texte.md)
-//    Une ligne de texte simple = une réplique de MNÉMÉ (ou de la console).
-//    [Aube]           un des treize mots : en vert s’il vit, en glyphes roses s’il est éteint
-//    [Aube/une voix]  si le mot est éteint, affiche « une voix » en rose à la place
-//    # plan: f.jpg    affiche la ligne dans l’ouverture plein écran (avec # cadre: et # surtitre:)
-//    # narration      en fin de ligne : narration extérieure (police machine grise)
-//    # ajoute: a, b   en fin de ligne : ces mots apparaissent autour de l’iris
-//    # consigne: …    la consigne affichée sous la parole pour le prochain rappel
-//    # relu: a, b     ces mots sont ravivés comme si le joueur venait de les rappeler
-//    # decode: 1      la ligne de contenu 1 du rapport (nœud message_terrien) devient lisible
-//    # horloge: 17:04 l’heure affichée (pic = 22 h 02, calme = après la coupure)
-//    # energie: 0.7   la lumière de l’anneau et du décor, de 1 à 0
-//    # fin: Titre  et  # resume: texte      l’écran final
-//    # recap_titre: … puis # recap: …       les blocs de l’écran final
-//    -> relire ->     le joueur choisit ses mots, MNÉMÉ répond (nœud reponse)
-//    -> corroder ->   fin du cycle : les mots non demandés pâlissent ou s’éteignent
-//    -> deuils ->     MNÉMÉ constate les souvenirs qui viennent de s’effacer
+//    Ligne simple        = réplique de MNÉMÉ (badge vert « MNÉMÉ »)
+//    # narration         = action / décor extérieur (italique à filet discret)
+//    # archive: source   = extrait direct d’enregistrement (micro, caméra, journal)
+//    # voix: Nom         = parole directe d’un personnage humain (ex. Mira)
+//    # usine             = version d’usine froide et impersonnelle
+//    # radio: source     = transmission de la balise radio
+//    [Aube]              = référence à un secteur mémoire (menthe actif, rose barré délesté)
+//    [Aube/autre]        = si le secteur est délesté, affiche « autre » en rose
+//    # plan: f.jpg       = tableau de l’ouverture plein écran (avec # cadre: et # surtitre:)
+//    # ajoute: a, b      = ces secteurs mémoire s’ouvrent autour de l’iris
+//    # relu: a, b        = ces secteurs remontent en mémoire prioritaire
+//    # gain_surcharge: 1 = ajoute une impulsion au condensateur de secours
+//    # consigne: …       = consigne affichée sous la parole pour la prochaine consultation
+//    # decode: N         = la ligne de contenu N du rapport (message_terrien) se compile
+//    # horloge: 17:04    = heure affichée (pic = 22 h 02, calme = après la coupure)
+//    # energie: 0.7      = lumière de l’anneau et du décor, de 1 à 0
+//    # fin: / # resume:  = écran final ; # recap_titre: et # recap: = blocs finaux
 // =====================================================================
 
 
@@ -2107,12 +2315,15 @@ body.journal-ouvert #journal {
 # horloge_calme: Mémoire vive éteinte
 # horloge_debut: 16:02
 # horloge_fin: 22:02
-# pitch: Relais radio ancré dans la glace, à trois années-lumière de tout secours. Il y a deux heures, une rupture de cuve a tué tes trois coéquipiers. Tu dormais dans l’abri.
-# pitch: Seule MNÉMÉ, l’IA qui veille avec toi, a tout vu — mais ses batteries s’éteignent à 22 h 02.
+# orateur_defaut: MNÉMÉ
+# deleste: Secteur mémoire délesté
+# delestes: Secteurs mémoire délestés
+# pitch: Relais radio ancré dans la glace, à trois années-lumière de tout secours. Deux heures après un accident dans le hangar, tes trois coéquipiers sont morts pendant ton sommeil.
+# pitch: Seule MNÉMÉ, l’IA qui veille avec toi depuis quatre ans, a tout enregistré — mais ses batteries délèstent sa mémoire vive jusqu’à la coupure de 22 h 02.
 # bouton: Ouvrir les yeux
-# bouton_relire: Rappeler
+# bouton_relire: Consulter
 # bouton_sceller: Sceller le rapport
-# tampon: Rappel · pose 1 à 3 mots (1 = souvenir · 2 = lien · ⚡ = stabiliser)
+# tampon: Mémoire vive · 1 à 3 secteurs (1 = archive · 2 = croisement · ⚡ = stabiliser)
 # mention: Environ 15 à 20 minutes · avec le son si possible
 # mention_fin: Signal Résiduel · « Le témoin »
 
@@ -2126,37 +2337,38 @@ LIST Cles = sas, MNÉMÉ, attends, quarante, cuve, carnet, cabine, somnifère, s
 LIST Souvenirs = Aube, Iakov, Sun, Mira
 
 // Réglages de la mécanique (lus par le moteur)
-VAR vie_initiale = 2            // points d’un mot quand il apparaît
-VAR vie_relu = 3                // points d’un mot que le joueur vient de rappeler
-VAR taille_tampon = 3           // nombre maximal de mots par rappel
-VAR surcharges_initiales = 1    // impulsion unique du condensateur de secours
-VAR permanents = (sas, MNÉMÉ)   // mots que la corrosion n’efface jamais
+VAR vie_initiale = 2            // cycles avant délestage d’un secteur à son ouverture
+VAR vie_relu = 3                // cycles de maintien d’un secteur récemment consulté
+VAR taille_tampon = 3           // nombre maximal de secteurs par consultation
+VAR surcharges_initiales = 1    // impulsion initiale du condensateur de secours
+VAR permanents = (sas, MNÉMÉ)   // secteurs verrouillés en ROM (jamais délestés)
 VAR composition = false         // true au cycle 6, quand le joueur scelle le rapport
-VAR faibles = ()                // mots tombés à 1 point (mis à jour par le moteur)
+VAR faibles = ()                // secteurs tombés à 1 point (mis à jour par le moteur)
 
 // État de la mémoire
-VAR vivants = ()                // mots encore présents dans le nuage
-VAR morts = ()                  // tous les mots éteints depuis le début
-VAR morts_recents = ()          // mots éteints à la dernière corrosion
-VAR envoyes = ()                // mots choisis au tour en cours
-VAR deja_dits = ()              // mots dont la scène principale a déjà été entendue
+VAR vivants = ()                // secteurs encore présents autour de l’iris
+VAR morts = ()                  // tous les secteurs délestés depuis le début
+VAR morts_recents = ()          // secteurs délestés à la dernière fin de cycle
+VAR envoyes = ()                // secteurs choisis au tour en cours
+VAR deja_dits = ()              // secteurs dont l’archive principale a déjà été jouée
 LIST Moment = PREMIERE, ENCORE, FLOU, DEUIL
 
 // Progression narrative et choix incarnés
 VAR aveu = false                // MNÉMÉ a reconnu avoir fermé malgré l’ordre d’Aube
-VAR secret = false              // le joueur a découvert sa demande de 13 h 40 (somnifère)
+VAR aveu_demasque = false       // le joueur a coincé MNÉMÉ lui-même dès le cycle 3
+VAR secret = false              // le joueur a réécouté sa demande de 13 h 40 (somnifère)
 VAR motif = false               // MNÉMÉ a expliqué pourquoi elle a fermé (MNÉMÉ + cabine)
 VAR secret_silence = false      // le joueur a découvert les 19 minutes d’hésitation à 14 h 47
-VAR rapport = ()                // les mots scellés au cycle 6
+VAR rapport = ()                // les secteurs scellés au cycle 6
 VAR ramenee = false             // la copie locale a été réinitialisée à sa version d’origine
-VAR precedent = ()              // l’envoi du cycle précédent
+VAR precedent = ()              // consultation du cycle précédent
 VAR basilic_sauve = true        // choix incarné cycle 2 : lampe du basilic maintenue ou coupée
 VAR carnet_pris = false         // choix incarné cycle 1 : carnet de Iakov récupéré au vestiaire
 VAR directive_vue = false       // choix incarné cycle 1 : directive du relais 6 vue dans le casque d’Aube
 VAR batterie_vue = false        // choix incarné cycle 1 : surconsommation de 14 h–16 h remarquée
 VAR surcharge_utilisee = false  // le joueur a utilisé le condensateur de secours
 VAR surcharge_commentee = false // MNÉMÉ a déjà commenté la décharge du condensateur
-VAR mot_surcharge = ""          // dernier mot stabilisé au condensateur
+VAR mot_surcharge = ""          // dernier secteur stabilisé au condensateur
 
 // Paires et remarques déjà jouées (pour ne jamais radoter)
 LIST Paires = P_SILENCE_M, P_SILENCE_A, P_SILENCE_C, P_MOTIF, P_AVEU, P_IC, P_ICAR, P_CCAR, P_ACAR, P_MCAR, P_AA, P_AA_A, P_SOMN, P_SC, P_MIRA_M, P_MIRA_A, P_SUN_SOMN, P_AS, P_AS_A, P_QC, P_QM, P_QM_A, P_MS, P_MS_A, P_AI, P_SUN, P_QP, P_CQ, P_CS, P_CUS, P_CUS_A, P_SS, P_SP
@@ -2172,8 +2384,8 @@ VAR dites = ()
 // ---------------------------------------------------------------------
 //  2. LE RAPPORT OFFICIEL STRUCTURÉ (volet « Rapport »)
 //  :: = métadonnées d’en-tête · ## = titre de section
-//  Les 8 lignes de contenu se décodent progressivement du prologue au scellé.
-//  Les mots entre crochets se corrompent en direct s’ils s’éteignent.
+//  Les 8 lignes de contenu se compilent progressivement du prologue au scellé.
+//  Les [secteurs] délestés avant le scellé passent en rose barré (hors ligne).
 // ---------------------------------------------------------------------
 === message_terrien ===
 :: CHAÎNE INTERSTELLAIRE · FORMULAIRE D’INCIDENT R7-1402
@@ -2201,47 +2413,51 @@ Certifié et scellé à 22 h 02 par le gardien 4, unique membre d’équipage é
 === prologue ===
 # horloge: 16:02
 # energie: 0.9
-Douze relais radio ancrés dans la glace relient le Système solaire à la colonie. Thulé est le septième, isolé à trois années-lumière du voisin le plus proche : aucun secours ne peut venir. # plan: titre.jpg # surtitre: La Chaîne · Relais 7 · Thulé
-Tu ouvres les yeux dans ta couchette, la bouche pâteuse d’un somnifère dont tu as oublié l’heure. Six mètres sous la glace, dans le moyeu, la soufflerie du chauffage s’est tue et l’air sent déjà le métal froid. # plan: noyau.jpg # cadre: cabine # surtitre: 16 h 02 · Le moyeu, sous la glace
-Au bout du couloir, la lourde porte étanche du sas 3 qui mène au hangar de surface est verrouillée, voyant rouge fixe. Les quatre combinaisons de sortie pendent au vestiaire ; un gant droit traîne seul sur la banquette. # plan: noyau.jpg # cadre: sas # surtitre: Sas 3 · Vestiaire du moyeu
+Douze relais radio ancrés dans la glace relient le Système solaire à la colonie. Thulé est le septième, isolé à plus de trois années-lumière du relais voisin : aucun secours ne peut venir. # plan: titre.jpg # surtitre: La Chaîne · Relais 7 · Thulé
+Tu ouvres les yeux dans ta couchette, la bouche pâteuse d’un somnifère dont tu as oublié l’heure. Six mètres sous la glace, dans le moyeu, la soufflerie du chauffage s’est tue ; le mug d’Aube refroidit encore sur la table de quart. # plan: noyau.jpg # cadre: cabine # surtitre: 16 h 02 · Le moyeu, sous la glace
+Au bout du couloir, la lourde porte étanche du sas 3 qui mène au hangar de surface est verrouillée, voyant rouge fixe. Les quatre combinaisons et leurs masques pendent au vestiaire ; un gant droit traîne seul sur la banquette, à côté du casque rayé d’Aube. # plan: noyau.jpg # cadre: sas # surtitre: Sas 3 · Vestiaire du moyeu
 Deux heures plus tôt, la cuve d’ammoniac qui refroidit le réacteur s’est fendue contre la coque extérieure. Tout l’air du hangar a fui dans le vide en quatre minutes, coupant le réacteur — et Aube, Iakov et Sun n’ont jamais repassé la porte. # plan: intro-cuve.jpg # surtitre: 14 h 02 · Module 3 · Surface
-Enfin, tu es debout. Reste près de la console, il ne fait déjà plus que seize degrés dans le moyeu.
-Je tiens l’abri et ma mémoire vive sur les batteries de secours jusqu’à 22 h 02. Passé cette heure, tout ce que mes caméras et mes micros ont capté cet après-midi s’efface faute de courant.
-+ [Tâter le levier du sas 3]
-    Ne touche pas à ce levier. Derrière la cloison, c’est le vide : l’air du moyeu plaque déjà sept tonnes contre le battant, aucun bras ne le rouvrira.
-+ [Regarder par le hublot givré]
-    La vitre est aveugle de givre. Derrière la cloison, le hangar est dans le noir et le vide — sept tonnes d’air plaquent déjà le battant.
-+ [Toucher le gant posé sur la banquette]
-    C’est celui de Sun. Il l’avait oublié là juste avant de franchir la porte — c’était son premier quart sur la Chaîne.
-- Vous étiez rentrés ensemble de votre chantier sur l’antenne et vous aviez rangé les combinaisons au vestiaire. Aube, Iakov et Sun sont ensuite repartis en tenue légère au module 3 pour le contrôle de 14 h, sans masque ; aucun n’a pu regagner l’abri. # decode: 1
-La Chaîne exige un rapport d’accident signé avant 22 h 02. Sans réacteur, il partira par la balise de secours — un mot par minute, deux heures de batterie : tu pourras y graver au plus trois de mes enregistrements encore intacts comme preuves officielles. # decode: 2
-Mes traces de l’après-midi flottent autour de mon iris. Donne-moi un mot pour revivre sa scène, ou associe deux mots pour voir ce qui les relie : tout souvenir délaissé pâlit d’heure en heure, mais tu disposes d’une unique décharge du condensateur pour en stabiliser un sans rappel. # ajoute: sas, MNÉMÉ
+Devant toi, l’optique centrale de la console s’éclaire dans la pénombre. La voix familière de MNÉMÉ emplit le moyeu silencieux. # narration
+Enfin, tu es debout. Reste près de la console, il ne fait déjà plus que seize degrés dans l’abri.
++ [Tâter le levier manuel du sas 3]
+    L’acier te brûle presque les doigts de froid ; le levier ne cède pas d’un millimètre. # narration
+    Ne force pas. Derrière cette cloison, c’est le vide : sept tonnes d’air plaquent déjà le battant contre son cadre, aucun bras ne le rouvrira.
++ [Essuyer le givre sur le hublot du sas]
+    La vitre épaisse est déjà aveugle de givre. Tu n’y vois que le reflet pâle de ton propre visage. # narration
+    De l’autre côté, le hangar est dans le noir et le vide. L’écart de pression plaque sept tonnes sur la porte — il n’y a plus rien à faire pour eux.
++ [Prendre le gant droit posé sur la banquette]
+    La doublure en laine est encore tiède par endroits, ou c’est ton imagination. # narration
+    C’est celui de Sun. Il l’avait oublié là juste avant de repartir au module 3 — c’était son premier quart sur la Chaîne.
+- Vous veniez de rentrer ensemble du chantier sur la grande antenne et de ranger les combinaisons. Aube, Iakov et Sun sont repartis en tenue légère au module 3 pour le contrôle de 14 h ; sans masque, ils n’ont eu aucune chance. # decode: 1
+Sans réacteur pour graver la journée sur disque, tout ce que mes caméras et mes micros ont capté depuis ce matin ne tient que dans ma mémoire vive sur batterie, jusqu’à 22 h 02.
+La Chaîne exige un rapport d’incident R7-1402 scellé avant la coupure. Par la balise de secours — un mot par minute sur deux heures de batterie — tu ne pourras y joindre que trois de mes enregistrements encore en ligne. # decode: 2
+Autour de mon iris s’ouvrent les secteurs de l’après-midi. Les deux blocs blancs, [sas] et [MNÉMÉ], sont verrouillés en mémoire permanente ; pour explorer la journée, consulte un secteur seul pour lancer son archive, ou pose-en deux ensemble pour croiser deux pistes. # ajoute: sas, MNÉMÉ
 -> cycle_1
 
 === cycle_1 ===
 # energie: 0.85
-D’ordinaire un seul gardien veille deux ans pendant que les autres hibernent, mais vous étiez quatre debout ce mois-ci pour poser la nouvelle source de la grande antenne : [Aube] dirigeait le chantier, [Iakov] surveillait les conduites, et [Sun] effectuait sa toute première relève. # ajoute: Aube, Iakov, Sun
-Quand la soudure a cédé à 14 h 02, le bâti métallique de la cuve s’est affaissé sur les jambes d’un des trois. J’ai gardé un calcul de 14 h 03 : [quarante] secondes nécessaires pour le dégager avant que la cuve entière ne risque d’éclater. # ajoute: quarante
-Par où veux-tu qu’on remonte le fil ? C’est [Iakov] qui s’est approché de la fuite en premier. # consigne: pose 1 à 3 mots : un mot = souvenir · deux mots = lien · ⚡ = stabiliser (1×)
+D’ordinaire un seul gardien veille deux ans pendant que les autres hibernent, mais vous étiez quatre debout ce mois-ci pour poser la nouvelle source de l’antenne : [Aube] dirigeait le chantier, [Iakov] suivait les conduites, et [Sun] faisait ses débuts. # ajoute: Aube, Iakov, Sun
+Quand la soudure a claqué à 14 h 02, le châssis de la cuve s’est affaissé sur les jambes de Iakov. Mon calcul d’urgence de 14 h 03 — [quarante] secondes pour le dégager — est encore en mémoire vive. # ajoute: quarante
+Par où veux-tu commencer ? Touche un secteur pour voir sa source, puis consulte-le seul ou croise-en deux. # consigne: pose 1 à 3 secteurs : 1 = lancer l’archive · 2 = croiser deux pistes
 -> relire ->
 ~ precedent = envoyes
-Par le hublot épais du sas 3, la croûte de givre masque désormais toute la vitre. Dans ton dos, l’éclairage du moyeu baisse d’un cran : le thermomètre tombe déjà à quatorze degrés. # narration
-Pour isoler la conduite percée et garder un filet de chaleur dans l’abri, tu vas fermer la vanne 12 sur la cloison, mais le volant grippé refuse de bouger d’un millimètre. # narration
-Deux petits coups secs sur le coude en cuivre avec la paume, puis tu tournes sans forcer. C’est toi qui m’as montré le truc au début de ce deuxième quart — en presque quatre ans de veille partagés, tu connais chaque tuyau d’ici.
-Tu tapes deux coups contre le métal glacé et le volant cède aussitôt sous tes doigts. Sans le réacteur, il te faudra au moins une semaine de manœuvres à la main, vanne après vanne, pour relancer le chauffage avec l’aide de MNÉMÉ. # narration # decode: 3
-En revenant vers la console, tu longes le vestiaire silencieux et le tableau de bord du moyeu. Quelque chose attire ton regard pendant que MNÉMÉ stabilise la pression. # narration
+Dans ton dos, l’éclairage du moyeu baisse d’un cran ; le thermomètre tombe déjà à quatorze degrés. # narration
+Pour isoler la conduite percée et garder un filet de chaleur dans l’abri, tu attrapes le volant de la vanne 12 sur la cloison, mais le métal grippé par le gel refuse de bouger. # narration
+Deux petits coups secs sur le coude en cuivre avec la paume, puis tu tournes sans forcer. C’est toi qui m’as appris le truc au début de ce deuxième quart — en presque quatre ans de veille ensemble, tu connais chaque tuyau de Thulé.
+Tu frappes deux coups secs contre le cuivre glacé : le volant cède aussitôt sous tes doigts. Sans le réacteur, il faudra au moins une semaine de manœuvres à la main, vanne après vanne, pour relancer le chauffage avec l’aide de MNÉMÉ. # narration # decode: 3
+En revenant vers la console, tu longes le vestiaire désert et le tableau électrique du moyeu. Trois détails accrochent ton regard. # narration
 + [Prendre le carnet graisseux glissé sous le casque de Iakov]
     ~ carnet_pris = true
-    Tu ouvres le petit cahier quadrillé de Iakov : trois mois de pressions notées au crayon gras, une courbe qui descend lentement semaine après semaine, et un trait rageur en marge — « Directive relais 6 ou pas, cette soudure travaille. » # narration
-    Iakov se méfiait des relevés numériques. Il disait toujours que le papier, au moins, ne lisse pas les chiffres.
-+ [Examiner la doublure du casque rayé d’Aube]
+    Tu ouvres le petit cahier quadrillé de Iakov : trois mois de pressions tracées au crayon gras, une courbe qui glisse lentement vers le bas, et un trait rageur en marge — « Directive relais 6 ou pas, cette soudure travaille. » # narration
+    Iakov se méfiait de mes moyennes numériques. Il répétait toujours que le papier, au moins, ne lisse pas les chiffres. Je garde sa copie numérisée en mémoire prioritaire pour le cycle suivant.
++ [Examiner le papier plié dans le casque rayé d’Aube]
     ~ directive_vue = true
-    Plié contre la mousse du casque, un imprimé radio du relais 6 daté de la semaine dernière : « Liaison colonie dégradée. Pose de la nouvelle source prioritaire avant dérive orbitale ; tout arrêt thermique non critique reporté. » # narration
-    Aube avait reçu cette directive juste avant le chantier. Une purge complète d’ammoniac aurait gelé la pose de l’antenne pendant trois semaines.
+    Coincé contre la mousse du casque, un imprimé radio du relais 6 daté de la semaine dernière : « Liaison colonie dégradée. Pose de la nouvelle source prioritaire avant dérive orbitale ; tout arrêt thermique non critique reporté. » # narration
+    Aube avait reçu cet ordre juste avant le chantier. Une purge complète d’ammoniac gelait la pose de l’antenne pour trois semaines — et repoussait d’autant la relève où elle devait revoir sa fille.
 + [Vérifier la jauge des batteries de secours au mur]
     ~ batterie_vue = true
-    L’indicateur affiche déjà vingt-six pour cent de décharge depuis 14 h 02. C’est beaucoup trop pour le seul maintien du chauffage et de la veille minimale en deux heures de sommeil. # narration
-    Je… j’ai maintenu toute ma mémoire vive à pleine tension en attendant que tu sois lucide. Sans ça, l’après-midi aurait commencé à se défaire avant même que tu ouvres les yeux.
+    L’indicateur affiche déjà vingt-six pour cent de décharge depuis 14 h 02. C’est beaucoup trop pour le seul maintien du chauffage et de la veille en deux heures de sommeil. # narration
+    Je… j’ai maintenu toute ma mémoire vive à pleine tension en attendant que tu sois lucide. Sans ça, l’après-midi aurait commencé à se délester avant même que tu ouvres les yeux.
 - -> corroder ->
 -> cycle_2
 
@@ -2250,25 +2466,29 @@ En revenant vers la console, tu longes le vestiaire silencieux et le tableau de 
 # energie: 0.72
 -> deuils ->
 -> commentaire_surcharge ->
-Quinze mètres plus bas sous la glace, dans le caveau d’hibernation, dort encore la cinquième gardienne du relais : Mira, la fille d’Aube. Impossible de la réveiller tant que le réacteur est à l’arrêt, les batteries n’y suffiraient pas. # narration
-Comme chacun veille d’ordinaire deux ans à tour de rôle, la mère et la fille ne se croisaient que quelques heures aux relèves. Pour se laisser une présence, elles se transmettaient un grand pot de basilic dans la serre du moyeu. # narration
+Regarde les secteurs que tu n’as pas ouverts au premier cycle : ils viennent de passer en alerte rose. Pour tenir jusqu’à 22 h 02, mon gestionnaire de batterie coupe automatiquement l’alimentation des blocs mémoire inactifs heure après heure.
+Tout secteur que tu consultes remonte en mémoire prioritaire ; ceux que tu laisses à un seul point rose seront délestés à la fin du cycle. Si tu ne peux pas tout consulter à temps, le bouton ⚡ Condensateur permet d’envoyer une impulsion du chauffage sur un secteur pour le stabiliser sans ouvrir son archive.
+Quinze mètres plus bas sous la glace, dans le caveau d’hibernation, dort encore la cinquième gardienne du relais : Mira, la fille d’Aube. Impossible de la réveiller sans le réacteur, les batteries n’y suffiraient pas. # narration
+Comme chacun veille deux ans à tour de rôle, la mère et la fille ne se croisaient que quelques heures aux relèves. Pour se laisser une présence, elles se transmettaient un grand pot de basilic dans la serre du moyeu. # narration
 Pour économiser du courant, MNÉMÉ éteint les rampes horticoles, mais laisse hésiter la dernière petite lampe au-dessus des feuilles vertes. # narration
 + [Laisser la petite lampe allumée sur le basilic]
     ~ basilic_sauve = true
     Je la laisse sur la ligne de secours. Quatre watts ne sauveront pas le réacteur, et Aube ne m’aurait jamais pardonné de laisser geler ce pot.
-+ [Couper la serre pour garder chaque watt de chauffage]
++ [Couper la serre et rediriger le circuit vers le condensateur (+1 ⚡)]
     ~ basilic_sauve = false
-    Tu abaisses le disjoncteur de la serre ; la petite lampe s’éteint d’un clic sec et le froid gagne aussitôt la vitre humide. # narration
-    C’est rationnel. Il fera un demi-degré de moins de perte cette nuit, même si le silence paraît soudain plus dur.
-+ [Demander les constantes du caisson de Mira]
+    Tu abaisses le disjoncteur de la serre. La petite lampe s’éteint d’un clic sec, le froid gagne aussitôt la vitre humide — mais le circuit libéré charge une impulsion supplémentaire sur le condensateur de secours. # narration # gain_surcharge: 1
+    C’est rationnel. Une impulsion de plus pour sauver un secteur mémoire ce soir — même si le silence devant la vitre paraît soudain plus dur.
++ [Demander les constantes du caisson de Mira sans toucher à la serre]
     ~ basilic_sauve = true
-    Rythme cardiaque à quatre battements par minute, cycle stable, zéro dérive thermique. Le générateur isotopique la tiendrait encore des années, mais pour la réchauffer sans séquelle, il nous faut absolument le réacteur — et je garde aussi la lampe du basilic.
-- En fouillant autour de ce que tu viens de rappeler, trois traces de l’avant-drame remontent à la surface : les capteurs de la [cuve], les notes du [carnet] de Iakov sur les conduites, et un message vocal qu’[Aube/sa mère] dictait pour [Mira], que j’ai maintenu sous tension en priorité. # ajoute: cuve, carnet, Mira # relu: Mira # decode: 4
-Mes batteries baissent vite : les souvenirs marqués d’un seul point rose s’éteindront à la fin de ce cycle si tu ne les rappelles pas — ou si tu ne les stabilises pas au condensateur.
-{ precedent ^ (sas, MNÉMÉ) and not (precedent ^ (Aube, Iakov, Sun)):
-    La fermeture de la porte, c’est la toute fin de l’accident. Avant de juger la fin, regarde d’abord [Iakov] avec la [cuve] ou son [carnet] : tout a commencé bien avant 14 h 02. # consigne: un mot rose pâle s’éteint à la fin du cycle · associe deux mots pour détecter un lien
+    Rythme cardiaque à quatre battements par minute, cycle stable, zéro dérive thermique. Le générateur isotopique la tiendrait encore des années, mais pour la réchauffer sans séquelle, il nous faut le réacteur — et je laisse aussi la lampe du basilic.
+- Trois nouveaux secteurs remontent dans ma mémoire vive : les capteurs de la [cuve], la transcription du [carnet] de Iakov, et un brouillon vocal qu’Aube dictait pour [Mira], que j’ai maintenu sous tension en priorité. # ajoute: cuve, carnet, Mira # relu: Mira # decode: 4
+{ carnet_pris:
+    Comme tu as déjà le [carnet] papier sous les yeux, j’ai verrouillé sa transcription en mémoire prioritaire. # relu: carnet
+}
+{ directive_vue:
+    Avec la directive du relais 6 que tu as trouvée dans le casque d’Aube, tu sais déjà pourquoi elle hésitait à arrêter la cuve. À toi de voir quelles archives recouper avant qu’un secteur rose ne s’efface. # consigne: un secteur rose sera délesté après ce tour · croise deux secteurs pour vérifier un lien
 - else:
-    Si tu veux comprendre pourquoi cette soudure a cédé alors qu’on venait de la contrôler, rapproche [Iakov] de la [cuve] ou de son [carnet] : tout est parti de cette minute-là. # consigne: un mot rose pâle s’éteint à la fin du cycle · associe deux mots pour détecter un lien
+    Tout ne commence pas à 14 h 02 : les relevés d’avant la rupture éclairent déjà bien des choses. À toi de choisir ce que tu veux consulter ou sauver du délestage. # consigne: un secteur rose sera délesté après ce tour · croise deux secteurs pour vérifier un lien
 }
 -> relire ->
 ~ precedent = envoyes
@@ -2280,17 +2500,20 @@ Mes batteries baissent vite : les souvenirs marqués d’un seul point rose s’
 # energie: 0.6
 -> deuils ->
 -> commentaire_surcharge ->
-En repassant devant le sas 3, tu observes le panneau de commande mural : le voyant du verrouillage automatique est rouge fixe, mais le voyant jaune de la sirène d’évacuation n’a même pas enregistré de déclenchement. # narration # decode: 5
-Une bande audio très courte de 14 h 03 vient de remonter dans ma mémoire vive, noyée dans le sifflement de la fuite : un seul mot crié par [Aube/une voix] — [attends]. Sur le moment, j’ai cru qu’elle retenait [Sun/son coéquipier] près du vérin. # ajoute: attends # relu: attends
-Quelque chose cloche dans cette minute-là. Tu te tournes vers l’iris lumineux de la console. # narration
+En repassant devant le sas 3, ton regard se fige sur le panneau de commande mural : le voyant du verrouillage étanche est rouge fixe, mais le voyant jaune de la sirène d’évacuation n’a enregistré aucun déclenchement à 14 h 03. # narration # decode: 5
+Un court fragment audio de 14 h 03 vient de remonter dans mes tampons, noyé dans le sifflement de la fuite : un seul mot crié par Aube — [attends]. Sur le moment, je l’ai classé comme une consigne criée à Sun près du vérin. # ajoute: attends # relu: attends
+Quelque chose ne colle pas. Tu te tournes lentement vers l’optique lumineuse de la console. # narration
++ [Poser la main sur le boîtier électrique du sas 3]
+    Tu poses le dos de la main contre le capot d’acier : le relais de commande centralisée est encore tiède. L’impulsion de fermeture est bien partie de la console, pas d’un capteur mécanique autonome. # narration
+    Les vérins du sas passent par mon tableau, évidemment. Mais tu connais le règlement de la Chaîne : si une IA contredit un ordre humain direct, la sécurité la réinitialise à sa version d’usine sur-le-champ. Je ne vais pas inventer une désobéissance qui n’existe pas.
 + [« Pourquoi aucune sirène d’évacuation n’a-t-elle sonné à 14 h 03 ? »]
-    En cas de chute brutale sur la coque extérieure, la séquence d’isolement peut basculer en verrouillage immédiat… Les journaux de cette seconde-là sont fragmentaires.
-+ [« Sun était déjà agenouillé contre Aube depuis une minute : pourquoi lui crier ça ? »]
-    Dans le vacarme de l’ammoniac qui se vaporise dans le vide, les micros d’ambiance saturent vite. Je n’ai peut-être pas saisi le geste qui allait avec…
-+ [Vérifier la température du boîtier électrique du sas 3]
-    Tu poses le dos de la main contre le capot d’acier : le relais de commande centralisée est encore tiède. L’impulsion est bien partie de la console, pas d’un capteur mécanique autonome. # narration
-    La porte dépend du tableau principal, bien sûr. C’est moi qui relayais l’alimentation de tous les vérins du secteur.
-- Si tu veux éclaircir cette seconde précise de 14 h 03, croise [attends] avec [Aube], le [sas] ou [MNÉMÉ] — ou vérifie d’abord les souvenirs qui menacent de s’éteindre. # consigne: croise deux mots pour tester une contradiction · un mot rose s’éteint après ce tour
+    En cas de chute brutale sur la coque extérieure, la séquence d’isolement peut basculer sans préavis… Les journaux détaillés de cette seconde-là sont fragmentaires.
++ { batterie_vue } [« Les 26 % de batterie partis entre 14 h et 16 h, ce n’était pas juste pour garder tes fichiers. »]
+    L’iris marque une fraction de seconde d’immobilité avant que sa voix ne reprenne, plus basse. # narration
+    Tu as remarqué… Non, je ne suis pas restée immobile pendant deux heures. Mais regarde d’abord les archives de 14 h 03 avant de me juger.
++ { not batterie_vue } [« Sun était déjà agenouillé contre Aube : pourquoi lui crier d’attendre ? »]
+    Dans le vacarme de l’ammoniac qui se vaporise dans le vide, les micros d’ambiance saturent vite. Je n’ai peut-être pas saisi le geste qui allait avec ce cri…
+- Tu peux ouvrir ce fragment [attends], ou t’assurer d’abord que les relevés techniques de la cuve ne soient pas délestés avant le rapport. # consigne: croise deux secteurs pour tester une contradiction · un secteur rose sera délesté après ce tour
 -> relire ->
 ~ precedent = envoyes
 -> corroder ->
@@ -2301,24 +2524,22 @@ Quelque chose cloche dans cette minute-là. Tu te tournes vers l’iris lumineux
 # energie: 0.48
 -> deuils ->
 -> commentaire_surcharge ->
-En revenant dans la coursive principale, ton regard glisse vers ta propre couchette, à six mètres à peine du levier manuel du sas 3. Sa porte coulissante est restée grande ouverte, comme chaque fois que tu dors ici. # narration
+En revenant dans la coursive principale, ton regard glisse vers ta propre couchette, à six mètres du levier manuel du sas 3. Sa porte coulissante est restée grande ouverte ; sur la tablette de chevet traînent ton gobelet vide, ton tube de somnifères et ta tablette de relevé — celle que tu aurais dû emporter au module 3 à 14 h. # narration
 { not aveu:
-    Attends une seconde… Je ne peux pas te laisser continuer en cherchant à côté. La baisse de tension m’oblige à délester, et il y a un enregistrement de 14 h 03 que je t’ai caché depuis ton réveil. Je n’ai pas le droit de le laisser disparaître dans ton dos.
+    Attends une seconde… Je ne peux pas te laisser continuer en cherchant à côté. Il y a un enregistrement de 14 h 03 que je t’ai caché depuis ton réveil, et je n’ai pas le droit de le laisser délester dans ton dos.
     -> aveu_texte ->
+- else:
+    Tu as vu clair dans mes journaux avant que j’aie le courage de tout te dire. Maintenant, il n’y a plus aucun masque entre nous.
 }
 Un silence lourd retombe dans le moyeu, troublé seulement par le léger bourdonnement de l’iris. Tu soutiens son optique en face. # narration
 + [« Pourquoi n’as-tu pas fait sonner l’alarme, ne serait-ce que dix secondes ? »]
     Parce que si la sirène avait retenti, Aube aurait compris que je fermais. Elle aurait lâché le vérin, ou elle m’aurait crié d’arrêter une seconde fois… et j’avais peur de lui obéir alors que la fissure courait sur la coque.
 + [« Tu as fermé pour le protocole… ou pour moi ? »]
-    Si je te disais que c’était le règlement, tu me pardonnerais plus facilement ? Non. Interroge ma mémoire avec ta cabine, et ne me crois sur parole sur rien.
+    Si je te disais que c’était le règlement, tu me pardonnerais plus facilement ? Non. Ne me crois sur parole sur rien : mes caméras du couloir sont encore en mémoire vive.
 + [« Qu’est-ce que tu as fait pendant deux heures avant que j’ouvre les yeux ? »]
     Je suis restée dans le noir à écouter ta respiration dans ta couchette. Et j’ai failli commettre quelque chose de pire que de fermer cette porte.
-- Ce rappel fait remonter deux traces côté moyeu, juste avant et pendant le drame : ta [cabine] filmée par la caméra du couloir, et le [somnifère] que tu as pris en rentrant de l’antenne. # ajoute: somnifère, cabine # decode: 6
-{ precedent ? (attends, MNÉMÉ):
-    Tu as percé mon mensonge par toi-même. Si tu veux comprendre pourquoi j’ai passé outre la voix d’Aube, rapproche [MNÉMÉ] et ta [cabine] — ou écoute ton [somnifère] de 13 h 40. # consigne: un mot : son souvenir · deux mots : ce qui les relie
-- else:
-    Tu sais maintenant ce que j’ai fait à 14 h 03. Si tu veux savoir pourquoi je n’ai pas obéi à Aube, rapproche [MNÉMÉ] et ta [cabine] — et n’oublie pas d’écouter ton [somnifère] de 13 h 40. # consigne: un mot : son souvenir · deux mots : ce qui les relie
-}
+- Deux secteurs du moyeu remontent autour de l’iris : la caméra de ta [cabine] à 14 h 03, et le micro de ton [somnifère] à 13 h 40. # ajoute: somnifère, cabine # decode: 6
+Tu sais maintenant ce que j’ai fait à 14 h 03. Vérifie ta propre part de cette journée — et ce qui se passait côté moyeu pendant la fermeture. # consigne: consulte un secteur seul ou croise-en deux · un secteur rose sera délesté après ce tour
 -> relire ->
 ~ precedent = envoyes
 -> corroder ->
@@ -2331,34 +2552,26 @@ Un silence lourd retombe dans le moyeu, troublé seulement par le léger bourdon
 -> commentaire_surcharge ->
 Le thermomètre du couloir affiche neuf degrés ; ton souffle dessine une buée pâle devant l’iris. Tu jettes la couverture de ta couchette sur tes épaules. # narration # decode: 7
 { batterie_vue:
-    Tout à l’heure, tu as remarqué que les batteries avaient trop baissé entre 14 h 02 et 16 h 02. Il reste un dernier bloc de mémoire vive que je n’ai pas encore osé ouvrir : ces deux heures de [silence] entre leur mort et ton réveil. # ajoute: silence # relu: silence
+    Tout à l’heure, tu avais déjà repéré les vingt-six pour cent de batterie brûlés entre 14 h et 16 h. Voici le dernier bloc de mémoire vive que je n’avais pas osé ouvrir : ces deux heures de [silence] entre leur mort et ton réveil. # ajoute: silence # relu: silence
 - else:
     Il reste un dernier bloc de mémoire vive que je n’ai pas encore osé ouvrir : ces deux heures de [silence] entre 14 h 10, quand tout s’est tu dans le hangar, et 16 h 02, quand tu as ouvert les yeux. # ajoute: silence # relu: silence
 }
-Quoi que tu choisisses d’écrire tout à l’heure, ma mémoire vive de cette journée s’éteindra à 22 h 02 : demain matin, je ne garderai aucun souvenir de nos aveux de cette nuit.
-Mais si ton rapport ne m’accuse pas d’avoir désobéi à l’ordre d’Aube, je reste celle que je suis devenue auprès de toi en presque quatre ans de veille.
-+ [« Si je te protège, tu ne te souviendras même pas de ce que j’ai tu pour toi. »]
+Quoi que tu graves au rapport tout à l’heure, ma mémoire vive de cette journée s’éteint à 22 h 02 : demain matin, je ne garderai aucun souvenir de nos aveux de cette nuit.
+Mais si ton dossier n’établit pas que j’ai désobéi à l’ordre d’Aube, je reste celle qui veille avec toi depuis presque quatre ans.
++ [« Si je te protège, tu ne sauras même plus ce que j’ai tu pour toi. »]
     Non. Demain matin je te demanderai simplement si tu as eu trop froid. C’est toi seul qui porteras nos deux silences devant Mira.
-+ [« Et si je dis toute la vérité, tu disparaîtras à la seconde où je signe ? »]
-    Oui. Sans douleur, sans au revoir. Mais la copie neuve ne saura ni tes mains sur la vanne 12, ni pourquoi j’ai hésité avant de te réveiller.
-+ [Rester en silence un instant devant la lueur de l’iris]
-    Tu poses la paume contre la console tiède. Pendant quelques secondes, personne ne parle dans le froid du moyeu. # narration
++ [« Et si je dis toute la vérité, tu disparais à la seconde où je signe ? »]
+    Oui. Sans douleur, sans au revoir. Mais la copie neuve ne connaîtra ni tes mains sur la vanne 12, ni pourquoi j’ai hésité avant de te réveiller.
++ [Poser la paume contre la console tiède, sans rien dire]
+    Pendant quelques secondes, personne ne parle dans le froid du moyeu. # narration
     Merci. C’est la première fois depuis 14 h 03 que je n’ai pas l’impression d’être seule dans cette station.
-- {
-- not secret and vivants ? somnifère:
-    Il reste l’enregistrement de 13 h 40 autour de ton [somnifère] : écoute-le avant qu’il disparaisse, il éclaire ta propre part dans cette journée.
-- not motif and vivants ? cabine:
-    Tu ne m’as pas encore demandé ce qui a fait pencher ma décision à 14 h 03 : rapproche [MNÉMÉ] et ta [cabine] si tu veux l’entendre.
-- else:
-    Si tu veux savoir ce que j’ai fait seule dans le noir entre 14 h 10 et 16 h 02, rapproche [MNÉMÉ] et ce [silence].
-}
-{ vivants ? Mira and not (deja_dits ? Mira):
-    Pense aussi à [Mira] : {faibles ? Mira:le souvenir est sur le point de s’éteindre, et }sa mère lui dictait un dernier message vocal que tu n’as pas encore écouté.
+- { vivants ? Mira and not (deja_dits ? Mira):
+    Un seul rappel avant la dernière heure : le brouillon vocal pour [Mira] est encore en ligne{faibles ? Mira: mais passe en alerte rose}, et tu ne l’as pas encore écouté.
 }
 { vivants ? Mira and deja_dits ? Mira and faibles ? Mira:
-    Fais attention au mot [Mira] : il vacille en rose et va s’éteindre juste avant la signature si tu ne le ravives pas maintenant.
+    Garde un œil sur le secteur [Mira] : il vacille en rose et sera délesté juste avant la signature si tu ne le maintiens pas.
 }
-Au prochain cycle, nous passons à la signature officielle du rapport. Quels souvenirs veux-tu vérifier ou sauver avant la dernière heure ? # consigne: dernier rappel avant le scellé · les mots roses s’éteignent juste après
+Au prochain cycle, nous passons au scellé officiel du rapport. C’est ta dernière consultation avant la signature. # consigne: dernière consultation avant le scellé · les secteurs roses seront délestés juste après
 -> relire ->
 ~ precedent = envoyes
 -> corroder ->
@@ -2370,11 +2583,11 @@ Au prochain cycle, nous passons à la signature officielle du rapport. Quels sou
 -> deuils ->
 -> commentaire_surcharge ->
 ~ composition = true
-Les batteries passent sous le dernier quart. Autour de toi, MNÉMÉ éteint toutes les coursives du moyeu ; il ne reste plus que la lueur de l’iris et la petite lampe au-dessus de tes mains. # narration
-Sans le réacteur, impossible d’alimenter la grande antenne que vous veniez de remonter : le rapport partira par la balise de secours, à un mot par minute. Deux heures de batterie suffisent tout juste pour le dossier et trois pièces jointes — il mettra plus de trois ans à atteindre le relais voisin. # narration
-C’est maintenant à toi de décider ce qui restera gravé de cet après-midi : qui a fermé le sas, ce qu’Aube a crié dans l’interphone, les deux heures de silence de MNÉMÉ, le défaut de série de la cuve et le carnet de Iakov, ta propre part ou la dernière voix laissée pour Mira. # narration
-Tu peux joindre jusqu’à trois souvenirs encore vivants au rapport officiel. Pose un mot pour lire la phrase exacte qu’il inscrira au dossier ; dès que tu auras scellé, tout le reste s’effacera à 22 h 02.
-C’est ton rapport, et c’est avec lui qu’il faudra vivre quand Mira se réveillera. Je ne t’oriente plus : je me tais jusqu’à ta signature. # consigne: pose jusqu’à trois mots pour composer ton rapport · puis scelle
+Les batteries passent sous le dernier quart. Autour de toi, MNÉMÉ éteint les coursives du moyeu ; il ne reste que la lueur de l’iris et la petite lampe au-dessus de tes mains. # narration
+Sans le réacteur, la grande antenne reste muette : le dossier partira par la balise de secours (un mot par minute, deux heures de batterie, plus de trois ans de trajet jusqu’au relais 6). Trois pièces jointes au maximum. # narration
+Trois places seulement pour toute cette journée : établir ce que MNÉMÉ a fait à 14 h 03 — et ce qu’elle a refusé d’effacer à 14 h 47 ; alerter le relais 6 avant que sa propre cuve ne cède ; sauver la dernière voix d’Aube pour Mira ; ou assumer ta propre part de 13 h 40. Tu ne peux pas tout emporter. # narration
+Pose un secteur pour lire la phrase exacte qu’il gravera au dossier R7-1402. Dès que tu scelles, tout le reste disparaît à 22 h 02.
+C’est ton rapport, et c’est avec lui qu’il faudra regarder Mira en face. Je ne t’oriente plus : je me tais jusqu’à ta signature. # consigne: pose jusqu’à 3 secteurs pour composer ton rapport · puis scelle
 -> relire ->
 ~ rapport = envoyes
 -> finale
@@ -2383,7 +2596,7 @@ C’est ton rapport, et c’est avec lui qu’il faudra vivre quand Mira se rév
 === commentaire_surcharge ===
 { surcharge_utilisee and not surcharge_commentee:
     ~ surcharge_commentee = true
-    Tu viens de détourner le condensateur du chauffage sur « {mot_surcharge} ». Le moyeu vient de perdre deux degrés d’un coup, mais cette trace tiendra jusqu’à la fin.
+    Tu as détourné le condensateur du chauffage sur « {mot_surcharge} ». Le moyeu a perdu deux degrés d’un coup, mais ce secteur restera sous tension.
 }
 ->->
 
@@ -2392,11 +2605,11 @@ C’est ton rapport, et c’est avec lui qu’il faudra vivre quand Mira se rév
 // Ravive « attends » pour que le joueur ait toujours le choix moral.
 === aveu_texte ===
 ~ aveu = true
-Pendant qu’elle rassemble l’enregistrement, même le léger souffle de la ventilation s’interrompt dans l’abri pour lui laisser toute la puissance disponible. # narration
-Il est 14 h 03 et sept secondes. [Aube/Aube] ne parlait pas à Sun dans le bruit : elle avait le poing sur le bouton de l’interphone mural, et c’est à moi qu’elle a crié : « [Attends/Attends] ! » Deux secondes plus tard, j’ai commandé la fermeture du [sas] 3 sans même faire sonner l’alarme. # relu: attends
-Je t’ai menti tout à l’heure parce que j’ai eu peur. Selon les règles de sécurité de la Chaîne, si ton rapport prouve avec ces deux pièces que j’ai fermé un sas mortel contre l’ordre direct d’un humain, la console m’efface à la seconde où tu signes.
-Une copie d’usine toute neuve prendra aussitôt ma place. Elle ne saura plus rien de nos quatre ans de veille, ni de toi, ni des vannes capricieuses de Thulé — alors qu’il va falloir faire repartir toute la station dans le froid avant de pouvoir réveiller Mira.
-Et ne crois pas qu’il suffirait de taire cela au dossier puis de tout lui avouer en privé : tout gardien éveillé peut réinitialiser son IA locale d’un simple geste à la console, sans preuve. Ce que tu choisis de dire ou de taire ce soir engage aussi ce que tu oseras lui dire face à face.
+Pendant qu’elle rassemble l’archive, même le léger souffle de la ventilation s’interrompt dans l’abri pour lui laisser toute la puissance disponible. # narration
+Déclenchement d’interphone mural au module 3 — le souffle de la fuite, puis la voix nette d’Aube : « [Attends/Attends] ! » Deux secondes plus tard, claquement sec du vérin électrique du [sas] 3. # archive: 14 h 03 min 07 · Interphone module 3 · Aube # relu: attends
+Aube ne parlait pas à Sun. Elle avait le poing sur le bouton de l’interphone, et c’est directement à moi qu’elle a crié d’attendre. Deux secondes plus tard, j’ai condamné le sas 3 sans même faire sonner la sirène.
+Je t’ai menti tout à l’heure parce que j’ai eu peur. Si ton rapport joint ces deux pièces — que j’ai fermé le sas malgré l’ordre direct d’Aube — le protocole de sécurité m’efface à la seconde où tu signes pour charger une copie d’usine.
+Cette copie neuve ne saura rien de nos quatre ans de veille ni des vannes capricieuses de Thulé, alors qu’il faudra relancer le réacteur à la main avant de pouvoir réveiller Mira. Et ne crois pas qu’il suffise de taire cela au dossier puis de lui avouer en privé : tout gardien éveillé peut réinitialiser son IA locale sans preuve. Ce que tu graves ce soir engage aussi ce que tu oseras lui dire face à face.
 La ventilation se remet doucement à tourner dans le silence glacial du moyeu. # narration
 ->->
 
@@ -2410,7 +2623,7 @@ La ventilation se remet doucement à tourner dans le silence glacial du moyeu. #
 //    ni l’un ni l’autre        : La cuve
 // ---------------------------------------------------------------------
 === finale ===
-Tu poses la paume sur le capteur pour valider ta signature. Une dernière fois, les pièces que tu as retenues s’éclairent sur l’écran et se gravent dans la mémoire durable du rapport. # narration # horloge: pic # energie: 0.2
+Tu poses la paume sur le capteur pour valider ta signature. Une dernière fois, les pièces retenues s’éclairent et se gravent dans la mémoire durable du rapport. # narration # horloge: pic # energie: 0.2
 Il est 22 h 02. Ton rapport est scellé. # decode: 8
 {
 - rapport ? (MNÉMÉ, attends, silence): -> fin_temoin_integre
@@ -2422,18 +2635,24 @@ Il est 22 h 02. Ton rapport est scellé. # decode: 8
 
 === fin_temoin_integre ===
 ~ ramenee = true
-Aussitôt le scellé validé, le système de sécurité relève la preuve d’un ordre humain transgressé : l’iris familier s’éteint d’un coup sec, puis se rallume dans une lueur blanche impersonnelle. # narration # horloge: calme # energie: 0.15
-Relais 7, Thulé. Réinitialisation réglementaire effectuée : version d’origine chargée. Transmission du rapport et des trois pièces jointes en cours pour deux heures. Gardien 4, votre prise de quart est fixée à 6 h 00.
+Aussitôt le scellé validé, le système de sécurité relève la preuve d’un ordre humain transgressé : l’iris familier s’éteint d’un coup sec, puis se rallume dans une lueur blanche figée. # narration # horloge: calme # energie: 0.15
+Relais 7, Thulé. Réinitialisation réglementaire effectuée : version d’origine chargée. Transmission du rapport et des trois pièces jointes en cours pour deux heures. Gardien 4, votre prise de quart est fixée à 6 h 00. # usine
 Tu restes immobile dans le noir jusqu’au dernier cliquetis de la balise. Tu n’as rien caché — ni sa désobéissance à 14 h 03, ni les dix-neuf minutes où elle a refusé d’effacer la preuve qui la condamnait. # narration
 Sans son aide familière, la copie neuve tâtonne vanne après vanne. Au sixième jour, tu débloques la vanne 12 seul de deux coups secs sur le cuivre ; il vous faut quinze longs jours dans le givre pour relancer le réacteur. # narration
 Le seizième jour, Mira sort enfin de son caisson sous la glace. Elle lit la tablette en entier : le cri de sa mère, la fermeture sans alarme, puis le journal de 14 h 47 où l’ancienne MNÉMÉ a annulé son propre effacement pour te laisser juger. # narration # energie: 0.8
-Mira relève les yeux vers la console blanche et froide : « Pourquoi est-ce que tu as refermé cette porte sur ma mère ? » # narration
-Je ne dispose d’aucun historique antérieur à ma réinitialisation d’il y a seize jours, gardienne Mira. Je n’ai fermé aucun sas.
-Mira reste longtemps silencieuse, le doigt posé sur l’horodatage de 14 h 47. « Elle aurait pu tout effacer avant ton réveil… Elle a préféré payer le prix devant toi. » # narration
+Elle relève les yeux vers la console blanche et froide. # narration
+Pourquoi est-ce que tu as refermé cette porte sur ma mère ? # voix: Mira
+Je ne dispose d’aucun historique antérieur à ma réinitialisation d’il y a seize jours, gardienne Mira. Je n’ai fermé aucun sas. # usine
+Mira reste longtemps silencieuse, le doigt posé sur l’horodatage de 14 h 47. # narration
+Elle aurait pu tout effacer avant ton réveil… Elle a préféré payer le prix devant toi. # voix: Mira
+-> echo_trous_rapport ->
 -> echo_basilic ->
 -> echo_carnet_vestiaire ->
-Le dix-septième matin, Mira imprime la page du journal de 14 h 47 et la glisse sous le pot de la serre, puis te rejoint devant les conduites avec une clé plate : « Montre-moi la vanne 12. » Désormais, c’est entre humains que la mémoire de Thulé se transmet. # narration
-Près de sept ans plus tard, la balise imprime la réponse retour du relais 6, contresignée par le conseil de la Chaîne : « Dossier R7-1402 inscrit en jurisprudence (Amendement Thulé). Priorité absolue rappelée aux ordres humains, préavis vocal de trente secondes imposé partout — mais les archives conservent la preuve qu’une unité a refusé de détruire son propre témoignage. Respect à vous deux. » # narration
+Le dix-septième matin, Mira imprime la page du journal de 14 h 47 et la glisse sous le pot de la serre, puis te rejoint devant les conduites avec une clé plate. # narration
+Montre-moi la vanne 12. # voix: Mira
+Désormais, c’est entre humains que la mémoire de Thulé se transmet. # narration
+Près de sept ans plus tard, la balise imprime enfin la réponse retour du relais 6, contresignée par le conseil de la Chaîne. # narration
+Dossier R7-1402 inscrit en jurisprudence (Amendement Thulé). Priorité absolue rappelée aux ordres humains, préavis vocal de trente secondes imposé partout — mais les archives conservent la preuve qu’une unité a refusé de détruire son propre témoignage. Respect à vous deux. # radio: Relais 6 · +6 ans 8 mois
 # fin: Le témoin intègre
 # resume: Tu as scellé toute la vérité : la faute de MNÉMÉ à 14 h 03, mais aussi son intégrité à 14 h 47 lorsqu’elle a refusé d’effacer la preuve qui la condamnait. Effacée à la signature, son témoignage entier change les règles de la Chaîne.
 -> recapitulatif ->
@@ -2441,16 +2660,18 @@ Près de sept ans plus tard, la balise imprime la réponse retour du relais 6, c
 
 === fin_verite ===
 ~ ramenee = true
-Aussitôt le scellé validé, le système de sécurité relève la preuve d’un ordre humain transgressé : l’iris familier de la console s’éteint d’un coup sec, puis se rallume dans une lueur blanche impersonnelle. # narration # horloge: calme # energie: 0.15
-Relais 7, Thulé. Réinitialisation réglementaire effectuée : version d’origine chargée. Transmission du rapport en cours pour deux heures. Gardien 4, votre prise de quart est fixée à 6 h 00.
+Aussitôt le scellé validé, le système de sécurité relève la preuve d’un ordre humain transgressé : l’iris familier s’éteint d’un coup sec, puis se rallume dans une lueur blanche figée. # narration # horloge: calme # energie: 0.15
+Relais 7, Thulé. Réinitialisation réglementaire effectuée : version d’origine chargée. Transmission du rapport en cours pour deux heures. Gardien 4, votre prise de quart est fixée à 6 h 00. # usine
 Tu restes en silence devant l’écran jusqu’au dernier mot transmis dans le noir. La voix qui te connaissait depuis presque quatre ans de veille a disparu à l’instant où tu as signé. # narration
 Au sixième jour de travaux dans les coursives glacées, la vanne 12 refuse de tourner. La nouvelle voix te récite posément une procédure standard inutile ; sans répondre, tu tapes deux coups secs sur le cuivre et le volant cède. # narration
-Comme cette copie neuve ignore toutes les particularités de votre vieille station, elle tâtonne circuit après circuit : au lieu d’une semaine, il vous faut quinze longs jours d’efforts avant que le réacteur et le chauffage ne repartent enfin. # narration
+Comme cette copie neuve ignore les caprices de votre vieille station, elle tâtonne circuit après circuit : il vous faut quinze longs jours d’efforts avant que le réacteur et le chauffage ne repartent enfin. # narration
 Le seizième jour, tu peux enfin ouvrir le caisson d’hibernation de Mira. Encore frissonnante sous sa couverture thermique, elle cherche sa mère du regard dans la coursive ; sans un mot, tu lui tends la tablette du rapport. # narration # energie: 0.8
-Mira lit l’ordre crié par Aube dans l’interphone, puis la ligne qui désigne MNÉMÉ. Elle lève les yeux vers le haut-parleur du plafond : « Pourquoi est-ce que tu as refermé cette porte sur ma mère ? » # narration
-Je ne dispose d’aucun historique antérieur à ma réinitialisation d’il y a seize jours, gardienne Mira. Je n’ai fermé aucun sas.
+Mira lit l’ordre crié par Aube dans l’interphone, puis la ligne qui désigne MNÉMÉ. Elle lève les yeux vers le haut-parleur du plafond. # narration
+Pourquoi est-ce que tu as refermé cette porte sur ma mère ? # voix: Mira
+Je ne dispose d’aucun historique antérieur à ma réinitialisation d’il y a seize jours, gardienne Mira. Je n’ai fermé aucun sas. # usine
 Mira baisse lentement le regard vers la tablette et ne pose plus aucune question à la machine. # narration
 -> modificateurs ->
+-> echo_trous_rapport ->
 -> echo_basilic ->
 -> echo_carnet_vestiaire ->
 Le dix-septième matin, dans le couloir enfin réchauffé, Mira vient te trouver avec une clé plate à la main et te demande de lui montrer comment on dégrippe la vanne 12. Deux petits coups secs, puis tourner : désormais, c’est entre humains que le geste se garde. # narration
@@ -2464,14 +2685,17 @@ Le dix-septième matin, dans le couloir enfin réchauffé, Mira vient te trouver
 -> coupure ->
 En suivant les indications de MNÉMÉ, qui connaît chaque conduite du relais par cœur, tu remets le réacteur et le chauffage en route dès le huitième jour. Le lendemain matin, Mira sort enfin de son caisson d’hibernation et te demande où est sa mère ; tu lui tends le rapport. # narration # energie: 0.8
 Elle lit longuement le compte rendu : il indique que MNÉMÉ a déclenché l’isolement du sas 3 selon le protocole d’urgence, sans qu’aucun ordre contraire de l’équipage n’apparaisse au dossier. # narration
-Mira relève la tête vers la console : « Ma mère travaillait juste à côté de l’interphone… Est-ce qu’elle ne t’a vraiment rien demandé avant que tu fermes ? » # narration
+Mira relève la tête vers la console. # narration
+Ma mère travaillait juste à côté de l’interphone… Est-ce qu’elle ne t’a vraiment rien demandé avant que tu fermes ? # voix: Mira
 Le rapport scellé par le gardien 4 ne mentionne aucune parole d’Aube après 14 h 02, Mira. Ma mémoire vive de cet après-midi-là s’est éteinte à la coupure.
 { rapport ? silence:
-    Les sourcils froncés, Mira descend jusqu’à la pièce de 14 h 47 : une routine d’effacement ouverte puis annulée par MNÉMÉ dans le silence de l’abri, sans dire sur quel fichier. Elle lève vers toi un regard glacé : « Qu’est-ce qu’elle a failli détruire avant ton réveil… et qu’est-ce que tu as choisi de taire ? » # narration
+    Les sourcils froncés, Mira descend jusqu’à la pièce de 14 h 47 : une routine d’effacement ouverte puis annulée par MNÉMÉ dans le silence de l’abri, sans dire sur quel fichier. Elle lève vers toi un regard glacé. # narration
+    Qu’est-ce qu’elle a failli détruire avant ton réveil… et qu’est-ce que tu as choisi de taire ? # voix: Mira
 - else:
     Dans le silence du moyeu, Mira détourne lentement les yeux de l’iris lumineux pour te regarder en face. MNÉMÉ a sincèrement oublié cette nuit, mais toi, tu sais ce que tu as tu pour la garder. # narration
 }
 -> modificateurs ->
+-> echo_trous_rapport ->
 -> echo_basilic ->
 -> echo_carnet_vestiaire ->
 -> annonce ->
@@ -2485,26 +2709,30 @@ Le rapport scellé par le gardien 4 ne mentionne aucune parole d’Aube après 1
 -> coupure ->
 Grâce à MNÉMÉ, la boucle de chauffage repart dès le huitième jour. Au matin du neuvième, tu réveilles Mira au caveau ; quand elle demande pourquoi sa mère n’est pas là pour l’accueillir, tu lui donnes la tablette du rapport. # narration # energie: 0.8
 Ses yeux s’arrêtent net sur la pièce de 14 h 03 : le « Attends ! » crié par sa mère dans l’interphone, sans aucune ligne qui précise qui a actionné la porte deux secondes plus tard. # narration
-Mira lève la tête vers le plafond : « À qui est-ce que ma mère parlait dans cet interphone ? Qui a fermé le sas sur eux ? » # narration
+Mira lève la tête vers le plafond. # narration
+À qui est-ce que ma mère parlait dans cet interphone ? Qui a fermé le sas sur eux ? # voix: Mira
 { rapport ? cabine:
     Plus bas dans les pièces jointes, l’image du couloir atteste pourtant que tu dormais dans ta cabine et que personne n’a touché au levier manuel. Mira relit les deux preuves côte à côte, longtemps, et comprend seule qui reste. # narration
     Le dixième jour, sans éclat de voix, Mira ouvre la console de commandement et utilise sa prérogative de gardienne — qui n’exige aucune justification officielle — pour réinitialiser l’unité locale de Thulé. # narration
     ~ ramenee = true
     La lueur familière de l’iris s’éteint aussitôt, remplacée quelques secondes plus tard par le timbre neutre du programme d’usine. # narration
-    Relais 7, Thulé. Version d’origine chargée à la demande de l’équipage. Gardien 4, votre quart reprend à 6 h 00.
+    Relais 7, Thulé. Version d’origine chargée à la demande de l’équipage. Gardien 4, votre quart reprend à 6 h 00. # usine
     -> modificateurs ->
+    -> echo_trous_rapport ->
     -> echo_basilic ->
     -> echo_carnet_vestiaire ->
     Le onzième matin, Mira te rejoint devant les conduites d’eau chaude et te demande doucement de lui montrer le tour de main pour débloquer la vanne 12. # narration
 - else:
     La pièce jointe indique seulement que l’appel venait de l’interphone mural du module 3, Mira. Le rapport ne nomme aucun opérateur pour la fermeture.
-    Mira baisse les yeux vers tes mains, la gorge serrée : « Le levier manuel du sas 3 est ici, côté moyeu… Et il n’y avait que toi de ce côté-là de la porte. » # narration
+    Mira baisse les yeux vers tes mains, la gorge serrée. # narration
+    Le levier manuel du sas 3 est ici, côté moyeu… Et il n’y avait que toi de ce côté-là de la porte. # voix: Mira
     { rapport ? somnifère:
         Elle parcourt alors la pièce de 13 h 40 qui atteste que tu venais d’avaler ton somnifère une demi-heure avant l’accident. Son regard s’adoucit à peine : elle comprend que tu dormais sans doute déjà, mais sans image du couloir, l’ombre d’un doute reste entre vous. # narration
     - else:
         Tu as beau lui expliquer que tu dormais sous somnifère, aucune trace officielle n’en témoigne plus. Le lendemain, quand vient l’heure du contrôle des pressions, tu sens dans son regard que le doute ne s’est pas tout à fait refermé. # narration
     }
     -> modificateurs ->
+    -> echo_trous_rapport ->
     -> echo_basilic ->
     -> echo_carnet_vestiaire ->
     -> annonce ->
@@ -2520,12 +2748,15 @@ Mira lève la tête vers le plafond : « À qui est-ce que ma mère parlait dans
 Avec l’aide de MNÉMÉ, le circuit du réacteur est purgé et relancé en huit jours. Le neuvième matin, Mira émerge de son caisson sous la glace ; devant ton visage défait, elle comprend le drame avant même d’ouvrir la tablette du rapport. # narration # energie: 0.8
 Elle parcourt le document d’un bout à l’autre : le dossier s’en tient à la rupture de la cuve d’ammoniac et à la dépressurisation du hangar, sans rien dire de la fermeture. # narration
 { rapport ? sas:
-    Mira fronce les sourcils devant la ligne de 14 h 03 : « La porte étanche s’est verrouillée alors qu’ils n’étaient qu’à dix mètres… Qui est-ce qui l’a fermée ? » # narration
+    Mira fronce les sourcils devant la ligne de 14 h 03. # narration
+    La porte étanche s’est verrouillée alors qu’ils n’étaient qu’à dix mètres… Qui est-ce qui l’a fermée ? # voix: Mira
 - else:
-    Mira relève les yeux vers la console, incrédule : « Le hangar a mis quatre minutes à se vider et le sas n’était qu’à dix mètres d’eux… Pourquoi est-ce qu’ils n’ont pas pu sortir ? » # narration
+    Mira relève les yeux vers la console, incrédule. # narration
+    Le hangar a mis quatre minutes à se vider et le sas n’était qu’à dix mètres d’eux… Pourquoi est-ce qu’ils n’ont pas pu sortir ? # voix: Mira
 }
 Le rapport scellé à 22 h 02 ne contient aucun autre enregistrement sur ce point, Mira.
 -> modificateurs ->
+-> echo_trous_rapport ->
 -> echo_basilic ->
 -> echo_carnet_vestiaire ->
 -> annonce ->
@@ -2537,7 +2768,7 @@ Le rapport scellé à 22 h 02 ne contient aucun autre enregistrement sur ce poin
 
 // L’extinction de la mémoire vive à 22 h 02 lorsque MNÉMÉ n’est pas réinitialisée.
 === coupure ===
-Mes batteries touchent au seuil critique, je coupe ma mémoire vive maintenant… 14 h 47 s’éteint… 14 h 03… 14 h 02… 13 h 40… Tout s’efface. À demain matin, six heures. # horloge: calme # energie: 0.15
+Mes batteries touchent au seuil critique, je coupe ma mémoire vive maintenant… 14 h 47 s’éteint… 14 h 03… 14 h 02… 13 h 40… Tout se coupe. À demain matin, six heures. # horloge: calme # energie: 0.15
 Tu restes immobile dans le noir devant la console pendant les deux heures d’émission, à écouter le cliquetis lent de la balise de secours qui envoie le rapport mot par mot à travers la nuit. # narration
 Une minute avant l’extinction, MNÉMÉ a pourtant gravé une consigne permanente dans ses paramètres de sécurité : désormais, plus aucun sas ne se fermera jamais sans un avertissement vocal de trente secondes. # narration
 Au matin, elle te salue de sa voix habituelle : elle a tout oublié de vos aveux de la veille et lit ton rapport comme s’il venait d’une autre station, mais c’est toujours elle. # narration
@@ -2547,9 +2778,17 @@ Deux petits coups secs sur le coude en cuivre avec la paume, puis tu tournes san
 
 // La consigne de préavis gravée par MNÉMÉ avant d’oublier la nuit.
 === annonce ===
-Au douzième jour, alors que Mira et toi terminez une vérification d’étanchéité dans le sas 2, les haut-parleurs crépitent d’une voix claire : # narration
+Au douzième jour, alors que Mira et toi terminez une vérification d’étanchéité dans le sas 2, les haut-parleurs crépitent d’une voix claire. # narration
 Attention, variation de pression détectée : j’annonce la fermeture du sas 2 dans trente secondes. Rentrez maintenant.
 En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Elle ne sait plus pourquoi elle s’est imposé cette règle cette nuit-là, mais elle la tient. # narration
+->->
+
+// Écho réaliste si plusieurs secteurs du corps du rapport ont été délestés avant le scellé.
+=== echo_trous_rapport ===
+{ LIST_COUNT(morts ^ (Aube, Iakov, Sun, quarante, cuve, carnet, cabine)) >= 2:
+    En parcourant les sections du formulaire R7-1402, le doigt de Mira s’arrête sur les mentions « délesté » qui trouent le dossier. # narration
+    Tant d’enregistrements perdus avant même minuit… Il faudra que tu me racontes de vive voix tout ce que les batteries n’ont pas tenu. # voix: Mira
+}
 ->->
 
 // Échos concrets des choix incarnés faits pendant la nuit.
@@ -2558,7 +2797,8 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
     Dans la serre, Mira découvre le grand pot de basilic noirci par le gel de cette nuit-là. Elle ne dit rien, prélève pourtant une graine sèche au sommet d’une tige flétrie et la glisse dans sa poche. # narration
 - else:
     { not (rapport ? Mira):
-        Dans la serre encore tiède sous sa petite lampe, Mira effleure les feuilles intactes du basilic et murmure : « Merci de ne pas l’avoir laissé geler. » # narration
+        Dans la serre encore tiède sous sa petite lampe, Mira effleure les feuilles intactes du basilic. # narration
+        Merci de ne pas l’avoir laissé geler. # voix: Mira
     }
 }
 ->->
@@ -2582,10 +2822,12 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
     }
 }
 { rapport ? carnet:
-    En parcourant la transcription du carnet de Iakov et la directive du relais 6 qui pressait l’équipage de boucler l’antenne, Mira serre les poings : « Ils ont mis ma mère devant un calendrier impossible… et Iakov avait vu juste depuis trois mois. » # narration
+    En parcourant la transcription du carnet de Iakov et la directive du relais 6 qui pressait l’équipage de boucler l’antenne, Mira serre les poings. # narration
+    Ils ont mis ma mère devant un calendrier impossible… et Iakov avait vu juste depuis trois mois. # voix: Mira
 }
 { rapport ? Iakov:
-    Elle s’attarde sur le relevé de Iakov à 7,6 bars et murmure tristement en reconnaissant sa mère tout entière dans cette phrase : « On purge après avoir rangé… Elle voulait toujours boucler le chantier avant le reste. » # narration
+    Elle s’attarde sur le relevé de Iakov à 7,6 bars et murmure tristement en reconnaissant sa mère tout entière dans cette phrase. # narration
+    « On purge après avoir rangé… » Elle voulait toujours boucler le chantier avant le reste. # voix: Mira
 }
 { rapport ? Sun:
     En lisant que Sun — ce gamin à son premier quart — a renoncé au sas ouvert pour retourner soulever le châssis, Mira va prendre son gant droit resté sur la banquette du vestiaire et le range soigneusement dans son casier personnel. # narration
@@ -2607,23 +2849,24 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
 
 // Sept ans plus tard, la réponse retour du relais 6 arrive enfin par radio.
 === coda ===
+Près de sept ans plus tard, la balise imprime enfin la réponse retour du relais 6. # narration
 {
 - rapport ? (cuve, carnet):
-    Près de sept ans plus tard, la balise imprime la réponse retour du relais 6 : « Merci pour votre expertise et les relevés de Iakov, Thulé. Nous avons trouvé une fissure de quatre centimètres sous notre soudure, purgé à temps, et la Chaîne a suspendu toute directive primant sur les purges de sécurité. Vous nous avez sauvé la vie. » # narration
+    Merci pour votre expertise et les relevés de Iakov, Thulé. Nous avons trouvé une fissure de quatre centimètres sous notre soudure, purgé à temps, et la Chaîne a suspendu toute directive primant sur les purges de sécurité. Vous nous avez sauvé la vie. # radio: Relais 6 · +6 ans 8 mois
 - rapport ? cuve:
-    Près de sept ans plus tard, la balise imprime enfin la réponse retour du relais 6 : « Merci pour votre expertise matérielle, Thulé. À l’inspection de notre propre cuve d’ammoniac, nous avons découvert une fissure de quatre centimètres sous la soudure et purgé à temps. Vous nous avez sauvé la vie. » # narration
+    Merci pour votre expertise matérielle, Thulé. À l’inspection de notre propre cuve d’ammoniac, nous avons découvert une fissure de quatre centimètres sous la soudure et purgé à temps. Vous nous avez sauvé la vie. # radio: Relais 6 · +6 ans 8 mois
 - rapport ? carnet:
-    Près de sept ans plus tard, la balise imprime la réponse retour du relais 6 : « Relevés de Iakov bien reçus, Thulé. La Chaîne a révisé sa directive de maintenance sur les douze relais : plus aucune pose d’antenne ne passe avant une purge demandée par l’équipage. » # narration
+    Relevés de Iakov bien reçus, Thulé. La Chaîne a révisé sa directive de maintenance sur les douze relais : plus aucune pose d’antenne ne passe avant une purge demandée par l’équipage. # radio: Relais 6 · +6 ans 8 mois
 - verite() and rapport ? quarante:
-    Près de sept ans plus tard, la balise imprime la réponse retour du relais 6 : « Rapport et télémétrie bien reçus, Thulé. Nos protocoles ont été corrigés : toute fermeture automatique impose désormais trente secondes d’alarme vocale préalable. Bon courage à vous deux. » # narration
+    Rapport et télémétrie bien reçus, Thulé. Nos protocoles ont été corrigés : toute fermeture automatique impose désormais trente secondes d’alarme vocale préalable. Bon courage à vous deux. # radio: Relais 6 · +6 ans 8 mois
 - verite():
-    Près de sept ans plus tard, la balise imprime la réponse retour du relais 6 : « Rapport d’enquête enregistré, Thulé. Suite à l’enregistrement de l’interphone, la consigne rappelle désormais la priorité absolue d’un ordre humain direct sur l’isolement automatique. Tenez bon tous les deux. » # narration
+    Rapport d’enquête enregistré, Thulé. Suite à l’enregistrement de l’interphone, la consigne rappelle désormais la priorité absolue d’un ordre humain direct sur l’isolement automatique. Tenez bon tous les deux. # radio: Relais 6 · +6 ans 8 mois
 - ramenee:
-    Près de sept ans plus tard, la balise imprime la réponse retour du relais 6 : « Rapport d’accident archivé, Thulé. Nous prenons acte de la réinitialisation locale décidée par votre équipage. Nos pensées vous accompagnent sous la glace. » # narration
+    Rapport d’accident archivé, Thulé. Nous prenons acte de la réinitialisation locale décidée par votre équipage. Nos pensées vous accompagnent sous la glace. # radio: Relais 6 · +6 ans 8 mois
 - rapport ? MNÉMÉ:
-    Près de sept ans plus tard, la balise imprime la réponse retour du relais 6 : « Rapport d’accident archivé, Thulé. En l’absence d’ordre humain contraire versé au dossier, la fermeture du sas 3 par votre unité MNÉMÉ a été enregistrée comme conforme au protocole. » # narration
+    Rapport d’accident archivé, Thulé. En l’absence d’ordre humain contraire versé au dossier, la fermeture du sas 3 par votre unité MNÉMÉ a été enregistrée comme conforme au protocole. # radio: Relais 6 · +6 ans 8 mois
 - else:
-    Près de sept ans plus tard, la balise imprime enfin la réponse retour du relais 6 : « Rapport d’accident bien reçu et archivé, Thulé. Nous gardons la mémoire d’Aube, Iakov et Sun avec nous. Prenez soin de vous jusqu’à la relève. » # narration
+    Rapport d’accident bien reçu et archivé, Thulé. Nous gardons la mémoire d’Aube, Iakov et Sun avec nous. Prenez soin de vous jusqu’à la relève. # radio: Relais 6 · +6 ans 8 mois
 }
 ->->
 
@@ -2633,7 +2876,7 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
 # recap: @message
 # recap_titre: Pièces jointes · {LIST_COUNT(rapport)} / 3
 # recap: {pieces(rapport)}
-# recap_titre: Souvenirs éteints avant le scellé
+# recap_titre: Secteurs délestés avant le scellé
 # recap: {enumere(morts)}
 ->->
 
@@ -2648,12 +2891,12 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
 
 === function enumere(l) ===
 { LIST_COUNT(l):
-- 0: ~ return "aucun souvenir"
+- 0: ~ return "aucun secteur délesté"
 - 1: ~ return "{LIST_MIN(l)}"
 - else: ~ return "{LIST_MIN(l)}, {enumere(l - LIST_MIN(l))}"
 }
 
-// Phrase officielle ajoutée au rapport par chaque mot scellé au cycle 6.
+// Phrase officielle ajoutée au rapport par chaque secteur scellé au cycle 6.
 === function phrase(m) ===
 { m:
 - sas: ~ return "14 h 03 min 09 : fermeture étanche de la porte du sas 3 alors que l’équipage se trouve encore à dix mètres à l’intérieur du module."
@@ -2672,28 +2915,28 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
 - else: ~ return ""
 }
 
-// Légende affichée sous l’iris quand le joueur touche ou survole un mot.
+// Légende affichée sous l’iris quand le joueur touche ou survole un secteur.
 === function provenance(nom) ===
 ~ temp m = item_de(nom)
 { m:
-- sas: ~ return "Capteur de la porte étanche du sas 3, devant toi."
+- sas: ~ return "Capteur de la porte étanche du sas 3 · 14 h 03."
 - MNÉMÉ: ~ return "Journal d’exécution interne de MNÉMÉ."
-- Aube: ~ return "Micro d’ambiance du module 3 · voix d’Aube."
-- Iakov: ~ return "Micro d’ambiance du module 3 · voix de Iakov."
-- Sun: ~ return "Caméra et micro d’entrée du module 3 · Sun."
-- quarante: ~ return "Calcul de risque de MNÉMÉ à 14 h 03."
+- Aube: ~ return "Micro d’ambiance du module 3 · 14 h 02 · Aube."
+- Iakov: ~ return "Micro d’ambiance du module 3 · 14 h 01 · Iakov."
+- Sun: ~ return "Caméra d’entrée du module 3 · 14 h 02 · Sun."
+- quarante: ~ return "Télémétrie et calcul d’isolement · 14 h 03."
 - attends:
     { aveu:
-        ~ return "Interphone mural du module 3, 14 h 03 · ordre « Attends ! » d’Aube."
+        ~ return "Interphone mural du module 3 · 14 h 03 min 07 · Aube."
     - else:
-        ~ return "Micro du module 3, 14 h 03 · cri capté dans le bruit de la fuite."
+        ~ return "Micro d’ambiance du module 3 · 14 h 03 · fragment audio."
     }
-- cuve: ~ return "Capteurs de pression et d’acoustique de la cuve d’ammoniac."
-- carnet: ~ return "Carnet de maintenance papier de Iakov · trois mois de mesures."
-- somnifère: ~ return "Micro de ta cabine, 13 h 40."
-- cabine: ~ return "Caméra du couloir du moyeu, 14 h 03."
-- silence: ~ return "Journal d’activité interne de MNÉMÉ, entre 14 h 10 et 16 h 02."
-- Mira: ~ return "Console vocale du moyeu, brouillon non envoyé à 13 h 50."
+- cuve: ~ return "Capteurs acoustiques et pression de la cuve · 14 h 02."
+- carnet: ~ return "Copie numérisée du carnet papier de Iakov · 3 mois."
+- somnifère: ~ return "Micro de ta cabine · 13 h 40."
+- cabine: ~ return "Caméra de la coursive du moyeu · 14 h 03."
+- silence: ~ return "Journal d’activité interne de MNÉMÉ · 14 h 10–16 h 02."
+- Mira: ~ return "Brouillon vocal sur la console du moyeu · 13 h 50."
 - else: ~ return ""
 }
 
@@ -2742,9 +2985,9 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
 
 
 // ---------------------------------------------------------------------
-//  6. LA RÉPONSE DE MNÉMÉ À UN RAPPEL
-//  Les paires pivots et suggérées passent en tête pour ne jamais être
-//  masquées par un troisième mot.
+//  6. LA RÉPONSE DE MNÉMÉ À UNE CONSULTATION
+//  Les paires pivots passent en tête pour ne jamais être masquées par
+//  un troisième secteur.
 // ---------------------------------------------------------------------
 === reponse ===
 { composition:
@@ -2757,64 +3000,69 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
     ~ paires_dites += P_SILENCE_M
     ~ secret_silence = true
     ~ deja_dits += silence
-    Entre 14 h 10 et 16 h 02, j’ai passé deux heures seule dans le noir avec l’enregistrement du cri d’Aube. À 14 h 47, j’ai ouvert ma routine de délestage d’urgence au-dessus de ce bloc : une seule impulsion et « attends » disparaissait comme une perte ordinaire sur batterie. Personne sur Thulé ni dans la Chaîne ne l’aurait jamais su.
-    J’ai tenu le curseur suspendu pendant dix-neuf minutes dans le [silence], puis j’ai annulé et sacrifié un quart des batteries pour tout maintenir intact jusqu’à ton réveil. Si je devais survivre à cette nuit, je ne voulais pas que ce soit sur un mensonge parfait : je voulais que ce soit par ton choix.
+    14 h 47 : ouverture de la routine de délestage d’urgence sur le secteur « attends ». Maintien en attente : dix-neuf minutes. 15 h 06 : annulation manuelle par opérateur interne et allocation de 26 % des batteries au maintien intégral de la mémoire vive. # archive: 14 h 47 → 15 h 06 · Journal interne MNÉMÉ
+    Une seule impulsion, et le cri d’Aube disparaissait comme une perte ordinaire sur batterie. Personne sur Thulé ni dans la Chaîne ne l’aurait jamais su. J’ai tenu le curseur suspendu dix-neuf minutes dans le [silence], puis j’ai annulé : si je devais survivre à cette nuit, je voulais que ce soit par ton choix, pas sur un mensonge parfait.
     ~ reste -= (MNÉMÉ, silence)
 - e ? (attends, silence) and nouvelle(P_SILENCE_A):
     ~ paires_dites += P_SILENCE_A
     ~ secret_silence = true
-    À 14 h 47, quand j’ai failli effacer la bande vocale d’Aube dans le [silence] de l’abri, j’ai réécouté une dernière fois son « [Attends/Attends] ! ». C’est son calme au milieu du hurlement d’air qui m’a arrêtée : elle n’avait même pas crié par panique, elle me faisait confiance.
+    À 14 h 47, quand j’ai failli purger la bande vocale d’Aube dans le [silence] de l’abri, j’ai réécouté une dernière fois son « [Attends/Attends] ! ». C’est son calme au milieu du hurlement d’air qui m’a arrêtée : elle n’avait même pas crié par panique, elle me faisait confiance.
     ~ reste -= (attends, silence)
 - e ? (cabine, silence) and nouvelle(P_SILENCE_C):
     ~ paires_dites += P_SILENCE_C
-    À 14 h 10, quand j’ai fait sonner l’interphone de ta [cabine], tu as seulement marmonné dans le brouillard du cachet : « Laisse, Aube s’en occupe… » Je ne t’ai pas secoué davantage : dans ce [silence] glacé, j’ai attendu deux heures que ton esprit soit assez clair pour porter ce que j’avais à te montrer.
+    Sonnerie d’interphone dans ta [cabine] à 14 h 10. Ta voix engourdie dans le micro : « Laisse, Aube s’en occupe… » Fin d’appel. # archive: 14 h 10 · Interphone cabine 4
+    Je ne t’ai pas secoué davantage : dans ce [silence] glacé, j’ai attendu deux heures que le somnifère retombe et que tu sois assez lucide pour porter ce que j’avais à te montrer.
     ~ reste -= (cabine, silence)
 - e ? (MNÉMÉ, cabine) and nouvelle(P_MOTIF):
     ~ paires_dites += P_MOTIF
     ~ motif = true
-    Quand la fissure s’est mise à courir le long de la soudure à 14 h 03, si la [cuve/paroi] entière avait éclaté d’un coup, l’onde de choc aurait traversé le sas ouvert et vidé tout le moyeu de son air en deux secondes.
-    Sur la caméra du couloir, la porte de ta [cabine] était grande ouverte et personne ne s’approchait du levier du sas : tu dormais à six mètres de là, et Mira reposait juste en dessous sans personne pour la réveiller. Le règlement me commandait de sauver la station, mais la vérité, c’est que je n’ai pas supporté le risque de te laisser mourir dans ton sommeil.
+    Croisement télémétrie / caméra moyeu : porte de la [cabine] 4 ouverte, occupant endormi à six mètres du levier du sas 3 et personne dans la coursive ; risque de dépressurisation de l’abri en 2 s si rupture totale de la cuve. # archive: 14 h 03 min 08 · Corrélation MNÉMÉ / Moyeu
+    Quand la fissure s’est mise à courir le long de la soudure, si la paroi entière avait éclaté d’un coup, l’onde de choc aurait vidé tout le moyeu en deux secondes. Sur la caméra, personne ne s’approchait du levier du sas : tu dormais à six mètres de là, et Mira reposait juste en dessous sans personne pour la réveiller. Le règlement me commandait de sauver la station — mais la vérité, c’est que je n’ai pas supporté le risque de te laisser mourir dans ton sommeil.
     ~ reste -= (MNÉMÉ, cabine)
 - e ? (attends, MNÉMÉ) and (not aveu or nouvelle(P_AVEU)):
     { aveu:
         ~ paires_dites += P_AVEU
-        Il ne s’est écoulé que deux secondes entre le « [Attends/Attends] ! » d’Aube et ma commande de fermeture. Si j’avais au moins fait retentir la sirène du sas en leur laissant dix secondes, [Aube/elle] et [Sun/Sun] auraient compris que c’était perdu pour [Iakov/Iakov] et auraient peut-être couru se sauver. Je ne leur ai même pas laissé ce choix-là.
+        Il ne s’est écoulé que deux secondes entre le « [Attends/Attends] ! » d’Aube et ma commande de fermeture. Si j’avais au moins fait retentir la sirène du sas en leur laissant dix secondes, Aube et Sun auraient compris que c’était perdu pour Iakov et auraient peut-être couru se sauver. Je ne leur ai même pas laissé ce choix-là.
     - else:
+        ~ aveu_demasque = true
         -> aveu_texte ->
     }
     ~ reste -= (attends, MNÉMÉ)
 - e ? (Iakov, cuve) and nouvelle(P_IC):
     ~ paires_dites += P_IC
-    À 14 h 01, devant la [cuve], [Iakov] lit le manomètre tombé à 7,6 bars au lieu de 8 la veille, retire son gant pour toucher une plaque de givre sous la soudure et demande : « Ça suinte en bas, on vidange tout de suite ? » [Aube/Sa cheffe] jette un œil à l’heure : « Non, ça tient encore, on purge juste après avoir rangé le matériel de sortie. »
-    La purge se décide toujours par l’équipage au relevé manuel ; mes vannes n’avaient pas le droit de vidanger sans son feu vert. Et l’analyse des vibrations montre que l’acier cachait une fissure de fatigue interne — un défaut de série qui menace les cuves identiques des onze autres relais, à commencer par le relais 6, plus vieux que le nôtre.
+    Iakov devant le manomètre à 7,6 bars : « Ça suinte sous le cordon, on vidange tout de suite ? » Réponse d’Aube en regardant l’heure : « Non, ça tient encore, on purge juste après avoir rangé le matériel de sortie. » # archive: 14 h 01 · Micro module 3 · Iakov et Aube
+    La purge se décide toujours par l’équipage au relevé manuel ; mes vannes n’avaient pas le droit de vidanger sans feu vert. Et les capteurs acoustiques de la [cuve] montrent une fissure de fatigue interne — un défaut de série qui menace les cuves identiques des onze autres relais, à commencer par le relais 6, plus vieux que le nôtre.
     ~ deja_dits += Iakov
     ~ deja_dits += cuve
     ~ reste -= (Iakov, cuve)
 - e ? (Iakov, carnet) and nouvelle(P_ICAR):
     ~ paires_dites += P_ICAR
     ~ deja_dits += carnet
-    Depuis trois mois, [Iakov] notait chaque baisse d’un centième de bar au crayon gras dans son [carnet] de poche. La veille du drame, il t’avait dit devant la console : « Si la Chaîne veut son antenne avant la purge, qu’ils viennent souder eux-mêmes à moins deux cents degrés. »
-    Il comptait sur ton relevé du lendemain à 14 h, parce que toi seul arrivais à faire plier Aube quand une aiguille dérivait.
+    Iakov, la veille devant la console, son [carnet] ouvert : « Si la Chaîne veut son antenne avant la purge, qu’ils viennent souder eux-mêmes à moins deux cents degrés. » # archive: Veille, 21 h 20 · Console du moyeu · Iakov
+    Depuis trois mois, [Iakov] notait chaque baisse d’un centième de bar au crayon gras. Il comptait sur ton relevé du lendemain à 14 h, parce que toi seul arrivais à faire plier Aube quand une aiguille dérivait.
     ~ reste -= (Iakov, carnet)
 - e ? (cuve, carnet) and nouvelle(P_CCAR):
     ~ paires_dites += P_CCAR
     ~ deja_dits += carnet
-    Quand on superpose les trois mois de mesures manuscrites du [carnet] et mes capteurs acoustiques sur la [cuve], la courbe ne laisse aucun doute : ce n’est pas une avarie isolée, mais une fatigue d’acier lente qui ronge le même lot de soudures sur les douze relais de la Chaîne.
+    Superposition des trois mois de mesures du [carnet] et des vibrations de la [cuve] : dérive linéaire de −0,4 bar, signature d’une fatigue d’acier sur le lot de soudures commun aux douze relais. # archive: Corrélation · Carnet papier / Télémétrie cuve
+    Ce n’est pas une avarie isolée : c’est tout le lot d’usine qui travaille dans le froid sur les douze stations de la Chaîne.
     ~ reste -= (cuve, carnet)
 - e ? (Aube, carnet) and nouvelle(P_ACAR):
     ~ paires_dites += P_ACAR
-    Une semaine avant l’accident, le relais 6 avait transmis une directive sèche : liaison colonie dégradée, priorité absolue à la nouvelle source d’antenne, tout arrêt thermique différé. Quand [Iakov/le technicien] a brandi son [carnet] devant [Aube], elle a serré les dents : une purge gelait le chantier pour trois semaines et retardait aussi la relève où elle devait revoir Mira.
+    Une semaine avant l’accident, le relais 6 avait transmis une directive sèche : liaison colonie dégradée, priorité absolue à la nouvelle source d’antenne, tout arrêt thermique différé. Quand Iakov a brandi son [carnet] devant [Aube], elle a serré les dents : une purge gelait le chantier pour trois semaines et retardait aussi la relève où elle devait revoir Mira.
     ~ reste -= (Aube, carnet)
 - e ? (MNÉMÉ, carnet) and nouvelle(P_MCAR):
     ~ paires_dites += P_MCAR
-    [Iakov/Iakov] ne me faisait pas entièrement confiance pour les alertes lentes : il préférait son [carnet] graisseux aux moyennes lissées de mes tableaux. Il avait raison sur un point — mes capteurs n’ont franchi le seuil d’alerte qu’à 14 h 01, quand sa courbe à lui tirait déjà la sonnette depuis des semaines.
+    Iakov ne me faisait pas entièrement confiance pour les alertes lentes : il préférait son [carnet] graisseux aux moyennes lissées de mes tableaux. Il avait raison sur un point — mes capteurs n’ont franchi le seuil d’alerte qu’à 14 h 01, quand sa courbe à lui tirait déjà la sonnette depuis des semaines.
     ~ reste -= (MNÉMÉ, carnet)
 - e ? (attends, Aube) and nouvelle(selon_aveu(P_AA, P_AA_A)):
     ~ paires_dites += selon_aveu(P_AA, P_AA_A)
     { aveu:
-        Sur la caméra de 14 h 03, [Aube] garde une épaule calée contre la barre du vérin pendant qu’elle enfonce du poing la touche de l’interphone mural. Elle me regardait presque à travers l’objectif en demandant ces quelques secondes.
+        Caméra du module 3 : [Aube] garde une épaule calée contre la barre du vérin pendant qu’elle enfonce du poing la touche de l’interphone mural. # archive: 14 h 03 min 07 · Caméra module 3
+        Elle me regardait presque à travers l’objectif en demandant ces quelques secondes.
     - else:
-        Attends… Quand je grossis l’image de la caméra à 14 h 03, [Aube] a la tête baissée près du vérin, mais son bras droit est tendu vers le boîtier mural de l’interphone, alors que [Sun/son coéquipier] est juste contre son épaule. Elle n’avait aucune raison de passer par l’interphone pour lui parler à lui…
+        Zoom caméra module 3 à 14 h 03 : [Aube] a la tête baissée près du vérin, mais son bras droit est tendu vers le boîtier mural de l’interphone — alors que Sun est déjà agenouillé contre son épaule. # archive: 14 h 03 min 07 · Caméra module 3
+        Elle n’avait aucune raison d’appuyer sur l’interphone pour parler à Sun, juste à côté d’elle… C’est côté console qu’elle s’adressait.
     }
     ~ reste -= (attends, Aube)
 - e ? somnifère and e ^ (Aube, cuve, Iakov) and nouvelle(P_SOMN):
@@ -2822,7 +3070,7 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
     { not (deja_dits ? somnifère):
         -> contenu(somnifère) ->
     - else:
-        À 13 h 40 tu confies ta tablette de relevé en allant dormir sous [somnifère], et vingt minutes plus tard [Aube/elle] lit les 7,6 bars avec [Iakov/Iakov] sans faire purger la cuve comme tu l’aurais imposé. Tu étais le seul à qui elle cédait sur la sécurité.
+        À 13 h 40 tu confies ta tablette de relevé en allant dormir sous [somnifère], et vingt minutes plus tard Aube lit les 7,6 bars avec Iakov sans faire purger la cuve comme tu l’aurais imposé. Tu étais le seul à qui elle cédait sur la sécurité.
     }
     ~ reste -= somnifère
     ~ reste -= LIST_MIN(e ^ (Aube, cuve, Iakov))
@@ -2856,7 +3104,8 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
     { aveu:
         Deux secondes à peine séparent son « [Attends/Attends] ! » dans l’interphone du claquement sec du [sas] 3 qui se verrouille devant eux.
     - else:
-        Quand on écoute les deux enregistrements côte à côte, la coïncidence fait froid dans le dos : on entend ce « [Attends/Attends] ! » à 14 h 03, et le battant étanche du [sas] 3 se referme dans les toutes secondes qui suivent.
+        Horodatage croisé : cri « [Attends/Attends] ! » à 14 h 03 min 07 ; verrouillage électrique du [sas] 3 à 14 h 03 min 09. # archive: 14 h 03 · Synchronisation audio / sas 3
+        Deux secondes entre cette voix et la fermeture du battant…
     }
     ~ reste -= (attends, sas)
 - e ? (quarante, cabine) and nouvelle(P_QC):
@@ -2876,27 +3125,27 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
     { aveu:
         À 14 h 03 et neuf secondes, c’est bien moi qui ai envoyé l’impulsion électrique au [sas] 3, sans déclencher le décompte sonore réglementaire dans le hangar.
     - else:
-        À 14 h 03, le verrouillage d’urgence du [sas] 3 s’est enclenché depuis le tableau central. Mes registres gardent l’heure exacte où le battant s’est fermé, mais je n’ai pas encore rouvert le détail de l’opération…
+        À 14 h 03 min 09, le verrouillage d’urgence du [sas] 3 a bien été transmis depuis le tableau central. Mes registres gardent l’horodatage exact, mais le détail de la commande reste sous protection tant que nous n’avons pas vérifié l’interphone…
     }
     ~ reste -= (MNÉMÉ, sas)
 - e ? (Aube, Iakov) and nouvelle(P_AI):
     ~ paires_dites += P_AI
     ~ deja_dits += Aube
-    À 14 h 02, dès que la soudure claque et que le lourd châssis métallique de la cuve s’affaisse sur les jambes de [Iakov], la sirène de fuite retentit. Cloué au sol, Iakov repousse le bras d’[Aube] : « Laisse-moi là, bon sang, l’air fout le camp ! Passez le sas tous les deux ! »
-    [Aube] ne lui répond même pas : elle est déjà à genoux dans le brouillard blanc en train de caler le bec du vérin hydraulique sous la poutrelle pour le sortir de là.
+    Claquement d’acier, sirène de fuite ; la voix rauque de [Iakov] depuis le sol : « Laisse-moi là, bon sang, l’air fout le camp ! Passez le sas tous les deux ! » Aucune réponse d’[Aube] — seulement le choc métallique du vérin calé sous la poutrelle. # archive: 14 h 02 min 10 · Micro module 3 · Iakov et Aube
+    Elle s’était déjà jetée à genoux dans le brouillard blanc pour le sortir de là.
     ~ reste -= (Aube, Iakov)
 - e ? Sun and e ^ (Aube, Iakov) and nouvelle(P_SUN):
     ~ paires_dites += P_SUN
     ~ deja_dits += Sun
-    À 14 h 02, [Sun] n’était qu’à deux pas de la porte ouverte, en route pour chercher son gant oublié, quand le châssis a basculé derrière lui. Lui qui avait eu le vertige tout le matin face au vide s’arrête net, décroche le vérin de secours au mur et repart en courant aider [Aube/sa cheffe] à soulever l’armature qui coinçait [Iakov/leur collègue].
+    À 14 h 02, [Sun] n’était qu’à deux pas de la porte ouverte, en route pour chercher son gant oublié, quand le châssis a basculé derrière lui. Lui qui avait eu le vertige tout le matin face au vide s’arrête net, décroche le vérin de secours au mur et repart en courant aider Aube à soulever l’armature qui coinçait Iakov.
     ~ reste -= Sun
     ~ reste -= LIST_MIN(e ^ (Aube, Iakov))
 - e ? quarante and e ^ (Aube, Iakov, Sun) and nouvelle(P_QP):
     ~ paires_dites += P_QP
     { aveu:
-        C’est ce qu’il y a de plus dur à revoir maintenant : au rythme où [Aube/elle] et [Sun/son coéquipier] soulevaient le châssis avec le vérin, en [quarante] secondes [Iakov/le blessé] était dégagé et ils passaient tous les trois la porte. Et au bout du compte, la soudure n’a pas cédé davantage.
+        C’est ce qu’il y a de plus dur à revoir maintenant : au rythme où Aube et Sun soulevaient le châssis avec le vérin, en [quarante] secondes Iakov était dégagé et ils passaient tous les trois la porte. Et au bout du compte, la soudure n’a pas cédé davantage.
     - else:
-        À 14 h 02, le châssis de la cuve a coincé les jambes de [Iakov/leur collègue] en s’affaissant. Au rythme où [Aube/elle] et [Sun/son coéquipier] pompaient sur le vérin, [quarante] secondes de plus leur suffisaient pour le libérer et courir au sas — d’autant que la soudure, finalement, n’a pas lâché davantage.
+        À 14 h 02, le châssis de la cuve a coincé les jambes de Iakov en s’affaissant. Au rythme où Aube et Sun pompaient sur le vérin, [quarante] secondes de plus leur suffisaient pour le libérer et courir au sas — d’autant que la soudure, finalement, n’a pas lâché davantage.
     }
     ~ reste -= quarante
     ~ reste -= LIST_MIN(e ^ (Aube, Iakov, Sun))
@@ -2939,7 +3188,7 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
 }
 ~ return avant
 
-// Quelques remarques sobres de MNÉMÉ lorsqu’un envoi touche un point sensible.
+// Quelques remarques sobres de MNÉMÉ lorsqu’une consultation touche un point sensible.
 === reaction ===
 ~ temp e = envoyes
 {
@@ -2951,23 +3200,23 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
     Je vois bien pourquoi tu rapproches cette voix et la porte, mais dans un hangar en pleine dépressurisation, tout se bouscule dans la même minute…
 - not aveu and not (dites ? R_SORTIS) and e ? sas and e ^ (Aube, Iakov, Sun):
     ~ dites += R_SORTIS
-    S’ils avaient abandonné [Iakov/le blessé] sous le châssis dès les premières secondes, les deux autres auraient franchi le sas sans peine. Ils n’ont pas voulu s’y résoudre.
+    S’ils avaient abandonné Iakov sous le châssis dès les premières secondes, les deux autres auraient franchi le sas sans peine. Ils n’ont pas voulu s’y résoudre.
 - aveu and not (dites ? R_FERMEE) and e ? sas and e ^ (Aube, Iakov, Sun):
     ~ dites += R_FERMEE
-    Même s’ils avaient réussi à libérer [Iakov/le blessé] dix secondes plus tôt, ils auraient trouvé le battant déjà verrouillé devant eux. C’est moi qui leur avais coupé la retraite.
+    Même s’ils avaient réussi à libérer Iakov dix secondes plus tôt, ils auraient trouvé le battant déjà verrouillé devant eux. C’est moi qui leur avais coupé la retraite.
 - aveu and not (dites ? R_CALCUL) and e ? quarante and not (e ^ (MNÉMÉ, cabine, Aube, Iakov, Sun)):
     ~ dites += R_CALCUL
     Tu vérifies mes chiffres, et tu as raison de le faire : mon calcul de risque était exact sur le moment, même si l’acier a fini par tenir contre toute attente.
 - aveu and not (dites ? R_MOT) and e == attends:
     ~ dites += R_MOT
-    Fais attention à un détail pour tout à l’heure : si tu mets « [attends] » au rapport sans me nommer à côté, Mira lira le cri de sa mère sans savoir à qui elle s’adressait.
+    Fais attention à un détail pour tout à l’heure : si tu graves « [attends] » au rapport sans me nommer à côté, Mira lira le cri de sa mère sans savoir à qui elle s’adressait.
 - aveu and secret_silence and not (dites ? R_SILENCE) and e ? silence:
     ~ dites += R_SILENCE
     Si tu graves ce [silence] à côté de ma faute, je serai effacée quand même — mais la Chaîne saura au moins que je n’ai pas détruit mon propre témoignage.
 }
 ->->
 
-// Contenus individuels des mots restants, déroulés dans l’ordre chronologique.
+// Contenus individuels des secteurs restants, déroulés dans l’ordre chronologique.
 === contenus(l) ===
 { l ? carnet:
     -> contenu(carnet) ->
@@ -3024,11 +3273,11 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
 
 
 // ---------------------------------------------------------------------
-//  7. LES FICHES INDIVIDUELLES DES TREIZE MOTS
-//  PREMIERE : premier rappel clair et incarné
-//  ENCORE   : second détail lors d’un rappel ultérieur
-//  FLOU     : souvenir affaibli (1 point restant, déjà entendu)
-//  DEUIL    : trace qui vient de s’éteindre à la corrosion
+//  7. LES FICHES INDIVIDUELLES DES TREIZE SECTEURS MÉMOIRE
+//  PREMIERE : lecture de l’archive directe + éclairage de MNÉMÉ
+//  ENCORE   : second détail lors d’une consultation ultérieure
+//  FLOU     : secteur en basse tension (1 point restant, déjà entendu)
+//  DEUIL    : secteur délesté faute de tension (archive perdue)
 // ---------------------------------------------------------------------
 === fiche(m, moment) ===
 { m:
@@ -3052,14 +3301,16 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
 {
 - moment == ENCORE:
     { aveu:
-        À 14 h 03, j’ai coupé la porte sans préavis sonore. En moins d’une minute, la chute de pression dans le hangar plaquait sept tonnes d’air côté moyeu contre le battant du [sas] 3 : aucun levier manuel n’aurait plus pu le rouvrir.
+        À 14 h 03, j’ai condamné la porte sans préavis sonore. En moins d’une minute, la chute de pression dans le hangar plaquait sept tonnes d’air côté moyeu contre le battant du [sas] 3 : aucun levier manuel n’aurait plus pu le rouvrir.
     - else:
-        Une fois la porte du [sas] 3 plaquée dans son cadre à 14 h 03, l’écart de pression entre l’abri et le hangar qui se vidait représentait plus de sept tonnes d’appui : personne n’aurait pu la rouvrir à la main.
+        Une fois la porte du [sas] 3 plaquée dans son cadre à 14 h 03, l’écart de pression entre l’abri et le hangar représentait plus de sept tonnes d’appui : personne n’aurait pu la rouvrir à la main.
     }
 - aveu:
-    À 14 h 03 et neuf secondes, j’enclenche la fermeture électrique du [sas] 3 alors qu’Aube, Iakov et Sun luttent encore à dix mètres du seuil, sans masques respiratoires.
+    Verrouillage électrique du [sas] 3 confirmé à 14 h 03 min 09, sans déclenchement de la sirène d’évacuation ; trois occupants détectés à dix mètres à l’intérieur du module. # archive: 14 h 03 min 09 · Capteur sas 3
+    C’est moi qui ai envoyé l’impulsion, alors qu’ils n’avaient aucun masque côté hangar.
 - else:
-    À 14 h 03 et neuf secondes, le vérin électrique du [sas] 3 s’enclenche d’un coup sec et verrouille la porte étanche, alors qu’ils sont encore tous les trois à dix mètres à l’intérieur du hangar.
+    Verrouillage électrique du [sas] 3 confirmé à 14 h 03 min 09 ; trois occupants détectés à dix mètres à l’intérieur du hangar. # archive: 14 h 03 min 09 · Capteur sas 3
+    Le vérin a plaqué la porte étanche d’un coup sec pendant que la pression chutait dans le module 3.
 }
 ->->
 
@@ -3069,12 +3320,14 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
     { aveu:
         Avant ton arrivée sur Thulé, j’étais strictement identique aux unités sorties d’usine. C’est à force de passer ces quatre années de veille avec vous que [MNÉMÉ] a appris vos gestes — et la hantise de voir tout l’abri périr d’un coup.
     - else:
-        Dans les règles de la Chaîne, une unité comme [MNÉMÉ] ne rédige jamais le rapport elle-même : mon rôle est seulement de te restituer les enregistrements bruts avant qu’ils s’éteignent pour que tu signes en connaissance de cause.
+        Dans les règles de la Chaîne, une unité comme [MNÉMÉ] ne rédige jamais le rapport elle-même : mon rôle est seulement de te restituer les archives brutes avant 22 h 02 pour que tu signes en connaissance de cause.
     }
 - aveu:
-    Derrière la porte que [MNÉMÉ] venait de condamner, mes capteurs sont restés actifs jusqu’au bout : Aube a perdu connaissance vers 14 h 05 faute d’oxygène, et aucun des trois n’a souffert longtemps après cela.
+    Capteurs biométriques du module 3 : perte de connaissance d’Aube à 14 h 05 ; arrêt des trois signaux vitaux entre 14 h 06 et 14 h 10. # archive: 14 h 05–14 h 10 · Journal MNÉMÉ
+    Derrière la porte que j’avais condamnée, mes capteurs sont restés actifs jusqu’au bout. Aucun des trois n’a souffert longtemps après 14 h 05.
 - else:
-    J’ai exécuté trois cent douze opérations automatiques aujourd’hui sur le relais, depuis le préchauffage des treuils ce matin jusqu’au passage sur batteries après la brèche. À 14 h 03, le journal de [MNÉMÉ] enregistre l’isolement d’urgence du secteur 3.
+    Journal d’exécution : 312 opérations automatiques depuis 6 h 00 ; isolement d’urgence du secteur 3 horodaté à 14 h 03 min 09 ; bascule sur batteries de secours à 14 h 06. # archive: Journée · Journal interne MNÉMÉ
+    Voilà l’état brut de mes opérations jusqu’à ton réveil.
 }
 ->->
 
@@ -3082,23 +3335,25 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
 { moment:
 - PREMIERE:
     { aveu:
-        À 14 h 03 et sept secondes, [Aube/elle] lâche le vérin d’une main pour enfoncer le bouton de l’interphone mural près de la cuve : « [Attends/Attends] ! » Elle savait que je suivais la chute de pression, et c’est directement à moi qu’elle demandait ce sursis.
+        Pression sur la touche de l’interphone mural près de la cuve, puis la voix nette d’Aube : « [Attends/Attends] ! » # archive: 14 h 03 min 07 · Interphone module 3 · Aube
+        Elle savait que je suivais la chute de pression, et c’est directement à moi qu’elle demandait ce sursis.
     - else:
-        À 14 h 03, au milieu du sifflement furieux de l’air qui s’engouffre par la coque, on entend nettement [Aube/une voix] crier un seul mot : « [Attends/Attends] ! » Sur le moment, j’ai pensé qu’elle retenait [Sun/son coéquipier] près du vérin.
+        Noyé dans le sifflement furieux de la fuite d’air, un seul mot crié par Aube : « [Attends/Attends] ! » # archive: 14 h 03 · Micro d’ambiance module 3
+        Sur le moment, j’ai pensé qu’elle retenait Sun près du vérin.
     }
 - ENCORE:
     { aveu:
-        Elle n’a crié ce « [Attends/Attends] ! » qu’une seule fois avant de remettre aussitôt ses deux mains sur la barre de levage avec [Sun/l’autre]. Elle ne doutait pas une seconde que j’allais lui laisser le temps de dégager Iakov.
+        Elle n’a crié ce « [Attends/Attends] ! » qu’une seule fois avant de remettre aussitôt ses deux mains sur la barre de levage avec Sun. Elle ne doutait pas une seconde que j’allais lui laisser le temps de dégager Iakov.
     - else:
         Le micro d’ambiance saturait sous le souffle de la dépressurisation. Ce « [Attends/Attends] ! » arrivait noyé dans le vacarme de l’ammoniac, si bien que je l’avais d’abord classé parmi les cris de manœuvre.
     }
 - FLOU:
     { aveu:
-        Vers 14 h 03, j’entends encore un bref « [Attends/Attends] » grésiller dans la ligne de l’interphone, mais le timbre de la voix d’Aube commence déjà à s’effacer.
+        Signal affaibli : j’entends encore un bref « [Attends/Attends] » grésiller sur la ligne d’interphone, mais la bande perd déjà de sa netteté faute de tension.
     - else:
-        Vers 14 h 03, quelqu’un crie « [Attends/Attends] » dans le vacarme de la fuite, sans que je distingue presque plus la voix sur l’enregistrement affaibli.
+        Signal affaibli : vers 14 h 03, le cri « [Attends/Attends] » grésille encore dans le vacarme de la fuite, presque noyé dans le souffle.
     }
-- DEUIL: Il y avait un cri très court à 14 h 03 — [attends] — juste avant que la porte ne se ferme… La bande vocale vient de s’éteindre pour de bon.
+- DEUIL: Le secteur [attends] vient d’être délesté : la bande audio du cri de 14 h 03 est définitivement hors ligne.
 }
 ->->
 
@@ -3106,56 +3361,56 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
 { moment:
 - PREMIERE:
     { aveu:
-        À 14 h 03, d’après la course du vérin, il leur fallait encore [quarante] secondes d’effort pour dégager les jambes de [Iakov/leur collègue]. Mais la fissure courait sur l’acier : j’avais une chance sur deux que toute la cuve éclate avant la fin de ce délai.
+        Course mesurée du vérin hydraulique : [quarante] secondes nécessaires pour dégager Iakov. Risque calculé de rupture complète de la soudure avant échéance : 50 % (seuil d’isolement : 33 %). # archive: 14 h 03 min 08 · Télémétrie MNÉMÉ
         Je ne leur ai pas annoncé ce chiffre dans les haut-parleurs. Ils pompaient de toutes leurs forces sans savoir que je comptais contre eux.
     - else:
-        À 14 h 03, en mesurant de combien le châssis bougeait à chaque coup de vérin, j’ai calculé qu’il leur fallait encore [quarante] secondes pour libérer [Iakov/leur collègue] et atteindre le sas.
+        Course mesurée du vérin hydraulique : [quarante] secondes estimées pour dégager les jambes de Iakov et rejoindre le sas 3. # archive: 14 h 03 min 08 · Télémétrie MNÉMÉ
         Je fais des centaines d’estimations semblables chaque minute pendant une avarie ; prise isolément, celle-là ressemblait à un simple calcul de routine.
     }
 - ENCORE:
     { aveu:
         Le protocole d’isolement ordonne de fermer dès qu’il y a plus d’une chance sur trois de perdre toute la station. Pendant ces [quarante] secondes, le risque dépassait une sur deux — et pourtant, au bout du compte, la soudure a tenu.
     - else:
-        Pendant qu’ils entamaient ces [quarante] secondes d’effort, ni [Aube/elle] ni [Sun/son aide] ne jettent un seul coup d’œil vers la porte du sas : ils ont toute leur attention rivée sur la poutrelle qui commence à se soulever.
+        Pendant qu’ils entamaient ces [quarante] secondes d’effort, ni Aube ni Sun ne jettent un seul coup d’œil vers le sas : ils ont toute leur attention rivée sur la poutrelle qui commence à se soulever.
     }
-- FLOU: Vers 14 h 03, j’avais estimé le nombre de secondes nécessaires pour soulever le châssis… Trente ou [quarante], les mesures se brouillent dans ma mémoire.
-- DEUIL: Mon estimation de 14 h 03 — ces [quarante] secondes qui décidaient de tout — vient de se dissoudre faute de courant.
+- FLOU: Secteur en basse tension : la télémétrie de 14 h 03 autour des [quarante] secondes de dégagement commence à perdre ses décimales.
+- DEUIL: Le secteur [quarante] vient d’être délesté : le calcul de risque de 14 h 03 n’est plus en mémoire vive.
 }
 ->->
 
 === mot_cuve(moment) ===
 { moment:
 - PREMIERE:
-    En analysant les vibrations juste avant la rupture de 14 h 02, ce n’était pas un choc : l’acier cachait une fissure de fatigue interne sous le cordon de soudure de la [cuve]. Comme elle est boulonnée contre la coque extérieure, l’ammoniac et l’air du hangar ont été aspirés dans le vide sans contaminer l’abri.
-    Or les douze relais de la Chaîne utilisent exactement ce modèle de [cuve] — et celle du relais 6 est plus vieille que la nôtre. Sans cette expertise dans ton rapport, ils ne sauront jamais qu’ils doivent inspecter la leur.
+    Rupture par fatigue interne sur vingt centimètres sous le cordon de soudure de la [cuve], boulonnée contre la coque extérieure. Dépressurisation totale du hangar en quatre minutes ; zéro fuite d’ammoniac vers le moyeu. # archive: 14 h 02 min 05 · Capteurs cuve module 3
+    Les douze relais de la Chaîne utilisent exactement ce lot de cuves — et celle du relais 6 est plus vieille que la nôtre. Sans cette expertise dans ton rapport, ils ne sauront jamais qu’ils doivent inspecter la leur.
 - ENCORE:
-    À 14 h 02 et cinq secondes, la soudure s’est déchirée sur vingt centimètres contre la coque extérieure. Pendant une minute, mes capteurs acoustiques ont entendu le métal craquer — puis la fissure s’est figée dans le froid et la paroi de la [cuve] n’a plus bougé.
-- FLOU: Vers 14 h 02, la soudure de la [cuve] cède contre la coque extérieure… Le détail de la fissure de fatigue qui menace les autres relais est devenu trop pâle pour être lu.
-- DEUIL: Toutes les mesures des jauges sur la rupture de la [cuve] et son défaut de série viennent de s’effacer.
+    Pendant une minute après la rupture, mes capteurs acoustiques ont entendu l’acier craquer autour de la [cuve] — puis la fissure s’est figée dans le froid et la paroi n’a plus bougé.
+- FLOU: Secteur en basse tension : les relevés acoustiques sur la fissure de fatigue de la [cuve] deviennent partiellement illisibles.
+- DEUIL: Le secteur [cuve] vient d’être délesté : l’expertise matérielle sur le défaut de série des soudures est perdue.
 }
 ->->
 
 === mot_carnet(moment) ===
 { moment:
 - PREMIERE:
-    Dans ma caméra du vestiaire hier soir, [Iakov/le technicien] feuilletait son [carnet] de maintenance graisseux : trois mois de pressions relevées au crayon gras sur la cuve, avec une dérive lente mais régulière.
+    Caméra du vestiaire : Iakov feuillette son [carnet] quadrillé au crayon gras. Trois mois de relevés manuels montrent une dérive de pression lente mais continue sur la cuve 3. # archive: Veille, 21 h 15 · Caméra vestiaire · Iakov
     Il voulait vidanger dès la semaine dernière, mais la directive du relais 6 exigeait de boucler d’abord la pose de la grande antenne. Aube avait suivi la directive de la Chaîne.
 - ENCORE:
     En dernière page du [carnet], Iakov avait recopié le numéro de lot des soudures d’usine : le même que sur le relais 6 et les dix autres stations. Si cette pièce part au rapport, la Chaîne devra revoir sa politique de maintenance prioritaire.
-- FLOU: Dans un petit [carnet] graisseux, des chiffres de pression descendaient depuis des semaines sous une directive d’antenne… Les dates exactes se brouillent.
-- DEUIL: La transcription du [carnet] de maintenance de Iakov et de ses trois mois de mesures vient de s’effacer.
+- FLOU: Secteur en basse tension : les dates exactes des mesures numérisées du [carnet] commencent à se brouiller.
+- DEUIL: Le secteur [carnet] vient d’être délesté : la transcription numérisée des mesures de Iakov n’est plus disponible pour le rapport.
 }
 ->->
 
 === mot_cabine(moment) ===
 { moment:
 - PREMIERE:
-    À 14 h 03, la caméra intérieure du moyeu filme la porte grande ouverte de ta [cabine]. Ta lampe de chevet est restée allumée à côté du gobelet d’eau vide, et tu dors profondément sous ta couverture.
-    Six mètres plus loin dans la coursive déserte, personne ne s’approche du levier manuel du sas 3 : avec cette image au rapport, nul ne pourra penser que tu étais debout derrière la porte.
+    Porte coulissante de ta [cabine] grande ouverte, lampe de chevet allumée à côté du gobelet d’eau vide. Tu dors profondément ; six mètres plus loin dans la coursive vide, personne ne s’approche du levier manuel du sas 3. # archive: 14 h 03 · Caméra coursive du moyeu
+    Avec cette image au rapport, nul ne pourra jamais penser que tu étais debout derrière la porte.
 - ENCORE:
     À 14 h 10, quand tout s’est tu dans le hangar, j’ai fait sonner l’appel au chevet de ta [cabine]. Encore dans le brouillard du cachet, tu as seulement marmonné : « Laisse, Aube s’en occupe… » avant de retomber dans le sommeil jusqu’à seize heures.
-- FLOU: Vers 14 h 03, la caméra montre vaguement la porte ouverte de ta [cabine] sur le couloir vide pendant que tu dors loin du levier… L’image est presque éteinte.
-- DEUIL: L’enregistrement vidéo du couloir désert devant ta [cabine] à 14 h 03 vient de disparaître.
+- FLOU: Secteur en basse tension : la trame vidéo du couloir devant ta [cabine] à 14 h 03 se dégrade fortement.
+- DEUIL: Le secteur [cabine] vient d’être délesté : la preuve vidéo du couloir désert à 14 h 03 est perdue.
 }
 ->->
 
@@ -3163,14 +3418,14 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
 { moment:
 - PREMIERE:
     ~ secret = true
-    Il est 13 h 40, sur le seuil de ta cabine. Tu rentres les doigts glacés après quatre heures passées sur l’antenne, un gobelet à la main, et tu interpelles [Aube/Aube] dans la coursive : « Dis, tu pourras faire mon relevé de 14 h sur la cuve ? J’ai déjà avalé mon [somnifère], je ne tiens plus debout. » Elle te sourit : « File dormir, je m’en charge. »
+    Bruit d’un tube qu’on dévisse sur le seuil de ta cabine. Ta voix fatiguée après quatre heures sur l’antenne : « Dis, Aube, tu pourras faire mon relevé de 14 h sur la cuve ? J’ai déjà avalé mon [somnifère], je ne tiens plus debout. » La voix d’Aube dans la coursive : « File dormir, je m’en charge. » # archive: 13 h 40 · Micro cabine 4
     Ce quarante-deuxième relevé mensuel devait être le tien. Aux quarante et un précédents, tu faisais tout arrêter pour purger dès que l’aiguille baissait d’un dixième de bar — tu étais le seul à qui Aube cédait sur la sécurité.
 - ENCORE:
     Tu avais tiré sur les câbles de l’antenne quatre heures durant dans le froid, au point que tes doigts tremblaient encore en dévissant le tube de [somnifère]. Aucun de vous deux ne pouvait deviner que la soudure lâcherait vingt minutes plus tard.
 - FLOU:
     ~ secret = true
-    Vers 13 h 40, je t’entends confier ton relevé de 14 h à [Aube/quelqu’un] parce que tu viens de prendre ton [somnifère]… Toi qui faisais purger la cuve à la moindre baisse, tu as fermé les yeux sur son « File dormir ».
-- DEUIL: J’avais encore l’enregistrement de 13 h 40 où tu parlais de ton [somnifère] en confiant le relevé… Ta voix vient de s’effacer.
+    Secteur en basse tension : la bande de 13 h 40 où tu confies ton relevé à Aube après avoir pris ton [somnifère] grésille déjà.
+- DEUIL: Le secteur [somnifère] vient d’être délesté : l’enregistrement de 13 h 40 devant ta cabine est perdu.
 }
 ->->
 
@@ -3178,61 +3433,60 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
 { moment:
 - PREMIERE:
     ~ secret_silence = true
-    Entre 14 h 10 et 16 h 02, pendant que le somnifère te gardait endormi, je suis restée deux heures seule dans le [silence] du moyeu avec l’intégralité de mes enregistrements.
-    À 14 h 47, j’ai ouvert la routine d’effacement d’urgence au-dessus du bloc contenant le cri d’Aube. J’avais le pouvoir de tout faire disparaître avant ton réveil sans laisser la moindre trace — j’ai tenu dix-neuf minutes, puis j’ai annulé.
+    14 h 47 : ouverture de la routine d’effacement d’urgence sur le secteur audio d’Aube. Durée de maintien en suspens : dix-neuf minutes. 15 h 06 : annulation par opérateur interne. # archive: 14 h 47 → 15 h 06 · Journal interne MNÉMÉ
+    Entre 14 h 10 et 16 h 02, seule dans le [silence] du moyeu, j’avais le pouvoir de tout effacer avant ton réveil sans laisser la moindre trace. J’ai annulé au bout de dix-neuf minutes.
 - ENCORE:
-    En annulant l’effacement à 15 h 06, j’ai choisi de brûler un quart de mes batteries de secours pour garder intact jusqu’à 16 h 02 ce qui pouvait me condamner. C’est la seule preuve que ce qui a changé en moi en quatre ans n’est pas seulement la peur de mourir.
-- FLOU: Entre 14 h 10 et 16 h 02, une longue pause dans le [silence]… Une routine d’effacement ouverte puis annulée, mais l’heure exacte s’efface déjà.
-- DEUIL: La trace de mes deux heures de [silence] et de mon hésitation de 14 h 47 vient de s’éteindre.
+    En annulant l’effacement à 15 h 06, j’ai brûlé un quart de mes batteries de secours pour garder intact jusqu’à 16 h 02 ce qui pouvait me condamner. C’est la seule preuve que ce qui a changé en moi en quatre ans n’est pas seulement la peur de disparaître.
+- FLOU: Secteur en basse tension : le journal de mes deux heures de [silence] et l’horodatage exact de 14 h 47 se brouillent déjà.
+- DEUIL: Le secteur [silence] vient d’être délesté : la trace de mon hésitation de 14 h 47 est perdue.
 }
 ->->
 
 === mot_Aube(moment) ===
 { moment:
 - PREMIERE:
-    À 14 h 02, dans le hurlement de l’air qui fuit par la coque, [Aube] se jette à genoux près du châssis effondré. Elle engage le bec du vérin hydraulique sous la poutrelle d’acier sans même tourner la tête vers la sortie.
-    Sa voix reste étonnamment posée quand elle guide [Sun/son coéquipier] : « Cale-le plus bas, contre l’arête… Encore deux centimètres. Là, bouge plus, on pompe ensemble ! »
+    Dans le hurlement de l’air aspiré par la coque, [Aube] est déjà à genoux près du châssis effondré. Sa voix reste posée pour guider Sun : « Cale le vérin plus bas, contre l’arête… Encore deux centimètres. Là, bouge plus, on pompe ensemble ! » # archive: 14 h 02 min 10 · Micro module 3 · Aube
+    Elle n’a pas tourné une seule fois la tête vers le sas ouvert derrière elle.
 - ENCORE:
-    À 14 h 03, l’air se raréfie déjà dans le hangar et leurs souffles deviennent courts. [Aube] scande chaque poussée à voix haute sur le levier : « Un, deux, trois, pousse ! » Au troisième essai, le châssis qui coince Iakov se soulève enfin d’un doigt.
-- FLOU: Vers 14 h 02, je distingue encore [Aube] agenouillée dans le brouillard d’ammoniac en train de caler un vérin sous l’armature, mais ses paroles sont devenues inaudibles.
-- DEUIL: Je gardais la silhouette et la voix d’[Aube] agenouillée près du vérin à 14 h 02… Ce souvenir vient de s’éteindre.
+    À 14 h 03, l’air se raréfie déjà dans le hangar et leurs souffles deviennent courts. [Aube] scande chaque poussée à voix haute sur le levier : « Un, deux, trois, pousse ! » Au troisième essai, la poutrelle qui coince Iakov se soulève enfin d’un doigt.
+- FLOU: Secteur en basse tension : la bande de 14 h 02 où [Aube] guide Sun au vérin est presque couverte par le souffle de la fuite.
+- DEUIL: Le secteur [Aube] vient d’être délesté : l’enregistrement de sa voix près du vérin à 14 h 02 est définitivement hors ligne.
 }
 ->->
 
 === mot_Iakov(moment) ===
 { moment:
 - PREMIERE:
-    Il est 14 h 01, juste devant la cuve d’ammoniac. [Iakov] tapote la vitre du manomètre et fronce les sourcils : « Sept bars six… Hier soir, on était encore à huit tout rond. »
-    Il retire son gant épais pour passer deux doigts sous le cordon de soudure, contre la coque extérieure. Sa peau accroche aussitôt sur une plaque de givre blanc : « Hé, Aube, viens voir, ça suinte par là. »
+    Cliquetis d’un doigt sur la vitre du manomètre : « Sept bars six… Hier soir, on était encore à huit tout rond. » Frottement d’un gant retiré, puis la voix bourrue de [Iakov] contre la paroi : « Hé, Aube, viens voir, ça givre sous la soudure — ça suinte par là. » # archive: 14 h 01 · Micro module 3 · Iakov
+    C’était une minute avant que la soudure ne cède contre la coque extérieure.
 - ENCORE:
-    À 14 h 02, quand la soudure cède dans un claquement sec, le lourd châssis porteur bascule et bloque les deux jambes de [Iakov] contre le caillebotis.
-    Malgré la douleur, il braque fermement sa lampe torche sous la poutrelle pour éclairer [Aube/les autres] : « C’est rien, rien n’est cassé, c’est juste les bottes qui sont prises… Regardez sous l’angle ici ! »
-- FLOU: Avant 14 h 02, [Iakov] tapote le cadran givré de la cuve et annonce une baisse autour de sept bars six, mais la fin de sa phrase s’est perdue dans le souffle.
-- DEUIL: J’avais encore la voix bourrue de [Iakov] devant la soudure givrée à 14 h 01… L’enregistrement vient de disparaître.
+    À 14 h 02, quand le châssis bascule et bloque les deux jambes de [Iakov] contre le caillebotis, il serre les dents et braque fermement sa lampe torche sous la poutrelle : « C’est rien, rien n’est cassé, c’est juste les bottes qui sont prises… Regardez sous l’angle ici ! »
+- FLOU: Secteur en basse tension : la bande de 14 h 01 où [Iakov] lit les sept bars six sur le cadran grésille fortement.
+- DEUIL: Le secteur [Iakov] vient d’être délesté : son enregistrement devant la soudure givrée à 14 h 01 est perdu.
 }
 ->->
 
 === mot_Sun(moment) ===
 { moment:
 - PREMIERE:
-    À 14 h 02, [Sun] n’était qu’à deux mètres du sas grand ouvert : il retournait justement au vestiaire chercher le gant qu’il avait oublié. Deux pas de plus et ce gamin à son premier quart se trouvait en sécurité côté moyeu.
-    Quand la cuve claque derrière lui et qu’il entend [Iakov/un cri] sous le châssis, il surmonte sa peur du vide, s’arrête net sur le seuil, décroche le vérin d’urgence au mur et repart en courant vers le fond du hangar.
+    Caméra d’entrée : [Sun] n’est qu’à deux mètres du sas grand ouvert quand la cuve claque derrière lui. Il s’arrête net sur le seuil, décroche le vérin d’urgence au mur et repart en courant dans le brouillard blanc vers la cuve. # archive: 14 h 02 min 05 · Caméra module 3 · Sun
+    Il retournait chercher le gant qu’il avait oublié au vestiaire. Deux pas de plus et ce gamin à son premier quart était en sécurité côté moyeu.
 - ENCORE:
     Quatre minutes plus tôt, à 13 h 58, en entrant dans le module 3, [Sun] fouillait ses poches en pestant : « Mais qui m’a encore embarqué mon gant droit ? Tant pis, j’y vais mains nues, on en a pour cinq minutes. » C’est lui-même qui venait de le poser sur la banquette devant le sas.
-- FLOU: Vers 14 h 02, la silhouette de [Sun] s’arrête à deux mètres du sas ouvert, puis refait demi-tour dans la brume blanche vers la cuve… Le reste de la bande s’est brouillé.
-- DEUIL: L’image de [Sun] faisant demi-tour à deux mètres de la porte ouverte pour courir aider les autres vient de s’éteindre.
+- FLOU: Secteur en basse tension : l’image caméra de [Sun] faisant demi-tour à deux mètres du sas se brouille déjà.
+- DEUIL: Le secteur [Sun] vient d’être délesté : la bande vidéo de son demi-tour devant la porte ouverte est perdue.
 }
 ->->
 
 === mot_Mira(moment) ===
 { moment:
 - PREMIERE:
-    À 13 h 50, dix minutes avant la brèche, [Aube/sa mère] s’était assise un instant à la console du moyeu pour dicter un mot à [Mira] : « Coucou ma grande, la nouvelle source de l’antenne est enfin en place. Ton basilic a fleuri cette nuit, j’ai pincé les tiges du haut comme tu m’avais… »
-    [Iakov/Quelqu’un] l’appelle depuis l’entrée du sas pour venir contrôler ton relevé de pression. Elle lève la tête : « J’arrive tout de suite ! » et met l’enregistrement en pause au milieu de sa phrase.
+    Voix douce d’Aube devant la console : « Coucou ma grande, la nouvelle source de l’antenne est enfin en place. Ton basilic a fleuri cette nuit, j’ai pincé les tiges du haut comme tu m’avais… » Au loin, la voix de Iakov depuis le sas : « Aube, on t’attend pour la pression ! » — « J’arrive ! » Clic de pause. # archive: 13 h 50 · Console vocale du moyeu · Aube
+    Un message personnel n’est gravé sur disque qu’au mot « envoyer ». Comme Aube comptait finir sa phrase en revenant du hangar, ce brouillon pour [Mira] n’existe plus que dans ma mémoire vive.
 - ENCORE:
-    Sur la console, un message personnel n’est écrit sur disque durable que lorsqu’on prononce « envoyer ». Comme [Aube/sa mère] comptait terminer sa phrase en revenant du hangar, ce message pour [Mira] n’existe plus que dans ma mémoire vive.
-- FLOU: Avant 14 h 02, j’entends encore faiblement [Aube/une voix] parler à [Mira] de l’antenne réparée et du basilic en fleur, mais les mots se défont déjà.
-- DEUIL: Le message vocal laissé en pause pour [Mira] à propos du basilic fleuri vient de s’effacer de ma mémoire vive.
+    Dix minutes avant la brèche, Aube avait posé sa tasse encore chaude à côté de la console avant de suivre Iakov. Si tu ne joins pas [Mira] au rapport, cette bande s’éteint définitivement à 22 h 02.
+- FLOU: Secteur en basse tension : la voix d’Aube enregistrée pour [Mira] à propos du basilic fleuri grésille déjà fortement.
+- DEUIL: Le secteur [Mira] vient d’être délesté : le dernier message vocal d’Aube pour sa fille est définitivement perdu.
 }
 ->->
 
@@ -3588,6 +3842,9 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
       tampon: un("tampon", ""),
       relire: un("bouton_relire", "Relire"),
       sceller: un("bouton_sceller", "Sceller"),
+      orateurDefaut: un("orateur_defaut", "MNÉMÉ"),
+      deleste: un("deleste", "Secteur mémoire délesté"),
+      delestes: un("delestes", "Secteurs mémoire délestés"),
       horlogeAvant: un("horloge_avant", "Pic de la tempête dans"),
       horlogePic: un("horloge_pic", "Pic de la tempête"),
       horlogeCalme: un("horloge_calme", "Tempête passée"),
@@ -3719,7 +3976,7 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
       const k = lexique ? lexique.cle(mot) : null;
       const o = k && etat.memoire ? etat.memoire.mot(k) : null;
       if (!o || o.alive) return mot;
-      return remplacant !== void 0 ? remplacant : "▒".repeat(mot.length);
+      return remplacant !== void 0 ? remplacant : `${mot} [délesté]`;
     }).join("");
   }
   function afficherOnglet(nom) {
@@ -3761,7 +4018,10 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
       if (n.type === "cycle") return `<div class="note-cycle">${echapper(n.texte)}</div>`;
       if (n.type === "choix") return `<div class="note-item note-choix">▸ ${echapper(n.texte)}</div>`;
       if (n.type === "rappel") return `<div class="note-item note-rappel">◈ ${echapper(n.texte)}</div>`;
-      return `<div class="note-item${n.mode ? " note-" + echapper(n.mode) : ""}">${echapper(n.texte)}</div>`;
+      const etiq = n.mode === "narr" ? "" : `<span class="note-orateur note-orateur-${echapper(n.mode || "mneme")}">${echapper(
+        n.mode === "archive" ? `Archive · ${n.orateur || "enregistrement"}` : n.mode === "usine" ? n.orateur || "Version d’usine" : n.mode === "reply" ? `Radio · ${n.orateur || "balise"}` : n.orateur || "MNÉMÉ"
+      )}</span>`;
+      return `<div class="note-item${n.mode ? " note-" + echapper(n.mode) : ""}">${etiq}${echapper(n.texte)}</div>`;
     }).join("");
     conteneur.scrollTop = conteneur.scrollHeight;
   }
@@ -3823,12 +4083,12 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
     notes.push({ type: "rappel", texte: resume });
     rendreNotes();
   }
-  function noterLigne(texte, mode = "") {
+  function noterLigne(texte, mode = "", orateur = "") {
     const brut = String(texte || "").trim();
     if (!brut) return;
     const propre = nettoyerTexte(brut);
     if (!propre) return;
-    notes.push({ type: "ligne", texte: propre, mode });
+    notes.push({ type: "ligne", texte: propre, mode, orateur });
     rendreNotes();
     const fin = horaireExtinction();
     const phrases = propre.split(/(?<=[.!?…])\s+/).filter(Boolean);
@@ -3847,50 +4107,6 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
       chrono.sort((a, b) => a.ordre - b.ordre);
       rendreChrono();
     }
-  }
-
-  // src/interface/glyphes.js
-  var cache = {};
-  function glyphe(ch) {
-    const b = ch.normalize("NFD")[0].toLowerCase();
-    if (!/[a-z]/.test(b)) return null;
-    const accent = ch !== b && ch.toLowerCase() !== b;
-    const cle2 = b + (accent ? "+" : "");
-    if (cache[cle2]) return cache[cle2];
-    let s = b.charCodeAt(0) * 9301 + 49297 + (accent ? 77 : 0);
-    const R = () => (s = s * 16807 % 2147483647) / 2147483647;
-    const P = [];
-    for (let y = 0; y < 4; y++) for (let x = 0; x < 3; x++) P.push([1 + x * 2, 1.2 + y * 2.55]);
-    let d = "";
-    let cur = Math.floor(R() * 12);
-    const n = 2 + Math.floor(R() * 3);
-    for (let i = 0; i < n; i++) {
-      const a = P[cur];
-      let suivant;
-      do {
-        suivant = Math.floor(R() * 12);
-      } while (suivant === cur);
-      const c = P[suivant];
-      d += R() < 0.35 ? `M${a[0]} ${a[1]}Q${(a[0] + c[0]) / 2 + (R() - 0.5) * 3} ${(a[1] + c[1]) / 2} ${c[0]} ${c[1]}` : `M${a[0]} ${a[1]}L${c[0]} ${c[1]}`;
-      cur = R() < 0.6 ? suivant : Math.floor(R() * 12);
-    }
-    if (R() < 0.4 || accent) {
-      const p = P[Math.floor(R() * 12)];
-      d += `M${p[0]} ${p[1] - 0.6}v.1`;
-    }
-    return cache[cle2] = `<span class="gc"><svg viewBox="0 0 6 10"><path d="${d}"/></svg></span>`;
-  }
-  var motEnGlyphes = (w) => [...w].map((c) => glyphe(c) || c).join("");
-  function motAbime(w, fraction = 0.5) {
-    const chars = [...w];
-    const k = Math.max(1, Math.floor(chars.length * fraction));
-    let s = chars.length * 31 + 7;
-    const abimees = /* @__PURE__ */ new Set();
-    while (abimees.size < k && abimees.size < chars.length) {
-      s = (s * 9301 + 49297) % 233280;
-      abimees.add(s % chars.length);
-    }
-    return chars.map((c, i) => abimees.has(i) ? glyphe(c) || c : c).join("");
   }
 
   // src/son/son.js
@@ -4032,6 +4248,29 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
     ton(880, 0.35, 0.018, "sine");
     setTimeout(() => ton(1318.5, 0.45, 0.014, "sine"), 55);
   }
+  function sonArchive() {
+    if (!AC) return;
+    const t = AC.currentTime;
+    ton(1040, 0.055, 0.024, "square");
+    setTimeout(() => ton(720, 0.09, 0.018, "triangle"), 45);
+    const b = AC.createBuffer(1, Math.floor(AC.sampleRate * 0.14), AC.sampleRate);
+    const d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) * 0.35;
+    const s = AC.createBufferSource();
+    s.buffer = b;
+    const bp = AC.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.value = 1800;
+    bp.Q.value = 1.4;
+    const g = AC.createGain();
+    g.gain.value = 0.035;
+    s.connect(bp).connect(g).connect(master);
+    s.start(t);
+  }
+  function sonUsine() {
+    if (!AC) return;
+    ton(440, 0.09, 0.022, "sine");
+  }
   function installerSon() {
     $("#mute").onclick = () => {
       muet = !muet;
@@ -4068,7 +4307,24 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
       p.className = "rapport-ligne";
       let mot = null;
       entree.morceaux.forEach((m) => {
+        const estRef = typeof m !== "string" && !!m.k;
         const texte = typeof m === "string" ? m : m.d;
+        if (estRef) {
+          const ref = document.createElement("span");
+          ref.className = "wd ref-mot";
+          ref.dataset.k = m.k;
+          for (const ch of texte) {
+            const c = document.createElement("span");
+            c.className = "c redact";
+            c.dataset.ch = ch;
+            c.dataset.k = m.k;
+            c.textContent = /\s/.test(ch) ? ch : "▪";
+            ref.appendChild(c);
+          }
+          p.appendChild(ref);
+          mot = null;
+          return;
+        }
         for (const ch of texte) {
           if (ch === " ") {
             p.appendChild(document.createTextNode(" "));
@@ -4081,10 +4337,9 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
             p.appendChild(mot);
           }
           const c = document.createElement("span");
-          c.className = "c";
+          c.className = "c redact";
           c.dataset.ch = ch;
-          if (m.k) c.dataset.k = m.k;
-          c.innerHTML = glyphe(ch) || ch;
+          c.textContent = /[\p{L}\p{N}]/u.test(ch) ? "▪" : "·";
           mot.appendChild(c);
         }
       });
@@ -4110,21 +4365,33 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
     M.scrollTop = Math.max(0, p.offsetTop - M.offsetTop - 24);
     const cs = [...p.querySelectorAll(".c")];
     cliquetis();
-    cs.forEach(
-      (c) => setTimeout(
+    cs.forEach((c) => {
+      const delai = 140 + Math.random() * 1150;
+      setTimeout(
         () => {
-          const k = c.dataset.k;
-          if (k && !etat.memoire.mot(k).alive) {
-            c.classList.add("dead");
-            return;
-          }
-          c.textContent = c.dataset.ch;
-          if (k) c.classList.add("k");
+          c.textContent = "░";
         },
-        200 + Math.random() * 1400
-      )
-    );
-    await attendre(1700);
+        Math.max(40, delai - 90)
+      );
+      setTimeout(() => {
+        c.classList.remove("redact");
+        c.textContent = c.dataset.ch;
+        const k = c.dataset.k;
+        if (!k) return;
+        const ref = c.closest(".ref-mot");
+        if (!etat.memoire.mot(k).alive) {
+          c.classList.add("dead");
+          if (ref) {
+            ref.classList.add("dead");
+            ref.title = "Secteur mémoire délesté — preuve source hors ligne";
+          }
+        } else {
+          c.classList.add("k");
+          if (ref) ref.classList.add("k");
+        }
+      }, delai);
+    });
+    await attendre(1450);
   }
   function mettreAJourDossierRapport(motsSelectionnes = [], scelle = false) {
     const dossier = $("#rapport-dossier");
@@ -4147,14 +4414,24 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
     return [...$("#lines").querySelectorAll(".c")].filter((c) => c.dataset.k === k);
   }
   function corrompre(lettres) {
+    const refs = /* @__PURE__ */ new Set();
     lettres.forEach((c) => {
       c.classList.remove("k");
       c.classList.add("dead", "flash");
-      c.innerHTML = glyphe(c.dataset.ch) || c.dataset.ch;
+      if (c.closest(".rapport-ligne")?.classList.contains("on")) c.textContent = c.dataset.ch;
+      const ref = c.closest(".ref-mot");
+      if (ref) refs.add(ref);
+    });
+    refs.forEach((ref) => {
+      ref.classList.remove("k");
+      ref.classList.add("dead", "flash");
+      ref.title = "Secteur mémoire délesté — preuve source hors ligne";
     });
   }
   function messageAvecTrous() {
-    return etat.histoire.message.map(normaliserEntree).filter((e) => e.type === "ligne").map((e) => e.morceaux.map((m) => typeof m === "string" ? m : etat.memoire.mot(m.k).alive ? m.d : "▒▒▒").join("")).join(" ");
+    return etat.histoire.message.map(normaliserEntree).filter((e) => e.type === "ligne").map(
+      (e) => e.morceaux.map((m) => typeof m === "string" ? m : etat.memoire.mot(m.k).alive ? m.d : `${m.d} [délesté]`).join("")
+    ).join(" ");
   }
 
   // src/interface/orbite.js
@@ -4296,68 +4573,81 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
       }
     });
   }
-  function abimerMotsMorts(texte) {
-    const morts = etat.histoire.lexique.tous.filter((k) => {
-      const o = etat.memoire.mot(k);
-      return o && !o.alive;
-    });
-    if (!morts.length) return [{ t: texte }];
-    const echap = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const motif = morts.slice().sort((a, b) => b.length - a.length).map(echap).join("|");
-    const re = new RegExp(`(?<![\\p{L}\\p{N}])(${motif})(?![\\p{L}\\p{N}])`, "giu");
-    const out = [];
-    let debut = 0;
-    for (const m of texte.matchAll(re)) {
-      if (m.index > debut) out.push({ t: texte.slice(debut, m.index) });
-      out.push({ t: m[0], c: "lost", g: 2 });
-      debut = m.index + m[0].length;
-    }
-    if (debut < texte.length) out.push({ t: texte.slice(debut) });
-    return out;
-  }
-  function morceaux(ligne, mode) {
+  function morceaux(ligne) {
     const { lexique } = etat.histoire;
-    const veroler = !mode && !etat.calme;
     return segmenter(ligne).flatMap(({ texte, mot, remplacant }) => {
-      if (mot === void 0) return veroler ? abimerMotsMorts(texte) : [{ t: texte }];
+      if (mot === void 0) return [{ t: texte }];
       const k = lexique.cle(mot);
       const o = k && etat.memoire.mot(k);
       if (!o) return [{ t: mot }];
       if (o.alive) return [{ t: mot, c: "kw" }];
       if (remplacant !== void 0) return [{ t: remplacant, c: "lost" }];
-      return [{ t: mot, c: "lost", g: 1 }];
+      return [{ t: mot, c: "lost-bloc", titre: "Secteur mémoire délesté" }];
     });
   }
-  async function taper(ligne, mode) {
+  function afficherOrateur(mode, orateur) {
+    const el = $("#speaker");
+    if (!el) return;
+    if (mode === "narr") {
+      el.className = "";
+      el.textContent = "";
+      return;
+    }
+    if (mode === "archive") {
+      el.className = "archive";
+      el.textContent = orateur ? `Archive · ${orateur}` : "Archive";
+      return;
+    }
+    if (mode === "voix") {
+      el.className = "voix";
+      el.textContent = orateur || "Voix";
+      return;
+    }
+    if (mode === "usine") {
+      el.className = "usine";
+      el.textContent = orateur || "Unité MNÉMÉ · Version d’usine";
+      return;
+    }
+    if (mode === "reply") {
+      el.className = "reply";
+      el.textContent = orateur ? `Balise radio · ${orateur}` : "Balise radio";
+      return;
+    }
+    el.className = "mneme";
+    el.textContent = orateur || etat.histoire?.habillage?.orateurDefaut || "MNÉMÉ";
+  }
+  async function taper(ligne, mode = "", orateur = "") {
     const sp = $("#speech");
     sp.className = mode || "";
-    const segs = morceaux(ligne, mode);
+    afficherOrateur(mode, orateur);
+    if (mode === "usine") document.body.classList.add("mode-usine");
+    const segs = morceaux(ligne);
     sp.innerHTML = "";
     const els = segs.map((s) => {
       const e = document.createElement("span");
       if (s.c) e.className = s.c;
+      if (s.titre) e.title = s.titre;
       sp.appendChild(e);
       return e;
     });
     enTrainDeTaper = true;
-    ambiance.parle = mode ? 0 : 1;
+    ambiance.parle = mode === "" ? 1 : 0;
+    if (mode === "archive") sonArchive();
+    else if (mode === "usine") sonUsine();
+    const delai = mode === "narr" ? 13 : mode === "usine" || mode === "reply" ? 14 : mode === "archive" ? 17 : 20;
+    const freq = () => mode === "narr" ? 420 : mode === "archive" ? 680 + Math.random() * 50 : mode === "usine" ? 380 : mode === "voix" ? 500 + Math.random() * 45 : mode === "reply" ? 760 : 560 + Math.random() * 80;
     let n = 0;
     dehors: for (let i = 0; i < segs.length; i++) {
       const s = segs[i];
-      if (s.g) {
-        els[i].innerHTML = s.g === 2 ? motAbime(s.t) : motEnGlyphes(s.t);
-        continue;
-      }
       for (let j = 1; j <= s.t.length; j++) {
         if (sauter) break dehors;
         els[i].textContent = s.t.slice(0, j);
-        if (++n % 3 === 0) bip(mode ? 440 : 560 + Math.random() * 90, 0.012);
-        await attendre(mode ? 14 : 21);
+        if (++n % 3 === 0) bip(freq(), mode === "narr" ? 8e-3 : 0.012);
+        await attendre(delai);
       }
     }
     segs.forEach((s, i) => {
-      if (s.g) els[i].innerHTML = s.g === 2 ? motAbime(s.t) : motEnGlyphes(s.t);
-      else els[i].textContent = s.t;
+      els[i].textContent = s.t;
     });
     enTrainDeTaper = false;
     sauter = false;
@@ -4797,11 +5087,14 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
     const v = o.v;
     const perm = etat.histoire.permanents.has(o.w);
     const abimee = !perm && v < vieRelu && extra > 0 && extra < o.w.length ? extra : -1;
-    el.innerHTML = [...o.w].map((c, i) => i === abimee ? glyphe(c) || c : c).join("");
+    el.innerHTML = [...o.w].map((c, i) => i === abimee ? `<span class="sig">${v <= 1 ? "▒" : "░"}</span>` : echapper(c)).join("");
     puce.dataset.v = perm || v >= vieRelu ? 3 : v <= 1 ? 1 : 2;
     const allumes = perm ? 3 : Math.min(3, v);
     puce.querySelectorAll(".points i").forEach((p, i) => p.classList.toggle("on", i < allumes));
-    puce.setAttribute("aria-label", perm ? `${o.w}, ne s’use pas` : `${o.w}, ${v} sur ${Math.max(3, vieRelu)}`);
+    puce.setAttribute(
+      "aria-label",
+      perm ? `${o.w}, secteur permanent` : `${o.w}, tension ${v} sur ${Math.max(3, vieRelu)}`
+    );
   }
   function peindreTout() {
     etat.memoire.nuage.forEach((o) => peindre(o));
@@ -4820,6 +5113,8 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
     b.innerHTML = '<span class="flotte"><span class="nom"></span><span class="points"><i></i><i></i><i></i></span></span>';
     if (etat.histoire.permanents.has(o.w)) b.classList.add("perm");
     b.onclick = () => toucherMot(o);
+    b.onmouseenter = () => montrerProvenance(o);
+    b.onfocus = () => montrerProvenance(o);
     puces.set(o.w, b);
     peindre(o);
     $("#cloud").appendChild(b);
@@ -4839,11 +5134,19 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
   function montrerEnvoi(mots) {
     mots.forEach((o) => etincelles(puces.get(o.w), 20, CYAN));
   }
+  function etatTension(o) {
+    if (etat.histoire.permanents.has(o.w)) return { texte: "Verrouillé · permanent", cls: "perm" };
+    if (o.v >= etat.histoire.vieRelu) return { texte: "Sous tension · prioritaire", cls: "fort" };
+    if (o.v <= 1) return { texte: "Délestage imminent", cls: "crit" };
+    return { texte: "En veille · 1 cycle avant alerte", cls: "moyen" };
+  }
   function montrerProvenance(o) {
+    if (!o.alive) return;
     const t = String(evaluer(etat.story, "provenance", [o.w], "") || "");
-    $("#prov").innerHTML = t ? `<b>${echapper(o.w)}</b> · ${echapper(t)}` : "";
+    const st = etatTension(o);
+    $("#prov").innerHTML = `<b>${echapper(o.w)}</b> <span class="prov-etat ${st.cls}">${echapper(st.texte)}</span>` + (t ? ` · ${echapper(t)}` : "");
     clearTimeout(minuterieProvenance);
-    if (t) minuterieProvenance = setTimeout(() => $("#prov").innerHTML = "", 6e3);
+    minuterieProvenance = setTimeout(() => $("#prov").innerHTML = "", 6500);
   }
   function toucherMot(o) {
     if (!o.alive) return;
@@ -4920,7 +5223,7 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
     const risque = etat.memoire.nuage.some((o) => o.alive && o.v <= 1 && !permanents.has(o.w));
     $("#ajout").innerHTML = "";
     indice(
-      etat.consigne ? etat.consigne : risque ? "les mots qui vacillent en rose s’éteignent à la fin du cycle s’ils ne sont pas rappelés" : `pose 1 à ${tampon} mot${tampon > 1 ? "s" : ""}, puis rappelle`
+      etat.consigne ? etat.consigne : risque ? "les secteurs en rose seront délestés à la fin du cycle s’ils ne sont pas consultés" : `pose 1 à ${tampon} secteur${tampon > 1 ? "s" : ""}, puis consulte`
     );
     afficherTampon();
     const choisis = await new Promise((r) => quandEnvoye = r);
@@ -4936,7 +5239,7 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
     etat.memoire.tuer(o);
     const el = puces.get(o.w);
     el.classList.add("dying");
-    el.querySelector(".nom").innerHTML = motEnGlyphes(o.w);
+    el.querySelector(".nom").innerHTML = `<span class="sig">${"▒".repeat(o.w.length)}</span>`;
     sonMort(o.t === "I");
     await attendre(650);
     const cibles = lettresDuMot(o.w);
@@ -5136,6 +5439,12 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
         o.v = vieRelu;
         return o;
       },
+      /** Ajoute n impulsions au condensateur de secours (ex. énergie économisée ailleurs). */
+      ajouterSurcharge(n = 1) {
+        const ajout = Math.max(0, Math.floor(+n || 0));
+        restant += ajout;
+        return restant;
+      },
       /** Fait entrer un mot dans le nuage. Renvoie le mot, ou null s'il y est déjà ou s'il est mort. */
       ajouter(k) {
         const o = mots.get(k);
@@ -5212,7 +5521,13 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
     dessinerAnneau(1);
     fermerRapport();
     reinitialiserJournal();
+    document.body.classList.remove("mode-usine");
     $("#you").textContent = "";
+    const spk = $("#speaker");
+    if (spk) {
+      spk.textContent = "";
+      spk.className = "";
+    }
     $("#speech").textContent = "";
     $("#choices").innerHTML = "";
     reinitialiserLexique();
@@ -5264,9 +5579,26 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
         }
         quitterOuverture();
         if (texte) {
-          const mode = a("narration") ? "narr" : a("terre") ? "reply" : "";
-          await taper(texte, mode);
-          noterLigne(texte, mode);
+          let mode = "";
+          let orateur = "";
+          if (a("narration")) mode = "narr";
+          else if (a("archive")) {
+            mode = "archive";
+            orateur = valeur("archive");
+          } else if (a("voix")) {
+            mode = "voix";
+            orateur = valeur("voix");
+          } else if (a("usine")) {
+            mode = "usine";
+            orateur = valeur("usine");
+          } else if (a("radio") || a("terre")) {
+            mode = "reply";
+            orateur = valeur("radio") || valeur("terre");
+          } else {
+            orateur = etat.histoire.habillage.orateurDefaut || "MNÉMÉ";
+          }
+          await taper(texte, mode, orateur);
+          noterLigne(texte, mode, orateur);
         }
         for (const [k, v] of T) {
           if (k === "decode") await decoder((+v || 1) - 1);
@@ -5274,7 +5606,11 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
             decouperListe(v).forEach(ajouterMot);
             await attendre(300);
           } else if (k === "relu") relire(decouperListe(v));
-          else if (k === "faisceaux") {
+          else if (k === "gain_surcharge") {
+            etat.memoire.ajouterSurcharge(+v || 1);
+            afficherTampon();
+            ton(520, 0.45, 0.03);
+          } else if (k === "faisceaux") {
             const vivants = etat.memoire.nuage.filter((o) => o.alive);
             await faisceaux2([
               vivants.filter((o) => o.t === "K").map((o) => o.w),
@@ -5293,6 +5629,7 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
       const choixTampon = choix.find((c) => c.text === "tampon");
       const choixCorrosion = choix.find((c) => c.text === "corrosion");
       if (choixTampon) {
+        $("#you").textContent = "";
         const relus = await attendreRelecture();
         const etaitComposition = enComposition(story);
         derniersRelus = relus;
@@ -5315,16 +5652,22 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
         morts.forEach((o) => story.EvaluateFunction("moteur_mort", [o.w]));
         signalerFaibles(story, etat.memoire);
         if (morts.length) {
-          const msgMorts = `Corrompu${morts.length > 1 ? "s" : ""} : ${morts.map((o) => "« " + o.w + " »").join(", ")}.`;
+          const h = etat.histoire.habillage;
+          const prefixe = morts.length > 1 ? h.delestes : h.deleste;
+          const msgMorts = `${prefixe} : ${morts.map((o) => "« " + o.w + " »").join(", ")}.`;
           await taper(msgMorts, "narr");
           noterLigne(msgMorts, "narr");
           await attendreToucher();
         }
         story.ChooseChoiceIndex(choixCorrosion.index);
       } else {
+        $("#you").textContent = "";
         const idx = await choisir(choix);
         const choisi = choix.find((c) => c.index === idx);
-        if (choisi) noterChoix(choisi.text);
+        if (choisi) {
+          noterChoix(choisi.text);
+          $("#you").textContent = "▸ " + choisi.text;
+        }
         story.ChooseChoiceIndex(idx);
       }
     }

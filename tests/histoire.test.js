@@ -116,6 +116,10 @@ test('sceller MNÉMÉ + attends + silence mène à la fin « Le témoin intègre
   const texte = r.transcription.join('\n');
   assert.equal(r.fin, 'Le témoin intègre');
   assert.match(texte, /Amendement Thulé/i);
+  assert.match(texte, /\[ARCHIVE ·/, 'les extraits d’archives directs doivent apparaître');
+  assert.match(texte, /\[Mira\]/, 'les répliques directes de Mira doivent être balisées');
+  assert.match(texte, /\[UNITÉ MNÉMÉ · USINE\]/, 'la version d’usine doit être balisée');
+  assert.match(texte, /\[RADIO ·/, 'la réponse du relais 6 doit utiliser le registre radio');
   assert.deepEqual([...h.problemes], []);
 });
 

@@ -1,6 +1,6 @@
 # Signal Résiduel : guide d'écriture
 
-Pour l'histoire actuelle, « Le témoin ». Mis à jour le 6 décembre 2026.
+Pour l'histoire actuelle, « Le témoin ». Mis à jour le 7 décembre 2026.
 
 ## En bref
 
@@ -16,12 +16,12 @@ Pour comprendre l'histoire elle-même (les faits, les personnages, les chiffres)
 Le joueur se réveille sur Thulé deux heures après l'accident. MNÉMÉ, l'IA du relais, a tout vu, mais ses souvenirs de l'après-midi s'éteignent à 22 h 02.
 
 1. **Le prologue** pose la situation (avec des tableaux d'ouverture plein écran puis un premier choix) et décode le début du rapport, dans le volet qui s'ouvre sur le côté.
-2. **Six cycles**, de 16 h 02 à 22 h 02. À chacun des cinq premiers cycles, un petit choix se présente dans la station, puis le joueur choisit un à trois mots parmi ceux qui tournent autour de l'iris de MNÉMÉ et appuie sur « Rappeler ».
-   - Un mot seul : MNÉMÉ raconte le souvenir lié à ce mot.
-   - Deux mots qui vont ensemble (par exemple « Iakov » et « cuve ») : l'écran signale le lien et elle raconte ce qui les relie. Si la paire n'a pas de texte prévu, elle raconte chaque mot séparément.
+2. **Six cycles**, de 16 h 02 à 22 h 02. À chacun des cinq premiers cycles, un choix se présente dans la station, puis le joueur choisit un à trois secteurs mémoire autour de l'iris de MNÉMÉ et appuie sur « Consulter ».
+   - Un secteur seul : la console rejoue l'archive correspondante (micro, caméra, journal), puis MNÉMÉ l'éclaire.
+   - Deux secteurs qui vont ensemble (par exemple « Iakov » et « cuve ») : l'écran signale le lien et elle raconte ce qui les relie. Si la paire n'a pas de texte prévu, elle joue chaque secteur séparément.
    - Ensuite, elle réagit parfois en une ligne à ce que le joueur semble chercher.
-   - Une fois par partie, le bouton du condensateur (`⚡`) permet de stabiliser un mot affaibli sans utiliser le rappel.
-3. **Les mots qu'on ne demande pas pâlissent**, puis s'éteignent pour de bon. Au début du cycle suivant, MNÉMÉ dit ce qu'il lui reste d'un mot perdu. « sas » et « MNÉMÉ » ne s'éteignent jamais.
+   - Le bouton du condensateur (`⚡`) permet de stabiliser un secteur affaibli sans utiliser la consultation (1 impulsion au départ, +1 si on coupe la lampe de la serre au cycle 2).
+3. **Les secteurs qu'on ne consulte pas sont délestés** par le gestionnaire de batterie : ils passent en alerte rose puis disparaissent à la fin du cycle. Au début du cycle suivant, MNÉMÉ constate quelles archives sont hors ligne. « sas » et « MNÉMÉ » sont verrouillés en permanence.
 4. **Au sixième cycle** (21 h 12), le bouton devient « Sceller ». Le joueur choisit jusqu'à trois mots : chacun ajoute une phrase au rapport. Ces mots décident de la fin.
 5. **La fin** raconte les jours qui suivent, puis un écran récapitule le rapport, les pièces jointes et les souvenirs perdus.
 
@@ -85,9 +85,14 @@ Le fichier est découpé en parties numérotées, avec un titre en commentaire. 
 | --- | --- |
 | `// …` | Un commentaire, pour les auteurs. Le joueur ne le voit jamais. |
 | `… # plan: titre.jpg` | Affiche cette ligne sur un tableau d'ouverture plein écran (avec éventuellement `# cadre: sas` et `# surtitre: …`). |
-| `… # narration` | Cette ligne n'est pas dite par MNÉMÉ : c'est de la narration, affichée en petite police. |
-| `[Aube]` | Le mot est l'un des treize : il s'affiche en vert. S'il est déjà éteint, il s'affiche en signes illisibles. |
-| `[Aube/une voix]` | Si le mot « Aube » est éteint, MNÉMÉ dit « une voix » à la place. C'est ainsi qu'un souvenir perdu se voit dans le texte. |
+| `… # narration` | Cette ligne n'est pas dite par MNÉMÉ : c'est de la narration (action ou décor), affichée en italique sans nom d'orateur. |
+| `… # archive: 14 h 01 · Micro module 3` | Un extrait direct d'enregistrement (audio, caméra, journal), affiché dans un encart cyan avec sa source. |
+| `… # voix: Mira` | Une réplique directe d'un personnage humain (comme Mira dans les fins), avec son nom affiché en doré pâle. |
+| `… # usine` | Une réplique de la version d'usine froide et impersonnelle, en police machine blanche. |
+| `… # radio: Relais 6` | Une transmission radio / balise, affichée en police machine cyan. |
+| `[Aube]` | Référence à un des treize secteurs : en vert s'il est encore en ligne, en rose barré (`⊘`) s'il a été délesté. |
+| `[Aube/une voix]` | Si le secteur « Aube » est délesté, affiche « une voix » en rose à la place. |
+| `… # gain_surcharge: 1` | Ajoute une impulsion au condensateur de secours (`⚡`). |
 | `:: …` et `\#\# …` | Dans `message_terrien` : ligne d'en-tête (`::`) ou titre de section (`\#\#`, avec `\` devant chaque `#` pour qu'Inky ne le prenne pas pour un tag) du rapport. Les autres lignes se décodent avec `# decode: 1` à `# decode: 8`. |
 | `… # ajoute: cuve, attends` | Après cette ligne, ces mots apparaissent autour de l'iris. |
 | `… # consigne: …` | Remplace la petite consigne affichée sous la réplique, pour le prochain rappel. |
@@ -209,7 +214,7 @@ Le détail technique de ce que le jeu attend du fichier (fonctions, variables, t
 
 **Tous les tags reconnus par le moteur** :
 
-- En haut du fichier : `titre`, `lieu`, `bandeau`, `horloge_avant`, `horloge_pic`, `horloge_calme`, `horloge_debut`, `horloge_fin`, `pitch`, `regle`, `bouton`, `bouton_relire`, `bouton_sceller`, `tampon`, `mention`, `mention_fin`, `decor` (sans effet aujourd'hui).
-- Sur une ligne : `plan: fichier.jpg` (tableau d'ouverture plein écran), `cadre: mot` (image-souvenir centrale sur un plan), `surtitre: …` (repère en haut d'un plan), `narration`, `terre` (réplique en cyan, d'une ancienne version), `ajoute: a, b`, `relu: a, b` (remet ces mots à 3 points, comme un rappel fait devant le joueur), `decode: N`, `horloge: HH:MM` (ou `pic`, `calme`), `energie: 0..1` (l'anneau autour de l'iris et la lumière du décor), `tempete: 0..1.4` (un grondement ; les traînées de l'ancien décor ont disparu), `consigne: …`, `faisceau: a, b` (un faisceau de transmission par tag), `fin: …`, `resume: …`, `recap_titre: …` et `recap: …` (blocs de l'écran final ; `@message` y est remplacé par le bandeau).
+- En haut du fichier : `titre`, `lieu`, `bandeau`, `horloge_avant`, `horloge_pic`, `horloge_calme`, `horloge_debut`, `horloge_fin`, `orateur_defaut`, `deleste`, `delestes`, `pitch`, `regle`, `bouton`, `bouton_relire`, `bouton_sceller`, `tampon`, `mention`, `mention_fin`, `decor` (sans effet aujourd'hui).
+- Sur une ligne : `plan: fichier.jpg` (tableau d'ouverture plein écran), `cadre: mot` (image-souvenir centrale sur un plan), `surtitre: …` (repère en haut d'un plan), `narration`, `archive: source` (extrait direct d'enregistrement), `voix: Nom` (parole directe d'un personnage humain), `usine` (copie d'usine froide), `radio: source` / `terre` (transmission balise en cyan), `ajoute: a, b`, `relu: a, b` (remet ces secteurs à 3 points), `gain_surcharge: N` (ajoute des impulsions au condensateur), `decode: N`, `horloge: HH:MM` (ou `pic`, `calme`), `energie: 0..1` (l'anneau autour de l'iris et la lumière du décor), `tempete: 0..1.4` (un grondement), `consigne: …`, `faisceau: a, b` (un faisceau de transmission par tag), `fin: …`, `resume: …`, `recap_titre: …` et `recap: …` (blocs de l'écran final ; `@message` y est remplacé par le rapport).
 
 **Ce que le moteur lit ou écrit dans l'Ink** : `vie_initiale`, `vie_relu`, `taille_tampon`, `surcharges_initiales`, `permanents`, `composition` ; il écrit `vivants`, `morts`, `morts_recents`, `envoyes`, `faibles` via les fonctions `moteur_*` (et appelle `moteur_surcharge(nom)` lors d'une décharge du condensateur), et lit `phrase_rapport(nom)`, `provenance(nom)`, `a_un_lien(a, b)` ainsi que le nœud structuré `message_terrien` (`::`, `##`, lignes de contenu). Les choix nommés exactement « tampon » et « corrosion » lui sont réservés ; tout autre choix Ink s'affiche en bouton.

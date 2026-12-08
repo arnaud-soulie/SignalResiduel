@@ -24,7 +24,7 @@ function nettoyerTexte(texte) {
       const k = lexique ? lexique.cle(mot) : null;
       const o = k && etat.memoire ? etat.memoire.mot(k) : null;
       if (!o || o.alive) return mot;
-      return remplacant !== undefined ? remplacant : '▒'.repeat(mot.length);
+      return remplacant !== undefined ? remplacant : `${mot} [délesté]`;
     })
     .join('');
 }
@@ -76,7 +76,19 @@ function rendreNotes() {
       if (n.type === 'cycle') return `<div class="note-cycle">${echapper(n.texte)}</div>`;
       if (n.type === 'choix') return `<div class="note-item note-choix">▸ ${echapper(n.texte)}</div>`;
       if (n.type === 'rappel') return `<div class="note-item note-rappel">◈ ${echapper(n.texte)}</div>`;
-      return `<div class="note-item${n.mode ? ' note-' + echapper(n.mode) : ''}">${echapper(n.texte)}</div>`;
+      const etiq =
+        n.mode === 'narr'
+          ? ''
+          : `<span class="note-orateur note-orateur-${echapper(n.mode || 'mneme')}">${echapper(
+              n.mode === 'archive'
+                ? `Archive · ${n.orateur || 'enregistrement'}`
+                : n.mode === 'usine'
+                  ? n.orateur || 'Version d’usine'
+                  : n.mode === 'reply'
+                    ? `Radio · ${n.orateur || 'balise'}`
+                    : n.orateur || 'MNÉMÉ',
+            )}</span>`;
+      return `<div class="note-item${n.mode ? ' note-' + echapper(n.mode) : ''}">${etiq}${echapper(n.texte)}</div>`;
     })
     .join('');
   conteneur.scrollTop = conteneur.scrollHeight;
@@ -154,12 +166,12 @@ export function noterRappel(mots) {
 }
 
 /** Enregistre une ligne de dialogue/narration dans les notes et extrait les repères horaires vers la chronologie. */
-export function noterLigne(texte, mode = '') {
+export function noterLigne(texte, mode = '', orateur = '') {
   const brut = String(texte || '').trim();
   if (!brut) return;
   const propre = nettoyerTexte(brut);
   if (!propre) return;
-  notes.push({ type: 'ligne', texte: propre, mode });
+  notes.push({ type: 'ligne', texte: propre, mode, orateur });
   rendreNotes();
 
   const fin = horaireExtinction();

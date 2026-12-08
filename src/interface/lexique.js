@@ -4,7 +4,6 @@
 import { $, attendre, echapper } from '../utilitaires.js';
 import { etat, ambiance } from '../etat.js';
 import { enComposition, evaluer, signalerFaibles } from '../moteur/histoire.js';
-import { glyphe, motEnGlyphes } from './glyphes.js';
 import { corrompre, lettresDuMot, mettreAJourDossierRapport } from './message.js';
 import { dessinerAnneau, placerMots, tracerLiens } from './orbite.js';
 import { indice } from './parole.js';
@@ -105,7 +104,7 @@ export function reinitialiserLexique() {
   afficherTampon();
 }
 
-/** Dessine un mot selon sa vie : toujours lisible d'un coup d'œil, avec un grésillement ponctuel sur au plus une lettre. */
+/** Dessine un mot selon sa vie : toujours lisible d'un coup d'œil, avec un grésillement de trame ponctuel si fragile. */
 export function peindre(o, extra = -1) {
   const puce = puces.get(o.w);
   if (!puce) return;
@@ -114,11 +113,16 @@ export function peindre(o, extra = -1) {
   const v = o.v;
   const perm = etat.histoire.permanents.has(o.w);
   const abimee = !perm && v < vieRelu && extra > 0 && extra < o.w.length ? extra : -1;
-  el.innerHTML = [...o.w].map((c, i) => (i === abimee ? glyphe(c) || c : c)).join('');
+  el.innerHTML = [...o.w]
+    .map((c, i) => (i === abimee ? `<span class="sig">${v <= 1 ? '▒' : '░'}</span>` : echapper(c)))
+    .join('');
   puce.dataset.v = perm || v >= vieRelu ? 3 : v <= 1 ? 1 : 2;
   const allumes = perm ? 3 : Math.min(3, v);
   puce.querySelectorAll('.points i').forEach((p, i) => p.classList.toggle('on', i < allumes));
-  puce.setAttribute('aria-label', perm ? `${o.w}, ne s’use pas` : `${o.w}, ${v} sur ${Math.max(3, vieRelu)}`);
+  puce.setAttribute(
+    'aria-label',
+    perm ? `${o.w}, secteur permanent` : `${o.w}, tension ${v} sur ${Math.max(3, vieRelu)}`,
+  );
 }
 
 /** Repeint tous les mots du nuage (après une corrosion). */
@@ -142,6 +146,8 @@ export function ajouterMot(w) {
     '<span class="flotte"><span class="nom"></span><span class="points"><i></i><i></i><i></i></span></span>';
   if (etat.histoire.permanents.has(o.w)) b.classList.add('perm');
   b.onclick = () => toucherMot(o);
+  b.onmouseenter = () => montrerProvenance(o);
+  b.onfocus = () => montrerProvenance(o);
   puces.set(o.w, b);
   peindre(o);
   $('#cloud').appendChild(b);
@@ -166,12 +172,24 @@ export function montrerEnvoi(mots) {
   mots.forEach((o) => etincelles(puces.get(o.w), 20, CYAN));
 }
 
-/** Légende d'un mot (fonction Ink provenance), affichée quand on le touche. */
+/** État d'alimentation lisible d'un secteur mémoire (permanent, prioritaire, en veille, imminent). */
+function etatTension(o) {
+  if (etat.histoire.permanents.has(o.w)) return { texte: 'Verrouillé · permanent', cls: 'perm' };
+  if (o.v >= etat.histoire.vieRelu) return { texte: 'Sous tension · prioritaire', cls: 'fort' };
+  if (o.v <= 1) return { texte: 'Délestage imminent', cls: 'crit' };
+  return { texte: 'En veille · 1 cycle avant alerte', cls: 'moyen' };
+}
+
+/** Légende d'un secteur mémoire (état d'alimentation + fonction Ink provenance), affichée au survol ou au toucher. */
 function montrerProvenance(o) {
+  if (!o.alive) return;
   const t = String(evaluer(etat.story, 'provenance', [o.w], '') || '');
-  $('#prov').innerHTML = t ? `<b>${echapper(o.w)}</b> · ${echapper(t)}` : '';
+  const st = etatTension(o);
+  $('#prov').innerHTML =
+    `<b>${echapper(o.w)}</b> <span class="prov-etat ${st.cls}">${echapper(st.texte)}</span>` +
+    (t ? ` · ${echapper(t)}` : '');
   clearTimeout(minuterieProvenance);
-  if (t) minuterieProvenance = setTimeout(() => ($('#prov').innerHTML = ''), 6000);
+  minuterieProvenance = setTimeout(() => ($('#prov').innerHTML = ''), 6500);
 }
 
 /** Toucher un mot : montre sa provenance ; pendant la composition, le pose dans le tampon ou l'en retire. */
@@ -262,8 +280,8 @@ export async function attendreRelecture() {
     etat.consigne
       ? etat.consigne
       : risque
-        ? 'les mots qui vacillent en rose s’éteignent à la fin du cycle s’ils ne sont pas rappelés'
-        : `pose 1 à ${tampon} mot${tampon > 1 ? 's' : ''}, puis rappelle`,
+        ? 'les secteurs en rose seront délestés à la fin du cycle s’ils ne sont pas consultés'
+        : `pose 1 à ${tampon} secteur${tampon > 1 ? 's' : ''}, puis consulte`,
   );
   afficherTampon();
   const choisis = await new Promise((r) => (quandEnvoye = r));
@@ -276,12 +294,12 @@ export async function attendreRelecture() {
   return choisis;
 }
 
-/** Un mot meurt sous les yeux du joueur : il tremble, passe en glyphes, se brise ; un mot-clé se corrompt dans le message. */
+/** Un secteur mémoire est délesté sous les yeux du joueur : il grésille en trame rose, se brise ; le rapport marque la preuve perdue. */
 export async function tuerMot(o) {
   etat.memoire.tuer(o);
   const el = puces.get(o.w);
   el.classList.add('dying');
-  el.querySelector('.nom').innerHTML = motEnGlyphes(o.w);
+  el.querySelector('.nom').innerHTML = `<span class="sig">${'▒'.repeat(o.w.length)}</span>`;
   sonMort(o.t === 'I');
   await attendre(650);
   // Tout mot cité entre crochets dans le rapport s'y corrompt à sa mort ; sinon ses éclats s'effacent.

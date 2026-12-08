@@ -80,4 +80,14 @@ test('surcharger : remonte un mot affaibli du nuage et décrémente les surcharg
   // Plus de surcharges disponibles
   m.ajouter('cuve');
   assert.equal(m.surcharger('cuve'), null);
+
+  // ajouterSurcharge recharge le condensateur (ex. circuit de la serre coupé)
+  assert.equal(m.ajouterSurcharge(0), 0);
+  assert.equal(m.ajouterSurcharge(-2), 0);
+  assert.equal(m.ajouterSurcharge(1), 1);
+  assert.equal(m.surchargesRestantes(), 1);
+  const res2 = m.surcharger('cuve');
+  assert.ok(res2);
+  assert.equal(res2.v, 3);
+  assert.equal(m.surchargesRestantes(), 0);
 });
