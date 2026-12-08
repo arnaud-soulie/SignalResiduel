@@ -11,7 +11,8 @@ Ce fichier décrit ce que le jeu (`src/`) attend de l'histoire (`histoire/signal
 | `LIST Cles`, `LIST Souvenirs` | Le lexique : mots-clés (liés au rapport) et souvenirs (en italique) ; un mot peut avoir une image de souvenir, `src/images/souvenirs/<mot sans accent>.jpg`. | `moteur_cles()`, `moteur_souvenirs()` |
 | `=== function moteur_cles() ===`, `moteur_souvenirs()` | Renvoient chaque liste sous forme de texte « a, b, c ». | `src/moteur/histoire.js` |
 | `VAR vie_initiale`, `VAR vie_relu` | Vie d'un mot à son arrivée, et après une relecture. | `src/moteur/histoire.js` |
-| `VAR taille_tampon` | Nombre de mots par relecture (6 au plus). | idem |
+| `VAR taille_tampon` | Nombre de secteurs par consultation aux cycles d'enquête (6 au plus). | idem |
+| `VAR taille_rapport` | Facultatif : nombre de pièces jointes au tour du scellé (`composition = true`), défaut `taille_tampon`. | idem |
 | `VAR surcharges_initiales` | Nombre d'impulsions du condensateur de secours disponibles dans la partie (facultatif, défaut `0`). Permet de remonter un mot affaibli à `vie_relu` sans consommer de rappel. | idem |
 | `moteur_permanents()` | Les mots qui ne s'usent jamais (facultatif). | idem |
 | `VAR composition` | `true` pendant le tour du rapport : le bouton devient « Sceller » et `phrase_rapport(nom)` s'affiche au-dessus des cases de rappel (et en prévisualisation dans le volet Rapport). | `src/moteur/histoire.js` (`enComposition`) |
@@ -47,7 +48,7 @@ Ce fichier décrit ce que le jeu (`src/`) attend de l'histoire (`histoire/signal
 
 ## Tags
 
-**En tête du fichier (tags globaux)** : `titre`, `lieu`, `bandeau`, `horloge_avant`, `horloge_pic`, `horloge_calme`, `horloge_debut` et `horloge_fin` (les heures `HH:MM` aux deux bouts de la piste du temps ; sans elles, pas de piste), `pitch` (plusieurs), `regle` (plusieurs), `bouton`, `bouton_relire`, `bouton_sceller`, `tampon`, `orateur_defaut` (nom affiché sur les répliques par défaut, `MNÉMÉ` sinon), `deleste` / `delestes` (préfixe affiché lorsqu’un ou plusieurs secteurs mémoire s’effacent en fin de cycle), `mention`, `mention_fin`, `decor` (sans effet depuis la direction « Aurore » : les décors sont des images). Lus par `lireHabillage` dans `src/moteur/histoire.js`.
+**En tête du fichier (tags globaux)** : `titre`, `lieu`, `bandeau`, `horloge_avant`, `horloge_pic`, `horloge_calme`, `horloge_debut` et `horloge_fin` (les heures `HH:MM` aux deux bouts de la piste du temps ; sans elles, pas de piste), `pitch` (plusieurs), `regle` (plusieurs), `bouton`, `bouton_relire`, `bouton_sceller`, `tampon`, `tampon_sceller` (libellé affiché au-dessus des cases au tour du scellé), `orateur_defaut` (nom affiché sur les répliques par défaut, `MNÉMÉ` sinon), `deleste` / `delestes` (préfixe affiché lorsqu’un ou plusieurs secteurs mémoire s’effacent en fin de cycle), `mention`, `mention_fin`, `decor` (sans effet depuis la direction « Aurore » : les décors sont des images). Lus par `lireHabillage` dans `src/moteur/histoire.js`.
 
 **Sur une ligne** (traités par `src/partie/deroule.js`) :
 
@@ -64,6 +65,7 @@ Ce fichier décrit ce que le jeu (`src/`) attend de l'histoire (`histoire/signal
 | `radio: source` (ou `terre`) | Transmission radio / balise (ex. réponse retour du relais 6) : badge et style monospace cyan. |
 | `hesitation` | Marque une brève hésitation optique et sonore (chute de lueur de l’iris + micro-pause) avant la réplique. |
 | `temp: N` | Température du moyeu en °C (affichée dans la barre d’état ; pilote le givre discret sous 10 °C). |
+| `souvenir: mot` (ou `aucun`) | Affiche nettement l’image de ce secteur dans l’iris (ex. flash `# memoire:` ou réveil d’un personnage), ou vide l’iris (`aucun`). L’iris se vide aussi automatiquement sur `horloge: calme` et `usine`. |
 | `ajoute: a, b` | Ces secteurs mémoire arrivent autour de l’iris. |
 | `relu: a, b` | Ces secteurs remontent à `vie_relu`, comme après une consultation. |
 | `gain_surcharge: N` | Ajoute `N` impulsion(s) au condensateur de secours (ex. énergie récupérée sur un autre circuit). |

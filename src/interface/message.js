@@ -128,7 +128,7 @@ export async function decoder(i) {
 export function mettreAJourDossierRapport(motsSelectionnes = [], scelle = false, alerte = null) {
   const dossier = $('#rapport-dossier');
   if (!dossier) return;
-  const tampon = etat.histoire?.tampon || 3;
+  const tampon = etat.histoire?.tamponRapport || etat.histoire?.tampon || 3;
   const heureFin = etat.histoire?.habillage?.horlogeFin || '22:02';
   const statut = scelle ? 'STATUT : SCELLÉ · ÉMISSION BALISE' : `STATUT : EN INSTRUCTION · EXTINCTION ${heureFin}`;
 

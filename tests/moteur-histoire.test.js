@@ -34,6 +34,8 @@ Le [sas] est fermé.
 `;
   const h0 = chargerHistoire(ink, sansSurcharge, 'test-0');
   assert.equal(h0.surcharges, 0);
+  assert.equal(h0.tampon, 3);
+  assert.equal(h0.tamponRapport, 3);
   assert.deepEqual(h0.message, [
     { type: 'meta', texte: 'DOSSIER 42' },
     { type: 'section', texte: 'Faits' },
@@ -41,9 +43,9 @@ Le [sas] est fermé.
   ]);
 
   const avecSurcharge =
-    `# orateur_defaut: IA-7\n# deleste: Bloc purgé\n# delestes: Blocs purgés\n` +
+    `# orateur_defaut: IA-7\n# deleste: Bloc purgé\n# delestes: Blocs purgés\n# tampon_sceller: Jusqu’à 3 pièces\n` +
     BASE_INK +
-    `VAR surcharges_initiales = 2\n` +
+    `VAR taille_rapport = 4\nVAR surcharges_initiales = 2\n` +
     FONCTIONS_INK +
     `
 === message_terrien ===
@@ -52,6 +54,9 @@ Ligne simple.
 `;
   const h2 = chargerHistoire(ink, avecSurcharge, 'test-2');
   assert.equal(h2.surcharges, 2);
+  assert.equal(h2.tampon, 3);
+  assert.equal(h2.tamponRapport, 4);
+  assert.equal(h2.habillage.tamponSceller, 'Jusqu’à 3 pièces');
   assert.equal(h2.habillage.orateurDefaut, 'IA-7');
   assert.equal(h2.habillage.deleste, 'Bloc purgé');
   assert.equal(h2.habillage.delestes, 'Blocs purgés');

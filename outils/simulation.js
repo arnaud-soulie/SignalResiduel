@@ -1,7 +1,7 @@
 // Joue l'histoire sans l'afficher, avec les mêmes règles que le jeu (src/moteur/memoire.js).
 // Utilisé par simuler.js (en ligne de commande) et par les tests.
 import { creerMemoire } from '../src/moteur/memoire.js';
-import { signalerFaibles } from '../src/moteur/histoire.js';
+import { enComposition, signalerFaibles } from '../src/moteur/histoire.js';
 import { creerLexique, decouperListe, lireTags, segmenter } from '../src/moteur/texte.js';
 import { compilerFichier, ink } from './ink-node.js';
 
@@ -25,6 +25,7 @@ export function preparer(fichier) {
   const vieInitiale = +s0.variablesState.$('vie_initiale') || 2;
   const vieRelu = +s0.variablesState.$('vie_relu') || 3;
   const tampon = +s0.variablesState.$('taille_tampon') || 3;
+  const tamponRapport = +s0.variablesState.$('taille_rapport') || tampon;
   const rawSurcharges = +s0.variablesState.$('surcharges_initiales');
   const surcharges = Number.isFinite(rawSurcharges) && rawSurcharges >= 0 ? Math.floor(rawSurcharges) : 0;
   let permanents = new Set();
@@ -125,8 +126,9 @@ export function preparer(fichier) {
       const t = choix.find((c) => c.text === 'tampon');
       const c = choix.find((c) => c.text === 'corrosion');
       if (t) {
+        const cap = enComposition(s) ? tamponRapport : tampon;
         const vivants = memoire.nuage.map((o) => o.w).sort(() => aleatoire() - 0.5);
-        const n = 1 + Math.floor(aleatoire() * tampon);
+        const n = 1 + Math.floor(aleatoire() * cap);
         const ordre =
           strategie === 'prefere'
             ? vivants.sort((a, b) => prefere.indexOf(b) - prefere.indexOf(a))
@@ -135,7 +137,7 @@ export function preparer(fichier) {
               : strategie === 'souvenirs'
                 ? vivants.sort((a, b) => lexique.souvenirs.includes(b) - lexique.souvenirs.includes(a))
                 : vivants;
-        relus = ordre.slice(0, strategie === 'hasard' ? n : tampon);
+        relus = ordre.slice(0, strategie === 'hasard' ? n : cap);
         if (strategie === 'plan') {
           relus = (plan[tour] || []).map((w) => cle(w) || w);
           relus
@@ -143,7 +145,7 @@ export function preparer(fichier) {
             .forEach((w) =>
               problemes.add(`Plan, accalmie ${tour + 1} : « ${w} » n’est pas dans le nuage (absent ou mort)`),
             );
-          relus = relus.filter((w) => memoire.estDansNuage(w)).slice(0, tampon);
+          relus = relus.filter((w) => memoire.estDansNuage(w)).slice(0, cap);
         }
         tour++;
         transcription.push('\n>> Le joueur relit : ' + relus.join(' · '));
@@ -176,6 +178,7 @@ export function preparer(fichier) {
     vieInitiale,
     vieRelu,
     tampon,
+    tamponRapport,
     surcharges,
     toutesLesFins,
     problemes,

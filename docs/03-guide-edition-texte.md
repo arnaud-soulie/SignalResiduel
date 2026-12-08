@@ -16,7 +16,7 @@ Pour comprendre l'histoire elle-même (les faits, les personnages, les chiffres)
 Le joueur se réveille sur Thulé deux heures après l'accident. MNÉMÉ, l'IA du relais, a tout vu, mais ses souvenirs de l'après-midi s'éteignent à 22 h 02.
 
 1. **Le prologue** pose la situation (avec des tableaux d'ouverture plein écran puis un premier choix) et décode le début du rapport, dans le volet qui s'ouvre sur le côté.
-2. **Six cycles**, de 16 h 02 à 22 h 02. À chacun des cinq premiers cycles, un choix se présente dans la station, puis le joueur choisit un à trois secteurs mémoire autour de l'iris de MNÉMÉ et appuie sur « Consulter ».
+2. **Six cycles**, de 16 h 02 à 22 h 02. À chacun des cinq premiers cycles, un choix se présente dans la station, puis le joueur choisit un à deux secteurs mémoire autour de l'iris de MNÉMÉ et appuie sur « Consulter ».
    - Un secteur seul : la console rejoue l'archive correspondante (micro, caméra, journal), puis MNÉMÉ l'éclaire.
    - Deux secteurs qui vont ensemble (par exemple « Iakov » et « cuve ») : l'écran signale le lien et elle raconte ce qui les relie. Si la paire n'a pas de texte prévu, elle joue chaque secteur séparément.
    - Ensuite, elle réagit parfois en une ligne à ce que le joueur semble chercher.
@@ -91,6 +91,7 @@ Le fichier est découpé en parties numérotées, avec un titre en commentaire. 
 | `… # memoire: Ce matin` | Un flash de souvenir humain involontaire du protagoniste (en italique ivoire à filet pointillé). |
 | `… # hesitation` | Ajoute une brève hésitation lumineuse de l'iris et de la frappe avant la réplique. |
 | `… # temp: 12` | Règle la température affichée du moyeu en °C (pilote aussi le givre discret sous 10 °C). |
+| `… # souvenir: Mira` | Affiche nettement l’image de ce secteur dans l’iris (ou `aucun` pour vider l’iris). |
 | `… # usine` | Une réplique de la version d'usine froide et impersonnelle, en police machine blanche. |
 | `… # radio: Relais 6` | Une transmission radio / balise, affichée en police machine cyan. |
 | `[Aube]` | Référence à un des treize secteurs : en vert s'il est encore en ligne, en rose barré (`⊘`) s'il a été délesté. |
@@ -166,7 +167,7 @@ Tout en haut du fichier, chaque ligne `# nom: texte` règle un texte fixe de l'�
 | `# pitch:`, `# regle:` | Les paragraphes de l'écran d'accueil (on peut en mettre plusieurs). |
 | `# bouton:` | Le bouton qui lance la partie. |
 | `# bouton_relire:`, `# bouton_sceller:` | Le bouton d'envoi des mots, aux cycles 1 à 5 puis au cycle 6. |
-| `# tampon:` | Le texte au-dessus des trois cases de rappel. |
+| `# tampon:`, `# tampon_sceller:` | Le texte au-dessus des cases de consultation (cycles 1 à 5) puis du scellé (cycle 6). |
 | `# mention:`, `# mention_fin:` | Les petites mentions en bas de l'écran d'accueil et de l'écran final. |
 | `# decor: glace` | Réglage de l'ancienne version, sans effet aujourd'hui : les décors sont des images (dossier `src/images/`). |
 
@@ -188,7 +189,7 @@ Certains noms du fichier datent des premières versions. Voici ce qu'ils désign
 | --- | --- |
 | `Cles` | Les mots qui comptent pour le rapport : sas, MNÉMÉ, attends, quarante, cuve, carnet, cabine, somnifère, silence. |
 | `Souvenirs` | Les personnes : Aube, Iakov, Sun, Mira. |
-| `tampon`, `relire` | Les trois cases de rappel, et le moment où le joueur y pose ses mots. |
+| `tampon`, `relire` | Les cases de consultation (2 en enquête, 3 au scellé), et le moment où le joueur y pose ses secteurs. |
 | `corrosion`, `corroder` | La fin d'un cycle : les mots non demandés pâlissent ou s'éteignent. |
 | `vie` | Les points d'un mot : 2 quand il apparaît, 3 quand on le rappelle, un de moins à chaque cycle sans rappel. À 0, il s'éteint. |
 | `faibles` | Les mots qui n'ont plus qu'un point (pâles). |
@@ -217,7 +218,7 @@ Le détail technique de ce que le jeu attend du fichier (fonctions, variables, t
 
 **Tous les tags reconnus par le moteur** :
 
-- En haut du fichier : `titre`, `lieu`, `bandeau`, `horloge_avant`, `horloge_pic`, `horloge_calme`, `horloge_debut`, `horloge_fin`, `orateur_defaut`, `deleste`, `delestes`, `pitch`, `regle`, `bouton`, `bouton_relire`, `bouton_sceller`, `tampon`, `mention`, `mention_fin`, `decor` (sans effet aujourd'hui).
-- Sur une ligne : `plan: fichier.jpg` (tableau d'ouverture plein écran), `cadre: mot` (image-souvenir centrale sur un plan), `surtitre: …` (repère en haut d'un plan), `narration`, `archive: source` (extrait direct d'enregistrement), `memoire: repère` (flash humain), `voix: Nom` (parole directe d'un personnage humain), `usine` (copie d'usine froide avec coupure sonore), `radio: source` / `terre` (transmission balise en cyan), `hesitation` (bref recul optique), `temp: N` (température en °C), `ajoute: a, b`, `relu: a, b` (remet ces secteurs à 3 points), `gain_surcharge: N` (ajoute des impulsions au condensateur), `decode: N`, `horloge: HH:MM` (ou `pic`, `calme`), `energie: 0..1` (l'anneau autour de l'iris, la lumière et la chaleur de la nappe sonore), `tempete: 0..1.4` (un grondement), `consigne: …`, `faisceau: a, b` (un faisceau de transmission par tag), `fin: …`, `resume: …`, `recap_titre: …` et `recap: …` (blocs de l'écran final ; `@message` y est remplacé par le rapport).
+- En haut du fichier : `titre`, `lieu`, `bandeau`, `horloge_avant`, `horloge_pic`, `horloge_calme`, `horloge_debut`, `horloge_fin`, `orateur_defaut`, `deleste`, `delestes`, `pitch`, `regle`, `bouton`, `bouton_relire`, `bouton_sceller`, `tampon`, `tampon_sceller`, `mention`, `mention_fin`, `decor` (sans effet aujourd'hui).
+- Sur une ligne : `plan: fichier.jpg` (tableau d'ouverture plein écran), `cadre: mot` (image-souvenir centrale sur un plan), `surtitre: …` (repère en haut d'un plan), `narration`, `archive: source` (extrait direct d'enregistrement), `memoire: repère` (flash humain), `voix: Nom` (parole directe d'un personnage humain), `usine` (copie d'usine froide avec coupure sonore), `radio: source` / `terre` (transmission balise en cyan), `hesitation` (bref recul optique), `temp: N` (température en °C), `souvenir: mot` (ou `aucun`, image affichée dans l’iris), `ajoute: a, b`, `relu: a, b` (remet ces secteurs à 3 points), `gain_surcharge: N` (ajoute des impulsions au condensateur), `decode: N`, `horloge: HH:MM` (ou `pic`, `calme`), `energie: 0..1` (l'anneau autour de l'iris, la lumière et la chaleur de la nappe sonore), `tempete: 0..1.4` (un grondement), `consigne: …`, `faisceau: a, b` (un faisceau de transmission par tag), `fin: …`, `resume: …`, `recap_titre: …` et `recap: …` (blocs de l'écran final ; `@message` y est remplacé par le rapport).
 
-**Ce que le moteur lit ou écrit dans l'Ink** : `vie_initiale`, `vie_relu`, `taille_tampon`, `surcharges_initiales`, `permanents`, `composition` ; il écrit `vivants`, `morts`, `morts_recents`, `envoyes`, `faibles` via les fonctions `moteur_*` (et appelle `moteur_surcharge(nom)` lors d'une décharge du condensateur), et lit `phrase_rapport(nom)`, `provenance(nom)`, `a_un_lien(a, b)` ainsi que le nœud structuré `message_terrien` (`::`, `##`, lignes de contenu). Les choix nommés exactement « tampon » et « corrosion » lui sont réservés ; tout autre choix Ink s'affiche en bouton.
+**Ce que le moteur lit ou écrit dans l'Ink** : `vie_initiale`, `vie_relu`, `taille_tampon`, `taille_rapport`, `surcharges_initiales`, `permanents`, `composition` ; il écrit `vivants`, `morts`, `morts_recents`, `envoyes`, `faibles` via les fonctions `moteur_*` (et appelle `moteur_surcharge(nom)` lors d'une décharge du condensateur), et lit `phrase_rapport(nom)`, `provenance(nom)`, `a_un_lien(a, b)` ainsi que le nœud structuré `message_terrien` (`::`, `##`, lignes de contenu). Les choix nommés exactement « tampon » et « corrosion » lui sont réservés ; tout autre choix Ink s'affiche en bouton.

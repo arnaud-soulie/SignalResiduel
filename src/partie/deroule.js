@@ -3,7 +3,7 @@
 //
 // Tags reconnus (détail dans docs/contrat-ink.md) :
 //   narration, archive: source, memoire: repère, voix: Nom, usine, radio: source, terre, hesitation,
-//   temp: N, ajoute: a, b, relu: a, b, gain_surcharge: N, decode: N, horloge: 05:20|pic|calme,
+//   temp: N, souvenir: mot|aucun, ajoute: a, b, relu: a, b, gain_surcharge: N, decode: N, horloge: 05:20|pic|calme,
 //   tempete: 0.5, energie: 0.4, consigne: texte, faisceaux, faisceau: a, b, fin: Titre, resume: texte,
 //   recap_titre: … et recap: … (blocs de l'écran final ; @message = le rapport avec ses mentions [délesté])
 // Choix réservés : « tampon » (le joueur consulte des secteurs) et « corrosion » (les secteurs inactifs se délèstent).
@@ -119,7 +119,10 @@ export async function jouer() {
           noterCycle(v);
           etat.picMaintenant = v === 'pic';
           if (v === 'pic') demarrerBalise();
-          if (v === 'calme') etat.calme = true;
+          if (v === 'calme') {
+            etat.calme = true;
+            ambiance.souvenir = null;
+          }
         } else if (k === 'temp') {
           reglerTemperature(+v);
         } else if (k === 'tempete') {
@@ -140,6 +143,9 @@ export async function jouer() {
           else recap[recap.length - 1].x = v;
         }
       }
+
+      if (a('usine')) ambiance.souvenir = null;
+      if (a('souvenir')) poserSouvenir(valeur('souvenir'));
 
       const plan = valeur('plan');
       if (plan) {
@@ -227,8 +233,11 @@ export async function jouer() {
       montrerEnvoi(relus);
       relus.forEach((o) => etat.memoire.relire(o.w));
       peindreTout();
-      // Le premier secteur consulté qui a une image devient le souvenir de l'iris.
-      ambiance.souvenir = relus.find((o) => aUnSouvenir(o.w)) || ambiance.souvenir;
+      // Le secteur le plus spécifique (hors permanents si possible) devient l'image de l'iris.
+      const perm = etat.histoire.permanents;
+      const choisiSouvenir =
+        relus.find((o) => !perm.has(o.w) && aUnSouvenir(o.w)) || relus.find((o) => aUnSouvenir(o.w));
+      if (choisiSouvenir) ambiance.souvenir = choisiSouvenir;
       story.EvaluateFunction('moteur_vider');
       relus.forEach((o) => story.EvaluateFunction('moteur_envoyer', [o.w]));
       await attendre(500);
@@ -276,6 +285,21 @@ export async function jouer() {
     enregistrerPartie({ fin, pieces: piecesScellees, paires, totalPaires, totalFins: 5, ramenee });
   }
   afficherFin(fin, resume, recap, messageAvecTrous());
+
+  /** Tag # souvenir : affiche nettement une image dans l'iris, ou la retire (« aucun »). */
+  function poserSouvenir(nom) {
+    const propre = String(nom || '').trim();
+    if (!propre || /^(aucun|vide|off|non|-)$/i.test(propre)) {
+      ambiance.souvenir = null;
+      return;
+    }
+    const k = lexique.cle(propre) || propre;
+    if (!aUnSouvenir(k)) {
+      console.warn('# souvenir : aucune image pour :', propre);
+      return;
+    }
+    ambiance.souvenir = { w: k, v: etat.histoire.vieRelu, alive: true };
+  }
 
   /** Tag # relu : ces secteurs vivants remontent à vie_relu, comme consultés, et sortent de « faibles ». */
   function relire(mots) {

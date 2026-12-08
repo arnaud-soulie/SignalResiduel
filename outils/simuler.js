@@ -54,9 +54,10 @@ for (let i = 0; i < N; i++) {
   if (!exemple[r.fin]) exemple[r.fin] = r.survivants.join(', ');
 }
 if (!lire) {
-  const { lexique, vieInitiale, vieRelu, tampon } = histoire;
+  const { lexique, vieInitiale, vieRelu, tampon, tamponRapport } = histoire;
+  const infoRapport = tamponRapport && tamponRapport !== tampon ? `, rapport ${tamponRapport}` : '';
   console.log(
-    `${N} parties simulées (lexique : ${lexique.cles.length} mots-clés, ${lexique.souvenirs.length} souvenirs ; vie ${vieInitiale}, relu ${vieRelu}, tampon ${tampon})\n`,
+    `${N} parties simulées (lexique : ${lexique.cles.length} mots-clés, ${lexique.souvenirs.length} souvenirs ; vie ${vieInitiale}, relu ${vieRelu}, tampon ${tampon}${infoRapport})\n`,
   );
   for (const [f, n] of Object.entries(fins).sort((a, b) => b[1] - a[1]))
     console.log(`  ${((100 * n) / N).toFixed(1).padStart(5)} %  ${f}    ex. survivants : ${exemple[f]}`);

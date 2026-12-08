@@ -78,6 +78,7 @@ export function chargerHistoire(ink, source, nom, surErreur) {
   const vieInitiale = nombre('vie_initiale', 2);
   const vieRelu = nombre('vie_relu', 3);
   const tampon = Math.min(6, nombre('taille_tampon', 3));
+  const tamponRapport = Math.min(6, nombre('taille_rapport', tampon));
   let surcharges = 0;
   try {
     const x = +variables.$('surcharges_initiales');
@@ -116,6 +117,7 @@ export function chargerHistoire(ink, source, nom, surErreur) {
     vieInitiale,
     vieRelu,
     tampon,
+    tamponRapport,
     surcharges,
     permanents,
     message,
@@ -149,6 +151,7 @@ export function lireHabillage(tagsGlobaux) {
     mention: un('mention', ''),
     mentionFin: un('mention_fin', ''),
     tampon: un('tampon', ''),
+    tamponSceller: un('tampon_sceller', ''),
     relire: un('bouton_relire', 'Relire'),
     sceller: un('bouton_sceller', 'Sceller'),
     orateurDefaut: un('orateur_defaut', 'MNÉMÉ'),

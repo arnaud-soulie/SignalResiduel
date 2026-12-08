@@ -16,7 +16,8 @@ test('le lexique et les réglages sont lus', () => {
   const h = preparer();
   assert.ok(h.lexique.cles.length > 0, 'mots-clés');
   assert.ok(h.lexique.souvenirs.length > 0, 'souvenirs');
-  assert.ok(h.tampon >= 1 && h.tampon <= 6);
+  assert.equal(h.tampon, 2, '2 cases en enquête aux cycles 1 à 5');
+  assert.equal(h.tamponRapport, 3, '3 pièces jointes au scellé du cycle 6');
   assert.ok(h.toutesLesFins.length > 0, 'au moins une # fin');
 });
 
@@ -26,12 +27,14 @@ const normaliserImage = (s) =>
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase();
 
-test('les tableaux # plan et # cadre référencés dans l’Ink existent', () => {
+test('les tableaux # plan, # cadre et # souvenir référencés dans l’Ink existent', () => {
   const { source } = compilerFichier();
   const lignes = source.split('\n').filter((l) => !/^\s*\/\//.test(l));
   const plans = lignes.flatMap((l) => [...l.matchAll(/#\s*plan:\s*([^\s#]+)/g)].map((m) => m[1].trim()));
   const cadres = lignes.flatMap((l) => [...l.matchAll(/#\s*cadre:\s*([^\s#]+)/g)].map((m) => m[1].trim()));
-  assert.ok(plans.length > 0, 'au moins un # plan pour la séquence d’ouverture');
+  const souvenirs = lignes.flatMap((l) => [...l.matchAll(/#\s*souvenir:\s*([^\s#]+)/g)].map((m) => m[1].trim()));
+  assert.ok(plans.length >= 4, 'au moins quatre # plan pour la séquence d’ouverture');
+  assert.ok(souvenirs.length > 0, 'des repères # souvenir pour synchroniser l’iris');
   for (const f of plans) {
     assert.ok(fs.existsSync(path.join(RACINE, 'src', 'images', f)), `image # plan absente : src/images/${f}`);
   }
@@ -40,6 +43,14 @@ test('les tableaux # plan et # cadre référencés dans l’Ink existent', () =>
     assert.ok(
       fs.existsSync(path.join(RACINE, 'src', 'images', 'souvenirs', f)),
       `image # cadre absente : src/images/souvenirs/${f}`,
+    );
+  }
+  for (const s of souvenirs) {
+    if (/^(aucun|vide|off|non|-)$/i.test(s)) continue;
+    const f = `${normaliserImage(s)}.jpg`;
+    assert.ok(
+      fs.existsSync(path.join(RACINE, 'src', 'images', 'souvenirs', f)),
+      `image # souvenir absente : src/images/souvenirs/${f}`,
     );
   }
 });
@@ -84,11 +95,11 @@ test('suivre la piste Iakov + cuve sur 6 cycles déclenche Iakov + cuve et rév�
   const h = preparer();
   const r = h.partie('plan', {
     plan: [
-      ['Iakov', 'Aube', 'quarante'],
-      ['Iakov', 'cuve', 'quarante'],
-      ['attends', 'Aube', 'Mira'],
-      ['MNÉMÉ', 'cabine', 'somnifère'],
-      ['Mira', 'attends', 'cuve'],
+      ['Iakov', 'Aube'],
+      ['Iakov', 'cuve'],
+      ['attends', 'cuve'],
+      ['MNÉMÉ', 'cabine'],
+      ['attends', 'cuve'],
       ['MNÉMÉ', 'attends', 'cuve'],
     ],
     aleatoire: aleatoireFixe(3),
@@ -104,11 +115,11 @@ test('sceller MNÉMÉ + attends + silence mène à la fin « Le témoin intègre
   const h = preparer();
   const r = h.partie('plan', {
     plan: [
-      ['Iakov', 'Aube', 'quarante'],
-      ['Iakov', 'cuve', 'carnet'],
-      ['attends', 'MNÉMÉ', 'Mira'],
-      ['MNÉMÉ', 'cabine', 'somnifère'],
-      ['MNÉMÉ', 'silence', 'attends'],
+      ['Iakov', 'Aube'],
+      ['Iakov', 'cuve'],
+      ['attends', 'MNÉMÉ'],
+      ['MNÉMÉ', 'cabine'],
+      ['MNÉMÉ', 'silence'],
       ['MNÉMÉ', 'attends', 'silence'],
     ],
     aleatoire: aleatoireFixe(5),
@@ -139,7 +150,7 @@ test('alerte_rapport, etat_enquete et moteur_triage répondent de façon cohére
   assert.match(String(s.EvaluateFunction('alerte_rapport', ['attends', '', ''])), /^WARN::.*aucun opérateur/i);
   assert.match(String(s.EvaluateFunction('alerte_rapport', ['cuve', 'carnet', ''])), /^INFO::.*avarie matérielle/i);
   const enquete = String(s.EvaluateFunction('etat_enquete'));
-  assert.match(enquete, /13 h 40::inconnu::/);
+  assert.match(enquete, /Avant 14 h::inconnu::/);
   assert.match(enquete, /14 h 02 min 05::fait::/);
   s.EvaluateFunction('moteur_triage', ['Sun', 'cuve']);
   assert.ok(s.variablesState.$('triage_fait'));

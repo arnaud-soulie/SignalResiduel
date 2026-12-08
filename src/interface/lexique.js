@@ -22,6 +22,7 @@ import {
   ton,
 } from '../son/son.js';
 import { briserMot, etincelles } from '../visuel/effets.js';
+import { aUnSouvenir } from '../visuel/souvenir.js';
 
 /** clé du secteur → son bouton dans le nuage */
 const puces = new Map();
@@ -177,6 +178,7 @@ export function installerLexique() {
       if (!cible || !etat.memoire.surcharger(cible.w)) return;
       const idx = etat.selection.indexOf(cible);
       if (idx >= 0) etat.selection.splice(idx, 1);
+      if (aUnSouvenir(cible.w)) ambiance.souvenir = cible;
       annulerArmementTriage();
       peindreTout();
       montrerRelus([cible]);
@@ -264,9 +266,36 @@ export function installerLexique() {
   }, 1300);
 }
 
+/** Capacité du tampon selon la phase : taille_tampon en enquête, taille_rapport au scellé. */
+function capaciteTampon(composition) {
+  const h = etat.histoire;
+  if (!h) return 3;
+  return composition ? h.tamponRapport || h.tampon : h.tampon;
+}
+
+/** Construit (ou adapte) les cases du tampon et son libellé selon le nombre de cases actives. */
+function assurerCases(composition) {
+  const n = capaciteTampon(composition);
+  const { habillage } = etat.histoire;
+  const conteneur = $('#slots');
+  if (conteneur.querySelectorAll('.slot').length !== n) {
+    conteneur.innerHTML = Array.from({ length: n }, (_, i) => `<button class="slot" data-i="${i}"></button>`).join('');
+    conteneur.querySelectorAll('.slot').forEach(
+      (s) =>
+        (s.onclick = () => {
+          const o = etat.selection[+s.dataset.i];
+          if (o) toucherMot(o);
+        }),
+    );
+  }
+  const lib = composition ? habillage.tamponSceller || habillage.tampon : habillage.tampon;
+  $('#buf .lab').textContent =
+    lib ||
+    `${n > 1 ? 'Les secteurs posés ici sont consultés' : 'Le secteur posé ici est consulté'} et maintenu${n > 1 ? 's' : ''}`;
+}
+
 /** Vide le nuage et prépare les cases du tampon (nouvelle partie). */
 export function reinitialiserLexique() {
-  const { tampon, habillage } = etat.histoire;
   puces.clear();
   dernierePaire = '';
   alerteCourante = null;
@@ -280,19 +309,7 @@ export function reinitialiserLexique() {
   $('#liens')
     .querySelectorAll('line')
     .forEach((l) => l.remove());
-  $('#slots').innerHTML = Array.from({ length: tampon }, (_, i) => `<button class="slot" data-i="${i}"></button>`).join(
-    '',
-  );
-  document.querySelectorAll('.slot').forEach(
-    (s) =>
-      (s.onclick = () => {
-        const o = etat.selection[+s.dataset.i];
-        if (o) toucherMot(o);
-      }),
-  );
-  $('#buf .lab').textContent =
-    habillage.tampon ||
-    `${tampon > 1 ? 'Les secteurs posés ici sont consultés' : 'Le secteur posé ici est consulté'} et maintenu${tampon > 1 ? 's' : ''}`;
+  assurerCases(false);
   afficherTampon();
 }
 
@@ -384,16 +401,26 @@ function montrerProvenance(o) {
   minuterieProvenance = setTimeout(() => ($('#prov').innerHTML = ''), 6500);
 }
 
-/** Toucher un secteur : montre sa provenance ; pendant la consultation, le pose dans le tampon ou l'en retire. */
+/** Toucher un secteur : montre sa provenance et son image dans l'iris ; pendant la consultation, le pose dans le tampon ou l'en retire. */
 function toucherMot(o) {
   if (!o.alive) return;
   montrerProvenance(o);
-  if (etat.phase !== 'compose') return;
+  if (etat.phase !== 'compose') {
+    if (aUnSouvenir(o.w)) ambiance.souvenir = o;
+    return;
+  }
+  const composition = !!(etat.story && enComposition(etat.story));
   const sel = etat.selection;
   const i = sel.indexOf(o);
-  if (i >= 0) sel.splice(i, 1);
-  else if (sel.length < etat.histoire.tampon) sel.push(o);
-  else return;
+  if (i >= 0) {
+    sel.splice(i, 1);
+    const reste = [...sel].reverse().find((x) => aUnSouvenir(x.w));
+    if (reste) ambiance.souvenir = reste;
+    else if (ambiance.souvenir === o) ambiance.souvenir = null;
+  } else if (sel.length < capaciteTampon(composition)) {
+    sel.push(o);
+    if (aUnSouvenir(o.w)) ambiance.souvenir = o;
+  } else return;
   annulerArmementTriage();
   annulerMaintien(false);
   bip(i >= 0 ? 330 : 700, 0.05);
@@ -406,6 +433,7 @@ export function afficherTampon() {
   const story = etat.story;
   const lib = etat.histoire.habillage;
   const composition = !!(story && enComposition(story));
+  assurerCases(composition);
   document.querySelectorAll('.slot').forEach((s, i) => (s.textContent = sel[i] ? sel[i].w : ''));
 
   annulerInterference();
@@ -514,7 +542,8 @@ export function afficherTampon() {
 
 /** Le joueur compose : attend qu'il pose ses secteurs et consulte (ou maintienne pour sceller). Renvoie les secteurs choisis. */
 export async function attendreRelecture() {
-  const { tampon, permanents } = etat.histoire;
+  const { permanents } = etat.histoire;
+  const cap = capaciteTampon(!!(etat.story && enComposition(etat.story)));
   etat.phase = 'compose';
   $('#cloud').classList.remove('locked');
   if (!ecranLarge()) fermerRapport();
@@ -525,7 +554,7 @@ export async function attendreRelecture() {
       ? etat.consigne
       : risque
         ? 'les secteurs en rose seront délestés à la fin du cycle s’ils ne sont pas consultés'
-        : `pose 1 à ${tampon} secteur${tampon > 1 ? 's' : ''}, puis consulte`,
+        : `pose 1 à ${cap} secteur${cap > 1 ? 's' : ''}, puis consulte`,
   );
   afficherTampon();
   const choisis = await new Promise((r) => (quandEnvoye = r));
@@ -561,6 +590,7 @@ export async function tuerMot(o, dejaTue = false) {
     ambiance.soi = Math.max(0.25, ambiance.soi - 0.75 / Math.max(1, etat.histoire.lexique.souvenirs.length));
   if (cibles.length) setTimeout(() => corrompre(cibles), 1300);
   await attendre(900);
+  if (ambiance.souvenir?.w === o.w) ambiance.souvenir = null;
 }
 
 /** Pendant les faisceaux, le nuage s'efface presque. */

@@ -15,12 +15,10 @@
    [MNÉMÉ] Quand la soudure a claqué à 14 h 02, le châssis de la cuve s’est affaissé sur les jambes de Iakov. Mon calcul d’urgence de 14 h 03 — quarante secondes pour le dégager — est encore en mémoire vive.
    [MNÉMÉ] Par où veux-tu commencer ? Touche un secteur pour voir sa source, puis consulte-le seul ou croise-en deux.
 
->> Le joueur relit : Iakov · Aube · quarante
+>> Le joueur relit : Iakov · Aube
    [ARCHIVE · 14 h 02 min 10 · Micro module 3 · Iakov et Aube] Claquement d’acier, sirène de fuite ; la voix rauque de Iakov depuis le sol : « Laisse-moi là, bon sang, l’air fout le camp ! Passez le sas tous les deux ! » Aucune réponse d’Aube — seulement le choc métallique du vérin calé sous la poutrelle.
    [MNÉMÉ] Elle s’était déjà jetée à genoux dans le brouillard blanc pour le sortir de là.
-   [ARCHIVE · 14 h 03 min 08 · Télémétrie MNÉMÉ] Course mesurée du vérin hydraulique : quarante secondes estimées pour dégager les jambes de Iakov et rejoindre le sas 3.
-   [MNÉMÉ] Je fais des centaines d’estimations semblables chaque minute pendant une avarie ; prise isolément, celle-là ressemblait à un simple calcul de routine.
-   § Dans ton dos, l’éclairage du moyeu baisse d’un cran ; le thermomètre tombe déjà à quatorze degrés.
+   § Dans ton dos, l’éclairage du moyeu baisse d’un cran ; le thermomètre tombe déjà à 14 degrés.
    § Pour isoler la conduite percée et garder un filet de chaleur dans l’abri, tu attrapes le volant de la vanne 12 sur la cloison, mais le métal grippé par le gel refuse de bouger.
    [MNÉMÉ] Deux petits coups secs sur le coude en cuivre avec la paume, puis tu tournes sans forcer. C’est toi qui m’as appris le truc au début de ce deuxième quart — en presque quatre ans de veille ensemble, tu connais chaque tuyau de Thulé.
    § Tu frappes deux coups secs contre le cuivre glacé : le volant cède aussitôt sous tes doigts. Sans le réacteur, il faudra au moins une semaine de manœuvres à la main, vanne après vanne, pour relancer le chauffage avec l’aide de MNÉMÉ.
@@ -38,20 +36,20 @@
    § Pour économiser du courant, MNÉMÉ éteint les rampes horticoles, mais laisse hésiter la dernière petite lampe au-dessus des feuilles vertes.
 >> Choix : Laisser la petite lampe allumée sur le basilic
    [MNÉMÉ] Je la laisse sur la ligne de secours. Quatre watts ne sauveront pas le réacteur, et Aube ne m’aurait jamais pardonné de laisser geler ce pot.
-   [MNÉMÉ] Trois nouveaux secteurs remontent dans ma mémoire vive : les capteurs de la cuve, la transcription du carnet de Iakov, et un brouillon vocal qu’Aube dictait pour Mira, que j’ai maintenu sous tension en priorité.
-   [relu] Mira
+   [MNÉMÉ] Trois nouveaux secteurs remontent dans ma mémoire vive : les capteurs de la cuve, la transcription du carnet de Iakov, et un brouillon vocal qu’Aube dictait pour Mira.
    [MNÉMÉ] Comme tu as déjà le carnet papier sous les yeux, j’ai verrouillé sa transcription en mémoire prioritaire.
    [relu] carnet
    [MNÉMÉ] Tout ne commence pas à 14 h 02 : les relevés d’avant la rupture éclairent déjà bien des choses. À toi de choisir ce que tu veux consulter ou sauver du délestage.
 
->> Le joueur relit : Iakov · cuve · Mira
-   [ARCHIVE · 14 h 01 · Micro module 3 · Iakov et Aube] Iakov devant le manomètre à 7,6 bars : « Ça suinte sous le cordon, on vidange tout de suite ? » Réponse d’Aube en regardant l’heure : « Non, ça tient encore, on purge juste après avoir rangé le matériel de sortie. »
-   [MNÉMÉ] La purge se décide toujours par l’équipage au relevé manuel ; mes vannes n’avaient pas le droit de vidanger sans feu vert. Et les capteurs acoustiques de la cuve montrent une fissure de fatigue interne — un défaut de série qui menace les cuves identiques des onze autres relais, à commencer par le relais 6, plus vieux que le nôtre.
+>> Le joueur relit : Iakov · Mira
    [ARCHIVE · 13 h 50 · Console vocale du moyeu · Aube] Voix douce d’Aube devant la console : « Coucou ma grande, la nouvelle source de l’antenne est enfin en place. Ton basilic a fleuri cette nuit, j’ai pincé les tiges du haut comme tu m’avais… » Au loin, la voix de Iakov depuis le sas : « Aube, on t’attend pour la pression ! » — « J’arrive ! » Clic de pause.
    [MNÉMÉ] Un message personnel n’est gravé sur disque qu’au mot « envoyer ». Comme Aube comptait finir sa phrase en revenant du hangar, ce brouillon pour Mira n’existe plus que dans ma mémoire vive.
-   § Secteurs délestés : Sun
+   [ARCHIVE · 14 h 01 · Micro module 3 · Iakov] Cliquetis d’un doigt sur la vitre du manomètre : « Sept bars six… Hier soir, on était encore à huit tout rond. » Frottement d’un gant retiré, puis la voix bourrue de Iakov contre la paroi : « Hé, Aube, viens voir, ça givre sous la soudure — ça suinte par là. »
+   [MNÉMÉ] C’était une minute avant que la soudure ne cède contre la coque extérieure.
+   § Secteurs délestés : Sun, quarante
 
    [MNÉMÉ] Le secteur Sun ⊘ vient d’être délesté : la bande vidéo de son demi-tour devant la porte ouverte est perdue.
+   [MNÉMÉ] Le secteur quarante ⊘ vient d’être délesté : le calcul de risque de 14 h 03 n’est plus en mémoire vive.
    § Sur le volant froid de la vanne 12, une trace grise de crayon gras rappelle encore la paume de Iakov.
    [SOUVENIR · Hier soir · Moyeu] Hier soir à la table du moyeu, Iakov avait repoussé sa tasse en grognant : « C’est toi qui fais le relevé demain à 14 h ? Tant mieux — avec toi, Aube n’ose jamais repousser une purge. »
    § En repassant devant le sas 3, ton regard se fige sur le panneau de commande mural : le voyant du verrouillage étanche est rouge fixe, mais le voyant jaune de la sirène d’évacuation n’a enregistré aucun déclenchement à 14 h 03.
@@ -63,11 +61,13 @@
    [MNÉMÉ] Les vérins du sas passent par mon tableau, évidemment. Mais tu connais le règlement de la Chaîne : si une IA contredit un ordre humain direct, la sécurité la réinitialise à sa version d’usine sur-le-champ. Je ne vais pas inventer une désobéissance qui n’existe pas.
    [MNÉMÉ] Tu peux ouvrir ce fragment attends, ou t’assurer d’abord que les relevés techniques de la cuve ne soient pas délestés avant le rapport.
 
->> Le joueur relit : attends · Aube · Mira
-   [ARCHIVE · 14 h 03 min 07 · Caméra module 3] Zoom caméra module 3 à 14 h 03 : Aube a la tête baissée près du vérin, mais son bras droit est tendu vers le boîtier mural de l’interphone — alors que Sun est déjà agenouillé contre son épaule.
-   [MNÉMÉ] Elle n’avait aucune raison d’appuyer sur l’interphone pour parler à Sun, juste à côté d’elle… C’est côté console qu’elle s’adressait.
+>> Le joueur relit : attends · Mira
    [MNÉMÉ] Dix minutes avant la brèche, Aube avait posé sa tasse encore chaude à côté de la console avant de suivre Iakov. Si tu ne joins pas Mira au rapport, cette bande s’éteint définitivement à 22 h 02.
+   [ARCHIVE · 14 h 03 · Micro d’ambiance module 3] Noyé dans le sifflement furieux de la fuite d’air, un seul mot crié par Aube : « Attends ! »
+   [MNÉMÉ] Sur le moment, j’ai pensé qu’elle retenait Sun près du vérin.
+   § Secteurs délestés : cuve
 
+   [MNÉMÉ] Le secteur cuve ⊘ vient d’être délesté : l’expertise matérielle sur le défaut de série des soudures est perdue.
    § En passant devant le vestiaire, la veste de Sun — encore trop grande pour ses épaules — pend au crochet juste au-dessus du gant droit oublié.
    [SOUVENIR · Midi · Antenne] À midi, en haut du mât, les doigts de Sun tremblaient tellement sur son mousqueton au-dessus du vide que tu avais pris sa dernière heure dehors. En redescendant, il t’avait glissé tout bas : « Promis, je ne dirai rien à Aube. »
    § En revenant dans la coursive principale, ton regard glisse vers ta propre couchette, à six mètres du levier manuel du sas 3. Sa porte coulissante est restée grande ouverte ; sur la tablette de chevet traînent ton gobelet vide, ton tube de somnifères et ta tablette de relevé — celle que tu aurais dû emporter au module 3 à 14 h.
@@ -85,16 +85,14 @@
    [MNÉMÉ] Deux secteurs du moyeu remontent autour de l’iris : la caméra de ta cabine à 14 h 03, et le micro de ton somnifère à 13 h 40.
    [MNÉMÉ] Tu sais maintenant ce que j’ai fait à 14 h 03. Vérifie ta propre part de cette journée — et ce qui se passait côté moyeu pendant la fermeture.
 
->> Le joueur relit : MNÉMÉ · cabine · somnifère
+>> Le joueur relit : MNÉMÉ · cabine
    [ARCHIVE · 14 h 03 min 08 · Corrélation MNÉMÉ / Moyeu] Croisement télémétrie / caméra moyeu : porte de la cabine 4 ouverte, occupant endormi à six mètres du levier du sas 3 et personne dans la coursive ; risque de dépressurisation de l’abri en 2 s si rupture totale de la cuve.
    [MNÉMÉ] Quand la fissure s’est mise à courir le long de la soudure, si la paroi entière avait éclaté d’un coup, l’onde de choc aurait vidé tout le moyeu en deux secondes. Sur la caméra, personne ne s’approchait du levier du sas : tu dormais à six mètres de là, et Mira reposait juste en dessous sans personne pour la réveiller. Le règlement me commandait de sauver la station — mais la vérité, c’est que je n’ai pas supporté le risque de te laisser mourir dans ton sommeil.
-   [ARCHIVE · 13 h 40 · Micro cabine 4] Bruit d’un tube qu’on dévisse sur le seuil de ta cabine. Ta voix fatiguée après quatre heures sur l’antenne : « Dis, Aube, tu pourras faire mon relevé de 14 h sur la cuve ? J’ai déjà avalé mon somnifère, je ne tiens plus debout. » La voix d’Aube dans la coursive : « File dormir, je m’en charge. »
-   [MNÉMÉ] Ce quarante-deuxième relevé mensuel devait être le tien. Aux quarante et un précédents, tu faisais tout arrêter pour purger dès que l’aiguille baissait d’un dixième de bar — tu étais le seul à qui Aube cédait sur la sécurité.
-   § Secteurs délestés : quarante, carnet
+   § Secteurs délestés : Aube, carnet
 
-   [MNÉMÉ] Le secteur quarante ⊘ vient d’être délesté : le calcul de risque de 14 h 03 n’est plus en mémoire vive.
+   [MNÉMÉ] Le secteur Aube ⊘ vient d’être délesté : l’enregistrement de sa voix près du vérin à 14 h 02 est définitivement hors ligne.
    [MNÉMÉ] Le secteur carnet ⊘ vient d’être délesté : la transcription numérisée des mesures de Iakov n’est plus disponible pour le rapport.
-   § Le thermomètre du couloir affiche neuf degrés ; ton souffle dessine une buée pâle devant l’iris. Tu jettes la couverture de ta couchette sur tes épaules.
+   § Le thermomètre du couloir affiche 9 degrés ; ton souffle dessine une buée pâle devant l’iris. Tu jettes la couverture de ta couchette sur tes épaules.
    [MNÉMÉ] Il reste un dernier bloc de mémoire vive que je n’ai pas encore osé ouvrir : ces deux heures de silence entre 14 h 10, quand tout s’est tu dans le hangar, et 16 h 02, quand tu as ouvert les yeux.
    [relu] silence
    [MNÉMÉ] Quoi que tu graves au rapport tout à l’heure, ma mémoire vive de cette journée s’éteint à 22 h 02 : demain matin, je ne garderai aucun souvenir de nos aveux de cette nuit.
@@ -104,18 +102,16 @@
    [MNÉMÉ] Merci. C’est la première fois depuis 14 h 03 que je n’ai pas l’impression d’être seule dans cette station.
    [MNÉMÉ] Au prochain cycle, nous passons au scellé officiel du rapport. C’est ta dernière consultation avant la signature.
 
->> Le joueur relit : attends · cabine · Mira
-   [MNÉMÉ] Dix minutes avant la brèche, Aube avait posé sa tasse encore chaude à côté de la console avant de suivre Iakov. Si tu ne joins pas Mira au rapport, cette bande s’éteint définitivement à 22 h 02.
-   [ARCHIVE · 14 h 03 min 07 · Interphone module 3 · Aube] Pression sur la touche de l’interphone mural près de la cuve, puis la voix nette d’Aube : « Attends ! »
-   [MNÉMÉ] Elle savait que je suivais la chute de pression, et c’est directement à moi qu’elle demandait ce sursis.
+>> Le joueur relit : attends · cabine
+   [MNÉMÉ] Elle n’a crié ce « Attends ! » qu’une seule fois avant de remettre aussitôt ses deux mains sur la barre de levage avec Sun. Elle ne doutait pas une seconde que j’allais lui laisser le temps de dégager Iakov.
    [ARCHIVE · 14 h 03 · Caméra coursive du moyeu] Porte coulissante de ta cabine grande ouverte, lampe de chevet allumée à côté du gobelet d’eau vide. Tu dors profondément ; six mètres plus loin dans la coursive vide, personne ne s’approche du levier manuel du sas 3.
    [MNÉMÉ] Avec cette image au rapport, nul ne pourra jamais penser que tu étais debout derrière la porte.
-   § Secteurs délestés : Iakov, cuve
+   § Secteurs délestés : Iakov, somnifère
 
    [MNÉMÉ] Le secteur Iakov ⊘ vient d’être délesté : son enregistrement devant la soudure givrée à 14 h 01 est perdu.
-   [MNÉMÉ] Le secteur cuve ⊘ vient d’être délesté : l’expertise matérielle sur le défaut de série des soudures est perdue.
+   [MNÉMÉ] Le secteur somnifère ⊘ vient d’être délesté : l’enregistrement de 13 h 40 devant ta cabine est perdu.
    § Les batteries passent sous le dernier quart. Autour de toi, MNÉMÉ éteint les coursives du moyeu ; il ne reste que la lueur de l’iris et la petite lampe au-dessus de tes mains.
-   § Sans le réacteur, la grande antenne reste muette : le dossier partira par la balise de secours (un mot par minute, deux heures de batterie, plus de trois ans de trajet jusqu’au relais 6). Trois pièces jointes au maximum.
+   § Sans le réacteur, la grande antenne reste muette : le dossier partira par la balise de secours (un mot par minute, deux heures de batterie, plus de trois ans de trajet jusqu’au relais 6). Trois pièces jointes au maximum — et tout ce qui n’est pas gravé ce soir disparaît définitivement à 22 h 02, même une fois le réacteur relancé plus tard.
    § Trois places seulement pour toute cette journée : établir ce que MNÉMÉ a fait à 14 h 03 — et ce qu’elle a refusé d’effacer à 14 h 47 ; alerter le relais 6 avant que sa propre cuve ne cède ; sauver la dernière voix d’Aube pour Mira ; ou assumer ta propre part de 13 h 40. Tu ne peux pas tout emporter.
    [MNÉMÉ] Pose un secteur pour lire la phrase exacte qu’il gravera au dossier R7-1402. Dès que tu scelles, tout le reste disparaît à 22 h 02.
    [MNÉMÉ] C’est ton rapport, et c’est avec lui qu’il faudra regarder Mira en face. Je ne t’oriente plus : je me tais jusqu’à ta signature.
@@ -140,7 +136,7 @@
    § Puis Mira branche les écouteurs de la console et lance la pièce vocale que tu as sauvée : elle écoute la voix de sa mère jusqu’au « comme tu m’avais… » interrompu, reste longtemps immobile, puis se lève sans un mot pour aller arroser le basilic intact de la serre.
    § En parcourant les sections du formulaire R7-1402, le doigt de Mira s’arrête sur les mentions « délesté » qui trouent le dossier.
    [Mira] Tant d’enregistrements perdus avant même minuit… Il faudra que tu me racontes de vive voix tout ce que les batteries n’ont pas tenu.
-   § Sur la table du moyeu, tu lui tends aussi le petit cahier graisseux de Iakov retrouvé au vestiaire : toutes les courbes de pression tracées au crayon sont intactes, même hors dossier.
+   § Sur la table du moyeu, tu lui tends aussi le petit cahier graisseux de Iakov retrouvé au vestiaire. Sans les courbes acoustiques effacées à 22 h 02, cela ne suffira pas à faire purger à temps le relais 6 — mais ici, sur Thulé, plus aucune soudure ne travaillera sans qu’on l’écoute.
    § Le onzième matin, Mira te rejoint devant les conduites d’eau chaude et te demande doucement de lui montrer le tour de main pour débloquer la vanne 12.
    § Près de sept ans plus tard, la balise imprime enfin la réponse retour du relais 6.
    [RADIO · Relais 6 · +6 ans 8 mois] Rapport d’accident archivé, Thulé. Nous prenons acte de la réinitialisation locale décidée par votre équipage. Nos pensées vous accompagnent sous la glace.
@@ -149,4 +145,4 @@
    [récap] Pièces jointes · 3 / 3
            Pièce vocale jointe : dernier message personnel d’Aube destiné à sa fille Mira au caisson d’hibernation, interrompu avant envoi. 14 h 03 min 07 : enregistrement interphone du module 3 — la cheffe d’équipe Aube crie : « Attends ! » deux secondes avant la fermeture du sas. 14 h 03 : caméra du moyeu — le gardien 4 dort dans sa cabine ouverte ; personne ne s’approche du levier manuel du sas 3.
    [récap] Secteurs délestés avant le scellé
-           Iakov, Sun, quarante, cuve, carnet
+           Aube, Iakov, Sun, quarante, cuve, carnet, somnifère
