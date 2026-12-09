@@ -4,15 +4,48 @@
 import { $, attendre, echapper } from '../utilitaires.js';
 import { etat } from '../etat.js';
 import { evaluer } from '../moteur/histoire.js';
+import { selectionnerDepuisRapport } from './lexique.js';
 import { ouvrirRapport } from './rapport.js';
 import { cliquetis } from '../son/son.js';
+
+const decodes = new Set();
 
 function normaliserEntree(entree) {
   return Array.isArray(entree) ? { type: 'ligne', morceaux: entree } : entree;
 }
 
+/** Branche l'interaction sur les références [secteur] vivantes dans le volet Rapport. */
+export function installerMessage() {
+  const lignes = $('#lines');
+  if (!lignes) return;
+  const activer = (e) => {
+    const ref = e.target.closest('.ref-mot.k');
+    if (!ref || !ref.dataset.k) return;
+    e.stopPropagation();
+    selectionnerDepuisRapport(ref.dataset.k);
+  };
+  lignes.addEventListener('click', activer);
+  lignes.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      const ref = e.target.closest('.ref-mot.k');
+      if (!ref) return;
+      e.preventDefault();
+      activer(e);
+    }
+  });
+}
+
+function rendreRefCliquable(ref) {
+  if (!ref) return;
+  ref.classList.add('k');
+  ref.setAttribute('role', 'button');
+  ref.setAttribute('tabindex', '0');
+  ref.title = 'Cliquer pour localiser ou poser ce secteur';
+}
+
 /** Construit le dossier structuré (métadonnées, titres de section et lignes en attente de compilation). */
 export function construireMessage() {
+  decodes.clear();
   const lignes = $('#lines');
   lignes.innerHTML = '';
   etat.histoire.message.forEach((brut) => {
@@ -81,6 +114,7 @@ export async function decoder(i) {
   const lignes = $('#lines');
   const p = lignes.querySelectorAll('.rapport-ligne')[i];
   if (!p) return;
+  decodes.add(i);
   p.classList.add('on');
   let prev = p.previousElementSibling;
   while (prev) {
@@ -117,11 +151,55 @@ export async function decoder(i) {
         }
       } else {
         c.classList.add('k');
-        if (ref) ref.classList.add('k');
+        rendreRefCliquable(ref);
       }
     }, delai);
   });
   await attendre(1450);
+}
+
+/** Indices des lignes déjà compilées (pour la sauvegarde). */
+export function exporterMessage() {
+  return [...decodes].sort((a, b) => a - b);
+}
+
+/** Restaure instantanément les lignes compilées du rapport (après chargement d'une sauvegarde). */
+export function importerMessage(indices = []) {
+  construireMessage();
+  if (!Array.isArray(indices)) return;
+  const lignes = $('#lines').querySelectorAll('.rapport-ligne');
+  for (const i of indices) {
+    const p = lignes[i];
+    if (!p) continue;
+    decodes.add(i);
+    p.classList.add('on');
+    let prev = p.previousElementSibling;
+    while (prev) {
+      if (prev.classList.contains('rapport-section')) {
+        prev.classList.add('active');
+        break;
+      }
+      prev = prev.previousElementSibling;
+    }
+    p.querySelectorAll('.c').forEach((c) => {
+      c.classList.remove('redact');
+      c.textContent = c.dataset.ch;
+      const k = c.dataset.k;
+      if (!k) return;
+      const ref = c.closest('.ref-mot');
+      const o = etat.memoire?.mot(k);
+      if (o && !o.alive) {
+        c.classList.add('dead');
+        if (ref) {
+          ref.classList.add('dead');
+          ref.title = 'Secteur mémoire délesté — preuve source hors ligne';
+        }
+      } else {
+        c.classList.add('k');
+        rendreRefCliquable(ref);
+      }
+    });
+  }
 }
 
 /** Met à jour le dossier technique sous #lines (statut, pièces jointes, avis réglementaire et bande passante). */
@@ -183,6 +261,8 @@ export function corrompre(lettres) {
   refs.forEach((ref) => {
     ref.classList.remove('k');
     ref.classList.add('dead', 'flash');
+    ref.removeAttribute('role');
+    ref.removeAttribute('tabindex');
     ref.title = 'Secteur mémoire délesté — preuve source hors ligne';
   });
 }

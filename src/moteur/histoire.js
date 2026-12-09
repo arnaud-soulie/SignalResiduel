@@ -162,5 +162,12 @@ export function lireHabillage(tagsGlobaux) {
     horlogeCalme: un('horloge_calme', 'Tempête passée'),
     horlogeDebut: un('horloge_debut', ''),
     horlogeFin: un('horloge_fin', ''),
+    pistesFins: (H.piste_fin || [])
+      .map((ligne) => {
+        const i = ligne.indexOf('::');
+        if (i < 0) return { titre: ligne.trim(), indice: '' };
+        return { titre: ligne.slice(0, i).trim(), indice: ligne.slice(i + 2).trim() };
+      })
+      .filter((p) => p.titre),
   };
 }

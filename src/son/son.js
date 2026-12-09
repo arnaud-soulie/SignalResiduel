@@ -2,11 +2,14 @@
 // Tout est synthétisé (Web Audio), sans fichier audio externe.
 import { $ } from '../utilitaires.js';
 
-let AC, master, noiseG, nappeFiltre, nappeGain, usineGain;
+let AC, master, noiseG, nappeFiltre, nappeGain, usineGain, bandeFiltre, bandeGain;
 let muet = false;
 let modeUsineActif = false;
 let energieSonore = 1;
+let froidSonore = 0;
 let baliseTimer = 0;
+let craquementTimer = 0;
+let silenceTimer = 0;
 let tensionScelle = null;
 
 /** Démarre le son (à appeler sur un geste du joueur : les navigateurs l'exigent). */
@@ -72,6 +75,20 @@ export function demarrerSon() {
     noiseG.gain.value = 0.003;
     n.connect(bp).connect(noiseG).connect(master);
     n.start();
+
+    // Souffle de bande / interphone discret (uniquement pendant la lecture d'une # archive: ou # radio:).
+    const nBande = AC.createBufferSource();
+    nBande.buffer = b;
+    nBande.loop = true;
+    bandeFiltre = AC.createBiquadFilter();
+    bandeFiltre.type = 'bandpass';
+    bandeFiltre.frequency.value = 1550;
+    bandeFiltre.Q.value = 1.8;
+    bandeGain = AC.createGain();
+    bandeGain.gain.value = 0.0001;
+    nBande.connect(bandeFiltre).connect(bandeGain).connect(master);
+    nBande.start();
+    programmerCraquement();
   } catch {
     AC = null;
   }
@@ -85,9 +102,90 @@ export function reglerAmbianceSonore(energie) {
   nappeFiltre.frequency.setTargetAtTime(freq, AC.currentTime, 0.9);
 }
 
+/** Pilote les discrets craquements métalliques de la coque dans la glace quand le froid s'installe (0 à 1). */
+export function reglerFroidSonore(froid) {
+  froidSonore = Math.max(0, Math.min(1, +froid || 0));
+  if (froidSonore <= 0.2) {
+    clearTimeout(craquementTimer);
+    craquementTimer = 0;
+    return;
+  }
+  if (AC && !craquementTimer) programmerCraquement();
+}
+
+function craquementThermique() {
+  if (!AC || muet || froidSonore <= 0.2) return;
+  const t = AC.currentTime;
+  const f0 = 62 + Math.random() * 34;
+  const o = AC.createOscillator();
+  const g = AC.createGain();
+  const lp = AC.createBiquadFilter();
+  o.type = 'triangle';
+  o.frequency.setValueAtTime(f0, t);
+  o.frequency.exponentialRampToValueAtTime(f0 * 0.62, t + 0.42);
+  lp.type = 'lowpass';
+  lp.frequency.value = 210;
+  const vol = 0.016 + froidSonore * 0.022;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(vol, t + 0.025);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.46);
+  o.connect(lp).connect(g).connect(master);
+  o.start(t);
+  o.stop(t + 0.48);
+}
+
+function programmerCraquement() {
+  clearTimeout(craquementTimer);
+  craquementTimer = 0;
+  if (!AC || froidSonore <= 0.2) return;
+  const delai = Math.round((34000 - froidSonore * 14000) * (0.75 + Math.random() * 0.5));
+  craquementTimer = setTimeout(() => {
+    craquementTimer = 0;
+    craquementThermique();
+    programmerCraquement();
+  }, delai);
+}
+
+/** Souffle de bande radio / interphone discret pendant la lecture d'une archive ou d'une transmission balise. */
+export function demarrerSouffleBande(estRadio = false) {
+  if (!AC || !bandeGain || !bandeFiltre) return;
+  const t = AC.currentTime;
+  bandeFiltre.frequency.setTargetAtTime(estRadio ? 2150 : 1450, t, 0.04);
+  bandeGain.gain.cancelScheduledValues(t);
+  bandeGain.gain.setTargetAtTime(estRadio ? 0.012 : 0.015, t, 0.05);
+}
+
+export function arreterSouffleBande() {
+  if (!AC || !bandeGain) return;
+  const t = AC.currentTime;
+  bandeGain.gain.cancelScheduledValues(t);
+  bandeGain.gain.setTargetAtTime(0.0001, t, 0.06);
+}
+
+/** Silence absolu bref à la coupure de 22 h 02 avant le retour de la veille ou du bourdonnement d'usine. */
+export function silenceCoupure(dureeMs = 1500) {
+  clearTimeout(silenceTimer);
+  silenceTimer = 0;
+  if (!AC || !nappeGain || !usineGain) return;
+  const t = AC.currentTime;
+  nappeGain.gain.cancelScheduledValues(t);
+  nappeGain.gain.setTargetAtTime(0.0001, t, 0.05);
+  usineGain.gain.cancelScheduledValues(t);
+  usineGain.gain.setTargetAtTime(0.0001, t, 0.05);
+  silenceTimer = setTimeout(() => {
+    silenceTimer = 0;
+    if (!AC) return;
+    const now = AC.currentTime;
+    if (modeUsineActif) usineGain.gain.setTargetAtTime(0.028, now, 0.16);
+    else nappeGain.gain.setTargetAtTime(0.07, now, 0.6);
+  }, dureeMs);
+}
+
 /** Coupe net la nappe harmonique chaude et passe au bourdonnement clinique plat (version d'usine), ou revient à la normale. */
 export function passerEnModeUsine(actif) {
   modeUsineActif = !!actif;
+  clearTimeout(silenceTimer);
+  silenceTimer = 0;
   if (!AC || !nappeGain || !usineGain) return;
   const t = AC.currentTime;
   if (modeUsineActif) {

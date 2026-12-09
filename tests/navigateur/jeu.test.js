@@ -80,12 +80,20 @@ for (const [nom, options] of Object.entries(ECRANS)) {
         }
         assert.ok((await page.locator('#cloud .w').count()) >= 6, 'mots affichés autour de l’iris au cycle 1');
 
-        // Température du moyeu visible dans la barre d'état et 2 cases actives en enquête.
+        // Température du moyeu, vitesse de frappe et 2 cases actives en enquête.
         assert.equal(await page.isVisible('#temp'), true, 'température du moyeu affichée');
         assert.match(await page.textContent('#temp'), /\d+\s*°C/);
+        assert.equal(await page.isVisible('#vitesse'), true, 'bouton de vitesse visible');
+        assert.equal(await page.getAttribute('#vitesse', 'data-vitesse'), 'normal');
+        await page.click('#vitesse');
+        assert.equal(await page.getAttribute('#vitesse', 'data-vitesse'), 'rapide');
+        await page.click('#vitesse');
+        assert.equal(await page.getAttribute('#vitesse', 'data-vitesse'), 'instant');
+        await page.click('#vitesse');
+        assert.equal(await page.getAttribute('#vitesse', 'data-vitesse'), 'normal');
         assert.equal(await page.locator('#slots .slot').count(), 2, '2 cases actives aux cycles d’enquête');
 
-        // Volet Rapport : métadonnées, sections, dossier R7-1402 et aucun glyphe fictif.
+        // Volet Rapport : métadonnées, sections, dossier R7-1402, aucun glyphe fictif et clic sur [Aube].
         await page.click('#ouvrir-rapport');
         await page.waitForFunction(() => document.body.classList.contains('rapport-ouvert'), null, { timeout: 5000 });
         assert.ok((await page.locator('#lines .rapport-meta').count()) >= 2, 'métadonnées .rapport-meta présentes');
@@ -93,10 +101,18 @@ for (const [nom, options] of Object.entries(ECRANS)) {
         assert.equal(await page.locator('#lines .gc').count(), 0, 'aucun glyphe fictif dans le rapport');
         assert.equal(await page.isVisible('#rapport-dossier'), true, '#rapport-dossier visible');
         assert.match(await page.textContent('#rapport-dossier'), /PIÈCES JOINTES/);
-        await page.click('#fermer-rapport');
-        await page.waitForFunction(() => !document.body.classList.contains('rapport-ouvert'), null, { timeout: 5000 });
+        // Cliquer sur une référence vivante du Rapport ([Aube]) la pose dans une case ; recliquer en orbite la retire.
+        await page.click('#lines .ref-mot.k[data-k="Aube"]');
+        assert.equal((await page.textContent('#slots .slot >> nth=0')).trim(), 'Aube', 'clic Rapport pose Aube');
+        await page.click('#cloud .w[data-w="Aube"]');
+        if (await page.evaluate(() => document.body.classList.contains('rapport-ouvert'))) {
+          await page.click('#fermer-rapport');
+          await page.waitForFunction(() => !document.body.classList.contains('rapport-ouvert'), null, {
+            timeout: 5000,
+          });
+        }
 
-        // Volet Journal : chronologie d'enquête structurée (zones d'ombre + faits) et Notes.
+        // Volet Journal : chronologie d'enquête structurée (micro-puces sources), onglet Notes et filtre Archives.
         await page.click('#ouvrir-journal');
         await page.waitForFunction(() => document.body.classList.contains('journal-ouvert'), null, { timeout: 5000 });
         assert.equal(await page.isVisible('#journal-chrono'), true, 'onglet Chronologie visible par défaut');
@@ -105,10 +121,15 @@ for (const [nom, options] of Object.entries(ECRANS)) {
           'zone d’ombre affichée',
         );
         assert.ok((await page.locator('#journal-chrono .chrono-item.st-fait').count()) >= 1, 'fait établi affiché');
+        assert.ok((await page.locator('#journal-chrono .chrono-src.vive').count()) >= 1, 'micro-puce source vivante');
         await page.click('#journal .onglet[data-onglet="notes"]');
         assert.equal(await page.isVisible('#journal-notes'), true, 'onglet Notes affiché après clic');
+        assert.equal(await page.isVisible('#journal-filtres'), true, 'barre de filtres Notes visible');
         assert.equal(await page.isVisible('#journal-chrono'), false, 'onglet Chronologie masqué');
         assert.ok((await page.locator('#journal-notes .note-item').count()) >= 1, 'notes de partie enregistrées');
+        await page.click('#journal-filtres .filtre-note[data-filtre="archives"]');
+        assert.match(await page.textContent('#journal-notes'), /Aucune archive consultée/i);
+        await page.click('#journal-filtres .filtre-note[data-filtre="tous"]');
         await page.click('#fermer-journal');
         await page.waitForFunction(() => !document.body.classList.contains('journal-ouvert'), null, { timeout: 5000 });
 

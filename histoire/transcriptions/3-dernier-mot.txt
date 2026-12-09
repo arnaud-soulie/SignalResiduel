@@ -113,6 +113,8 @@
    § Les batteries passent sous le dernier quart. Autour de toi, MNÉMÉ éteint les coursives du moyeu ; il ne reste que la lueur de l’iris et la petite lampe au-dessus de tes mains.
    § Sans le réacteur, la grande antenne reste muette : le dossier partira par la balise de secours (un mot par minute, deux heures de batterie, plus de trois ans de trajet jusqu’au relais 6). Trois pièces jointes au maximum — et tout ce qui n’est pas gravé ce soir disparaît définitivement à 22 h 02, même une fois le réacteur relancé plus tard.
    § Trois places seulement pour toute cette journée : établir ce que MNÉMÉ a fait à 14 h 03 — et ce qu’elle a refusé d’effacer à 14 h 47 ; alerter le relais 6 avant que sa propre cuve ne cède ; sauver la dernière voix d’Aube pour Mira ; ou assumer ta propre part de 13 h 40. Tu ne peux pas tout emporter.
+>> Choix : « Ne dis plus rien. Laisse-moi relire les pièces avant de signer. »
+   [MNÉMÉ] Bien. Je coupe ma voix jusqu’à ta signature.
    [MNÉMÉ] Pose un secteur pour lire la phrase exacte qu’il gravera au dossier R7-1402. Dès que tu scelles, tout le reste disparaît à 22 h 02.
    [MNÉMÉ] C’est ton rapport, et c’est avec lui qu’il faudra regarder Mira en face. Je ne t’oriente plus : je me tais jusqu’à ta signature.
 

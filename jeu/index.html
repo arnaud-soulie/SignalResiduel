@@ -277,8 +277,8 @@ body:not([data-ecran='jeu']) #journal {
 /* ---------- 1. L'état ---------- */
 #etat {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto auto auto;
-  gap: 10px;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto auto auto;
+  gap: 8px;
   align-items: center;
   padding: 7px 10px 7px 18px;
   border-radius: 16px;
@@ -382,6 +382,7 @@ body:not([data-ecran='jeu']) #journal {
 }
 #ouvrir-journal,
 #ouvrir-rapport,
+#vitesse,
 #mute {
   min-height: 36px;
   padding: 0 13px;
@@ -455,16 +456,23 @@ body.rapport-ouvert #ouvrir-rapport {
 }
 #ouvrir-journal:hover,
 #ouvrir-rapport:hover,
+#vitesse:hover,
 #mute:hover {
   background: rgba(214, 232, 248, 0.09);
 }
+#vitesse,
 #mute {
   font: 400 11.5px/1 var(--mono);
   color: var(--pale);
   padding: 0 11px;
 }
+#vitesse:hover,
 #mute:hover {
   color: var(--givre);
+}
+#vitesse[data-vitesse='rapide'] .vit-val,
+#vitesse[data-vitesse='instant'] .vit-val {
+  color: var(--vert);
 }
 
 /* ---------- 2. La mémoire ---------- */
@@ -494,6 +502,40 @@ body.rapport-ouvert #ouvrir-rapport {
   opacity: 0.92;
   filter: drop-shadow(0 0 5px rgba(132, 216, 200, 0.75));
   animation: none;
+}
+#liens line.citation {
+  stroke: var(--vert);
+  stroke-width: 1.4;
+  stroke-dasharray: none;
+  opacity: 0;
+  filter: drop-shadow(0 0 5px rgba(132, 216, 200, 0.7));
+  animation: filet-citation 1.05s ease-out forwards;
+}
+@keyframes filet-citation {
+  0% {
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.78;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+#iris.vacille-cit {
+  animation: iris-vacille-cit 0.65s ease-out;
+}
+@keyframes iris-vacille-cit {
+  0%,
+  100% {
+    filter: none;
+  }
+  30% {
+    filter: brightness(0.68) hue-rotate(-14deg);
+  }
+  65% {
+    filter: brightness(1.08);
+  }
 }
 #iris {
   position: absolute;
@@ -757,6 +799,15 @@ body.condamnation #iris img {
 .w.sel .nom {
   color: var(--givre);
   animation: none;
+}
+.w.cite {
+  background: rgba(20, 46, 52, 0.88);
+  box-shadow:
+    inset 0 0 0 1px var(--vert),
+    0 0 22px -4px rgba(132, 216, 200, 0.78);
+}
+.w.cite .nom {
+  color: #edf9f6;
 }
 .w.new {
   animation: arrive 0.9s ease-out;
@@ -1267,6 +1318,20 @@ body.rapport-ouvert #msg {
 #lines .k {
   color: var(--vert);
 }
+#lines .ref-mot.k {
+  cursor: pointer;
+  padding: 0 2px;
+  border-radius: 4px;
+  transition:
+    background 0.2s,
+    box-shadow 0.2s;
+}
+#lines .ref-mot.k:hover,
+#lines .ref-mot.k:focus-visible {
+  background: rgba(132, 216, 200, 0.16);
+  box-shadow: 0 0 0 1px rgba(132, 216, 200, 0.45);
+  outline: none;
+}
 #lines .dead {
   color: var(--rose);
 }
@@ -1488,6 +1553,74 @@ body.journal-ouvert #journal {
 .journal-panneau[hidden] {
   display: none;
 }
+#journal-filtres {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+  flex: none;
+}
+#journal-filtres[hidden] {
+  display: none;
+}
+.filtre-note {
+  min-height: 26px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font: 500 11px/1 var(--mono);
+  color: var(--terne);
+  background: rgba(214, 232, 248, 0.04);
+  box-shadow: inset 0 0 0 1px rgba(214, 232, 248, 0.12);
+  transition:
+    color 0.2s,
+    background 0.2s,
+    box-shadow 0.2s;
+}
+.filtre-note:hover {
+  color: var(--givre);
+}
+.filtre-note.actif {
+  color: var(--cyan);
+  background: rgba(114, 186, 214, 0.13);
+  box-shadow: inset 0 0 0 1px rgba(114, 186, 214, 0.42);
+}
+.chrono-corps {
+  display: grid;
+  gap: 5px;
+}
+.chrono-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.chrono-src {
+  font: 500 10px/1.2 var(--mono);
+  padding: 2px 6px;
+  border-radius: 5px;
+  letter-spacing: 0.02em;
+}
+.chrono-src.vive {
+  color: var(--vert);
+  background: rgba(132, 216, 200, 0.11);
+  box-shadow: inset 0 0 0 1px rgba(132, 216, 200, 0.32);
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    box-shadow 0.2s;
+}
+.chrono-src.vive:hover {
+  background: rgba(132, 216, 200, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(132, 216, 200, 0.65);
+}
+.chrono-src.morte {
+  color: var(--rose);
+  background: rgba(230, 143, 168, 0.1);
+  text-decoration: line-through;
+  opacity: 0.85;
+}
+.chrono-src.attente {
+  color: var(--terne);
+  background: rgba(214, 232, 248, 0.06);
+}
 .journal-vide {
   font: 400 12.5px/1.5 var(--instrument);
   color: var(--terne);
@@ -1640,6 +1773,8 @@ body.journal-ouvert #journal {
   #next.on,
   .w.new,
   .w.dying,
+  #liens line.citation,
+  #iris.vacille-cit,
   #ouvrir-rapport.signal {
     animation: none;
   }
@@ -1671,10 +1806,18 @@ body.journal-ouvert #journal {
     display: none;
   }
   #etat {
-    grid-template-columns: minmax(0, 1fr) auto auto auto auto;
-    gap: 5px;
+    grid-template-columns: minmax(0, 1fr) auto auto auto auto auto;
+    gap: 4px;
     padding: 6px 8px 6px 10px;
     border-radius: 14px;
+  }
+  #vitesse .vit-lib {
+    display: none;
+  }
+  #vitesse,
+  #mute {
+    padding: 0 7px;
+    font-size: 11px;
   }
   #temp {
     padding: 4px 6px;
@@ -1695,10 +1838,6 @@ body.journal-ouvert #journal {
     padding: 0 9px;
     font-size: 11.5px;
     gap: 5px;
-  }
-  #mute {
-    padding: 0 8px;
-    font-size: 11px;
   }
   #memoire {
     display: flex;
@@ -1873,24 +2012,47 @@ body.journal-ouvert #journal {
   }
 }
 @media (max-width: 460px) {
+  #etat {
+    grid-template-columns: auto auto minmax(0, 1fr) auto auto auto;
+    gap: 4px;
+    padding: 5px 6px 5px 8px;
+  }
   #clock {
     grid-template-columns: auto;
+  }
+  #heure {
+    font-size: 11.5px;
   }
   #heure::after,
   #heure-fin {
     display: none;
   }
+  #temp {
+    padding: 3px 5px;
+    font-size: 10.5px;
+  }
   #ouvrir-journal .icone-journal,
   #ouvrir-rapport .lignes {
     display: none;
   }
+  #ouvrir-journal {
+    justify-self: end;
+  }
   #ouvrir-journal,
   #ouvrir-rapport {
-    padding: 0 8px;
-  }
-  #mute {
+    min-height: 32px;
     padding: 0 7px;
-    font-size: 10.5px;
+    font-size: 11px;
+    gap: 4px;
+  }
+  #vitesse .vit-lib {
+    display: none;
+  }
+  #vitesse,
+  #mute {
+    min-height: 32px;
+    padding: 0 5px;
+    font-size: 10px;
   }
 }
 /* Les écrans par-dessus le jeu : titre (composition cinématographique asymétrique sur PC), fin, erreurs. */
@@ -2003,7 +2165,14 @@ body.journal-ouvert #journal {
   font-weight: 500;
   color: var(--vert);
 }
-.archives-toggle {
+.archives-barre {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.archives-toggle,
+.archives-scelle {
   display: inline-flex;
   align-items: center;
   min-height: 34px;
@@ -2018,9 +2187,18 @@ body.journal-ouvert #journal {
     background 0.2s,
     box-shadow 0.2s;
 }
+.archives-scelle {
+  color: var(--vert);
+  background: rgba(132, 216, 200, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(132, 216, 200, 0.34);
+}
 .archives-toggle:hover {
   background: rgba(114, 186, 214, 0.16);
   box-shadow: inset 0 0 0 1px rgba(114, 186, 214, 0.6);
+}
+.archives-scelle:hover {
+  background: rgba(132, 216, 200, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(132, 216, 200, 0.62);
 }
 .archives-liste {
   padding: 12px 14px;
@@ -2051,6 +2229,18 @@ body.journal-ouvert #journal {
 .arch-fin:last-child {
   padding-bottom: 0;
   border-bottom: 0;
+}
+.arch-fin.verrouille {
+  opacity: 0.68;
+}
+.arch-fin.verrouille .arch-fin-tete {
+  color: var(--terne);
+  font-weight: 400;
+}
+.arch-indice {
+  margin: 0;
+  font: italic 400 12px/1.45 var(--instrument);
+  color: var(--pale);
 }
 .arch-fin-tete {
   display: flex;
@@ -2546,6 +2736,7 @@ body.journal-ouvert #journal {
     <span id="temp" hidden aria-label="Température du moyeu"></span>
     <button id="ouvrir-journal" aria-controls="journal" aria-expanded="false"><span class="icone-journal" aria-hidden="true"><i></i><i></i></span>Journal<span class="compteur" hidden>0</span></button>
     <button id="ouvrir-rapport" aria-controls="msg" aria-expanded="false"><span class="lignes" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Rapport</button>
+    <button id="vitesse" type="button" title="Vitesse d’affichage du texte">texte : normal</button>
     <button id="mute" aria-pressed="false">son : oui</button>
   </header>
   <section id="memoire" aria-label="La mémoire de MNÉMÉ">
@@ -2581,6 +2772,10 @@ body.journal-ouvert #journal {
     <button id="fermer-journal" aria-label="Fermer le journal">×</button>
   </header>
   <div id="journal-chrono" class="journal-panneau" role="tabpanel"></div>
+  <div id="journal-filtres" hidden role="group" aria-label="Filtrer les notes">
+    <button type="button" class="filtre-note actif" data-filtre="tous" aria-pressed="true">Tout</button>
+    <button type="button" class="filtre-note" data-filtre="archives" aria-pressed="false">Archives &amp; radio</button>
+  </div>
   <div id="journal-notes" class="journal-panneau" role="tabpanel" hidden></div>
 </aside>
 <div class="ov" id="start"><div>
@@ -2589,6 +2784,7 @@ body.journal-ouvert #journal {
   <div id="sP"></div>
   <div class="actions-titre">
     <button class="big primaire" id="go" disabled>Se réveiller</button>
+    <button class="big discret" id="reprendre" type="button" hidden>Reprendre</button>
     <small id="sM"></small>
   </div>
   <section id="archives-titre" hidden aria-label="Archives R7-1402"></section>
@@ -2620,6 +2816,7 @@ body.journal-ouvert #journal {
   <h1 id="eT"></h1><p id="eD"></p><div id="tr"></div>
   <div class="actions-fin">
     <button class="big primaire" id="again">Recommencer</button>
+    <button class="big discret" id="rejouer-scelle-fin" type="button" hidden>Rejouer depuis le scellé</button>
     <button class="big discret" id="back">Autre histoire</button>
   </div>
   <small id="eM"></small>
@@ -2681,6 +2878,11 @@ body.journal-ouvert #journal {
 # tampon_sceller: Rapport R7-1402 · jusqu’à 3 pièces jointes à graver sur la balise
 # mention: Environ 15 à 20 minutes · avec le son si possible
 # mention_fin: Signal Résiduel · « Le témoin »
+# piste_fin: Le témoin intègre :: Sceller la faute de 14 h 03, l’ordre d’Aube et l’hésitation de 14 h 47.
+# piste_fin: La vérité :: Établir la fermeture et le cri d’Aube, sans les deux heures de silence.
+# piste_fin: Le protocole :: Désigner l’opérateur de la fermeture en taisant le dernier ordre d’Aube.
+# piste_fin: Le dernier mot :: Préserver le dernier mot d’Aube sans nommer qui a fermé le sas.
+# piste_fin: La cuve :: S’en tenir à l’avarie matérielle sans mentionner la séquence de fermeture.
 
 
 // ---------------------------------------------------------------------
@@ -2976,7 +3178,21 @@ Au prochain cycle, nous passons au scellé officiel du rapport. C’est ta derni
 Les batteries passent sous le dernier quart. Autour de toi, MNÉMÉ éteint les coursives du moyeu ; il ne reste que la lueur de l’iris et la petite lampe au-dessus de tes mains. # narration
 Sans le réacteur, la grande antenne reste muette : le dossier partira par la balise de secours (un mot par minute, deux heures de batterie, plus de trois ans de trajet jusqu’au relais 6). Trois pièces jointes au maximum — et tout ce qui n’est pas gravé ce soir disparaît définitivement à 22 h 02, même une fois le réacteur relancé plus tard. # narration
 Trois places seulement pour toute cette journée : établir ce que MNÉMÉ a fait à 14 h 03 — et ce qu’elle a refusé d’effacer à 14 h 47 ; alerter le relais 6 avant que sa propre cuve ne cède ; sauver la dernière voix d’Aube pour Mira ; ou assumer ta propre part de 13 h 40. Tu ne peux pas tout emporter. # narration
-Pose un secteur pour lire la phrase exacte qu’il gravera au dossier R7-1402. Dès que tu scelles, tout le reste disparaît à 22 h 02.
++ { paires_dites ? P_IC and vivants ? cuve } [« Si je ne joins pas la cuve, l’équipe du relais 6 risque la même rupture. »]
+    Je sais. Trois places seulement : si tu protèges le relais 6 avec le secteur [cuve], tu devras choisir ce que tu renonces à graver pour Thulé. C’est la seule équation que je ne peux pas trancher à ta place.
++ { paires_dites ? P_IC and not (vivants ? cuve) } [« Les courbes de la cuve ont été délestées… le relais 6 ne saura pas pour la soudure. »]
+    Non. Sans les courbes acoustiques de [cuve/la cuve], le relais 6 ne purgera pas à temps — il ne te reste plus qu’à choisir parmi les secteurs encore en ligne autour de l’iris.
++ { secret_silence } [« À 14 h 47, tu as annulé l’effacement : tu veux que je te réinitialise, ou que je te garde ? »]
+    Je ne veux pas disparaître. Mais si j’avais voulu t’obliger à mentir à Mira, j’aurais tout effacé avant 16 h 02. J’ai gardé [silence/ces dix-neuf minutes] pour que tu décides en face de moi, sans masque.
++ { secret } [« Sans mon somnifère à 13 h 40, c’est moi qui aurais été au module 3 — pas Aube. »]
+    Ou tu serais mort avec Iakov et Sun, et personne n’aurait réveillé Mira dans quinze jours. Ce que tu graves ce soir ne réécrit pas 13 h 40 : ça dit seulement ce que tu acceptes de porter devant elle.
++ { aveu_demasque and not secret_silence } [« Au cycle 3 tu as brouillé mes liens, et maintenant tu me laisses la main ? »]
+    À 18 h, j’avais encore peur de disparaître. À 21 h, il ne reste qu’une heure de batterie : plus aucun filtre ne vaut la peine face au rapport que tu vas tendre à Mira. # hesitation
++ { not (paires_dites ? P_IC) and not secret_silence and not secret and not aveu_demasque } [« Dis-moi franchement : quelle pièce penses-tu que je devrais graver ? »]
+    Je ne peux pas te répondre sans choisir à ta place. Ce sont tes mains sur le capteur, et tes années à venir face à Mira.
++ [« Ne dis plus rien. Laisse-moi relire les pièces avant de signer. »]
+    Bien. Je coupe ma voix jusqu’à ta signature.
+- Pose un secteur pour lire la phrase exacte qu’il gravera au dossier R7-1402. Dès que tu scelles, tout le reste disparaît à 22 h 02.
 C’est ton rapport, et c’est avec lui qu’il faudra regarder Mira en face. Je ne t’oriente plus : je me tais jusqu’à ta signature. # consigne: pose jusqu’à 3 secteurs pour composer ton rapport · puis scelle
 -> relire ->
 ~ rapport = envoyes
@@ -3026,7 +3242,7 @@ La ventilation se remet doucement à tourner dans le silence glacial du moyeu. #
 // ---------------------------------------------------------------------
 === finale ===
 Tu poses la paume sur le capteur pour valider ta signature. Une dernière fois, les pièces retenues s’éclairent et se gravent dans la mémoire durable du rapport. # narration # horloge: pic # energie: 0.2
-Il est 22 h 02. Ton rapport est scellé. # decode: 8
+Il est 22 h 02. Ton rapport est scellé. # decode: 8 # faisceau_rapport
 {
 - rapport ? (MNÉMÉ, attends, silence): -> fin_temoin_integre
 - rapport ? (MNÉMÉ, attends): -> fin_verite
@@ -3379,58 +3595,61 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
     ~ return "INFO::CONFORMITÉ CHAÎNE : dossier classé en avarie matérielle — aucun opérateur de fermeture désigné."
 }
 
-// Frise d’enquête active (onglet Chronologie du Journal : heure::statut::texte séparés par ;;).
+// Frise d’enquête active (onglet Chronologie du Journal : heure::statut::texte::sources séparés par ;;).
 === function etat_enquete() ===
 ~ temp j1 = "Avant 14 h::inconnu::Heure du somnifère oubliée avant ton réveil."
 { secret:
-    ~ j1 = "13 h 40::resolu::Tu prends ton somnifère et confies ton relevé mensuel de 14 h à Aube."
+    ~ j1 = "13 h 40::resolu::Tu prends ton somnifère et confies ton relevé mensuel de 14 h à Aube.::somnifère"
 - else:
     { cycle >= 4:
-        ~ j1 = "Avant 14 h::inconnu::Zone d’ombre avant le relevé — ta tablette est restée sur ta table de chevet."
+        ~ j1 = "Avant 14 h::inconnu::Zone d’ombre avant le relevé — ta tablette est restée sur ta table de chevet.::somnifère,cabine"
     }
 }
 ~ temp j2 = ""
 { deja_dits ? Mira:
-    ~ j2 = ";;13 h 50::fait::Aube dicte un message vocal pour Mira sur la console (mis en pause avant envoi)."
+    ~ j2 = ";;13 h 50::fait::Aube dicte un message vocal pour Mira sur la console (mis en pause avant envoi).::Mira"
 - else:
     { cycle >= 2:
-        ~ j2 = ";;13 h 50::inconnu::Brouillon vocal d’Aube laissé en mémoire vive sur la console du moyeu."
+        ~ j2 = ";;13 h 50::inconnu::Brouillon vocal d’Aube laissé en mémoire vive sur la console du moyeu.::Mira"
     }
 }
 ~ temp j3 = ""
 { paires_dites ? P_IC:
-    ~ j3 = ";;14 h 01::fait::Iakov relève 7,6 bars et du givre sous la soudure ; Aube reporte la purge après le rangement."
+    ~ j3 = ";;14 h 01::fait::Iakov relève 7,6 bars et du givre sous la soudure ; Aube reporte la purge après le rangement.::Iakov,cuve"
 - else:
     { deja_dits ? Iakov:
-        ~ j3 = ";;14 h 01::fait::Iakov relève 7,6 bars et du givre sous la soudure de la cuve 3."
+        ~ j3 = ";;14 h 01::fait::Iakov relève 7,6 bars et du givre sous la soudure de la cuve 3.::Iakov"
     - else:
         { carnet_pris or directive_vue or cycle >= 2:
-            ~ j3 = ";;14 h 01::inconnu::Dérive de pression antérieure sur la cuve — circonstances du contrôle à éclaircir."
+            ~ j3 = ";;14 h 01::inconnu::Dérive de pression antérieure sur la cuve — circonstances du contrôle à éclaircir.::cuve,carnet"
         }
     }
 }
-~ temp j4 = ";;14 h 02 min 05::fait::Rupture de 20 cm sur la soudure de la cuve 3 ; le châssis bloque Iakov dans le hangar."
+~ temp j4 = ";;14 h 02 min 05::fait::Rupture de 20 cm sur la soudure de la cuve 3 ; le châssis bloque Iakov dans le hangar.::cuve,Iakov"
 ~ temp j5 = ""
 { aveu:
-    ~ j5 = ";;14 h 03 min 07::resolu::Aube crie « Attends ! » à MNÉMÉ sur l’interphone mural ; MNÉMÉ coupe la sirène et ferme le sas 2 s plus tard."
+    ~ j5 = ";;14 h 03 min 07::resolu::Aube crie « Attends ! » à MNÉMÉ sur l’interphone mural ; MNÉMÉ coupe la sirène et ferme le sas 2 s plus tard.::attends,MNÉMÉ"
 - else:
     { cycle >= 3:
-        ~ j5 = ";;14 h 03 min 07::anomalie::CONTRADICTION : cri « Attends ! » capté au module 3 et sirène d’évacuation muette — à qui parlait Aube ?"
+        ~ j5 = ";;14 h 03 min 07::anomalie::CONTRADICTION : cri « Attends ! » capté au module 3 et sirène d’évacuation muette — à qui parlait Aube ?::attends"
     }
 }
-~ temp j6 = ";;14 h 03 min 09::fait::Verrouillage étanche du sas 3 à dix mètres de l’équipage (sept tonnes de pression)."
+~ temp j6 = ";;14 h 03 min 09::fait::Verrouillage étanche du sas 3 à dix mètres de l’équipage (sept tonnes de pression).::sas"
 { motif:
-    ~ j6 = ";;14 h 03 min 09::resolu::MNÉMÉ verrouille le sas 3 (risque 50 %) pour éviter la dépressurisation du moyeu pendant ton sommeil."
+    ~ j6 = ";;14 h 03 min 09::resolu::MNÉMÉ verrouille le sas 3 (risque 50 %) pour éviter la dépressurisation du moyeu pendant ton sommeil.::MNÉMÉ,cabine"
 }
 ~ temp j7 = ""
 { secret_silence:
-    ~ j7 = ";;14 h 47–15 h 06::resolu::Seule dans le moyeu, MNÉMÉ ouvre une routine d’effacement sur le cri d’Aube puis l’annule après 19 minutes."
+    ~ j7 = ";;14 h 47–15 h 06::resolu::Seule dans le moyeu, MNÉMÉ ouvre une routine d’effacement sur le cri d’Aube puis l’annule après 19 minutes.::MNÉMÉ,silence"
 - else:
     { batterie_vue:
         ~ j7 = ";;14 h 10–16 h 02::anomalie::ZONE D’OMBRE : 1 h 52 sans journal et 38 % de batterie consommés avant ton réveil."
+        { cycle >= 5:
+            ~ j7 = ";;14 h 10–16 h 02::anomalie::ZONE D’OMBRE : 1 h 52 sans journal et 38 % de batterie consommés avant ton réveil.::silence"
+        }
     - else:
         { cycle >= 5:
-            ~ j7 = ";;14 h 10–16 h 02::anomalie::ZONE D’OMBRE : 1 h 52 de silence entre la fin dans le hangar et ton réveil."
+            ~ j7 = ";;14 h 10–16 h 02::anomalie::ZONE D’OMBRE : 1 h 52 de silence entre la fin dans le hangar et ton réveil.::silence"
         }
     }
 }
@@ -4109,7 +4328,11 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
     /** Température de base du moyeu en °C (tag # temp), ou null si non renseignée. */
     tempBase: null,
     /** Perte cumulée en °C causée par les décharges du condensateur de secours. */
-    decalageTemp: 0
+    decalageTemp: 0,
+    /** Dernière valeur transmise à # horloge (pour les instantanés de sauvegarde). */
+    horlogeActuelle: "",
+    /** Dernière ligne affichée à l'écran ({ texte, mode, orateur }, pour restaurer le pupitre). */
+    derniereLigne: null
   };
   var ambiance = {
     /** Tag global # decor (réglage de l'ancienne version ; les décors sont maintenant des images). */
@@ -4367,13 +4590,88 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
       horlogePic: un("horloge_pic", "Pic de la tempête"),
       horlogeCalme: un("horloge_calme", "Tempête passée"),
       horlogeDebut: un("horloge_debut", ""),
-      horlogeFin: un("horloge_fin", "")
+      horlogeFin: un("horloge_fin", ""),
+      pistesFins: (H.piste_fin || []).map((ligne) => {
+        const i = ligne.indexOf("::");
+        if (i < 0) return { titre: ligne.trim(), indice: "" };
+        return { titre: ligne.slice(0, i).trim(), indice: ligne.slice(i + 2).trim() };
+      }).filter((p) => p.titre)
     };
+  }
+
+  // src/interface/sauvegarde.js
+  var CLE_VITESSE = "signal-residuel:vitesse:v1";
+  var CLE_EN_COURS = "signal-residuel:reprise:v1";
+  var CLE_SCELLE = "signal-residuel:scelle:v1";
+  var VITESSES = ["normal", "rapide", "instant"];
+  function lireJson(cle2) {
+    try {
+      const brut = localStorage.getItem(cle2);
+      return brut ? JSON.parse(brut) : null;
+    } catch {
+      return null;
+    }
+  }
+  function ecrireJson(cle2, valeur) {
+    try {
+      if (valeur === null) localStorage.removeItem(cle2);
+      else localStorage.setItem(cle2, JSON.stringify(valeur));
+    } catch {
+    }
+  }
+  function lireVitesse() {
+    try {
+      const v = localStorage.getItem(CLE_VITESSE);
+      if (VITESSES.includes(v)) return v;
+    } catch {
+    }
+    return "normal";
+  }
+  function reglerVitesse(v) {
+    const propre = VITESSES.includes(v) ? v : "normal";
+    try {
+      localStorage.setItem(CLE_VITESSE, propre);
+    } catch {
+    }
+    return propre;
+  }
+  function alternerVitesse() {
+    const i = VITESSES.indexOf(lireVitesse());
+    return reglerVitesse(VITESSES[(i + 1) % VITESSES.length]);
+  }
+  function signatureHistoire(histoire) {
+    if (!histoire) return "";
+    const mots = histoire.lexique?.tous?.join(",") || "";
+    const titre = histoire.habillage?.titre || "";
+    return `${titre}|${histoire.lexique?.tous?.length || 0}|${mots}`;
+  }
+  function sauvegarderEnCours(snap) {
+    ecrireJson(CLE_EN_COURS, snap);
+  }
+  function lireSauvegardeEnCours(sig) {
+    const snap = lireJson(CLE_EN_COURS);
+    if (!snap || !snap.storyJson || sig && snap.sig && snap.sig !== sig) return null;
+    return snap;
+  }
+  function effacerSauvegardeEnCours() {
+    ecrireJson(CLE_EN_COURS, null);
+  }
+  function sauvegarderScelle(snap) {
+    ecrireJson(CLE_SCELLE, snap);
+  }
+  function lireSauvegardeScelle(sig) {
+    const snap = lireJson(CLE_SCELLE);
+    if (!snap || !snap.storyJson || sig && snap.sig && snap.sig !== sig) return null;
+    return snap;
+  }
+  function effacerSauvegardeScelle() {
+    ecrireJson(CLE_SCELLE, null);
   }
 
   // src/interface/archives.js
   var CLE_STOCKAGE = "signal-residuel:archives:v1";
   var tiroirOuvert = false;
+  var surRejouerScelle = null;
   function lireArchives() {
     try {
       const brut = localStorage.getItem(CLE_STOCKAGE);
@@ -4408,6 +4706,13 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
     ecrireArchives(data);
     afficherArchivesTitre();
   }
+  function rendreLigneFin(nom, info, indice2 = "") {
+    if (info) {
+      const pills = (info.pieces || []).length ? info.pieces.map((p) => `<span class="arch-piece">${echapper(p)}</span>`).join("") : '<span class="arch-vide">aucune pièce</span>';
+      return `<li class="arch-fin"><div class="arch-fin-tete"><b>${echapper(nom)}</b>${info.fois > 1 ? `<span class="arch-fois">×${info.fois}</span>` : ""}</div><div class="arch-pieces">${pills}</div></li>`;
+    }
+    return `<li class="arch-fin verrouille"><div class="arch-fin-tete"><b>Dossier non scellé</b></div>` + (indice2 ? `<p class="arch-indice">${echapper(indice2)}</p>` : "") + `</li>`;
+  }
   function afficherArchivesTitre() {
     const conteneur = $("#archives-titre");
     if (!conteneur) return;
@@ -4419,370 +4724,47 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
       tiroirOuvert = false;
       return;
     }
-    const totalFins = data.totalFins || 5;
+    const pistes2 = etat.histoire?.habillage?.pistesFins || [];
+    const totalFins = Math.max(pistes2.length, data.totalFins || 5);
     const totalPaires = data.totalPaires || 28;
     const nbPaires = (data.paires || []).length;
     const derniere = data.derniere;
     const echo = derniere ? `<p class="archives-echo">Dernier dossier scellé : <b>${echapper(derniere.fin)}</b> · ${derniere.ramenee ? "unité locale réinitialisée" : "unité locale maintenue"}</p>` : "";
-    const liste = nomsFins.map((nom) => {
-      const info = data.fins[nom];
-      const pills = (info.pieces || []).length ? info.pieces.map((p) => `<span class="arch-piece">${echapper(p)}</span>`).join("") : '<span class="arch-vide">aucune pièce</span>';
-      return `<li class="arch-fin"><div class="arch-fin-tete"><b>${echapper(nom)}</b>${info.fois > 1 ? `<span class="arch-fois">×${info.fois}</span>` : ""}</div><div class="arch-pieces">${pills}</div></li>`;
-    }).join("");
+    const vus = /* @__PURE__ */ new Set();
+    const lignes = [];
+    for (const p of pistes2) {
+      vus.add(p.titre);
+      lignes.push(rendreLigneFin(p.titre, data.fins[p.titre] || null, p.indice));
+    }
+    for (const nom of nomsFins) {
+      if (!vus.has(nom)) lignes.push(rendreLigneFin(nom, data.fins[nom], ""));
+    }
+    const scelle = lireSauvegardeScelle(signatureHistoire(etat.histoire));
+    const btnScelle = scelle ? `<button type="button" class="archives-scelle">Rejouer depuis le scellé (${echapper(scelle.heure || "21:12")})</button>` : "";
     conteneur.hidden = false;
-    conteneur.innerHTML = echo + `<div class="archives-barre"><button type="button" class="archives-toggle" aria-expanded="${tiroirOuvert}">Archives R7-1402 · ${nomsFins.length} / ${totalFins} fins · ${nbPaires} / ${totalPaires} croisements</button></div><div class="archives-liste"${tiroirOuvert ? "" : " hidden"}><ul>${liste}</ul><button type="button" class="archives-effacer">Effacer les archives locales</button></div>`;
+    conteneur.innerHTML = echo + `<div class="archives-barre"><button type="button" class="archives-toggle" aria-expanded="${tiroirOuvert}">Archives R7-1402 · ${nomsFins.length} / ${totalFins} fins · ${nbPaires} / ${totalPaires} croisements</button>` + btnScelle + `</div><div class="archives-liste"${tiroirOuvert ? "" : " hidden"}><ul>${lignes.join("")}</ul><button type="button" class="archives-effacer">Effacer les archives locales</button></div>`;
   }
-  function installerArchives() {
+  function installerArchives(callbackScelle = null) {
+    surRejouerScelle = callbackScelle;
     const conteneur = $("#archives-titre");
     if (!conteneur) return;
     conteneur.addEventListener("click", (e) => {
       if (e.target.closest(".archives-toggle")) {
         tiroirOuvert = !tiroirOuvert;
         afficherArchivesTitre();
+      } else if (e.target.closest(".archives-scelle")) {
+        if (surRejouerScelle) surRejouerScelle();
       } else if (e.target.closest(".archives-effacer")) {
         try {
           localStorage.removeItem(CLE_STOCKAGE);
         } catch {
         }
+        effacerSauvegardeScelle();
         tiroirOuvert = false;
         afficherArchivesTitre();
       }
     });
     afficherArchivesTitre();
-  }
-
-  // src/interface/ecrans.js
-  function habiller() {
-    const h = etat.histoire.habillage;
-    document.title = h.titre;
-    const mots = h.titre.trim().split(/\s+/);
-    const fin = mots.length > 1 ? mots.pop() : "";
-    $("#sT").innerHTML = echapper(mots.join(" ")) + (fin ? ` <span>${echapper(fin)}</span>` : "");
-    $("#sLieu").textContent = h.lieu;
-    $("#lieu").textContent = h.lieu;
-    $("#bandeau").textContent = h.bandeau;
-    $("#msg").hidden = !etat.histoire.message.length;
-    $("#sP").innerHTML = h.paragraphes.map((t) => `<p>${echapper(t)}</p>`).join("");
-    $("#go").textContent = h.bouton;
-    $("#sM").textContent = h.mention;
-    $("#eM").textContent = h.mentionFin;
-  }
-  function changerEcran(ecran) {
-    const b = document.body;
-    if (ecran === "jeu" && b.dataset.ecran !== "jeu") {
-      b.classList.add("ouverture");
-      requestAnimationFrame(() => requestAnimationFrame(() => b.classList.remove("ouverture")));
-    }
-    b.dataset.ecran = ecran;
-  }
-  function minutes(texte) {
-    const m = /^(\d{1,2}):(\d{2})$/.exec(String(texte || "").trim());
-    return m ? +m[1] * 60 + +m[2] : null;
-  }
-  function reglerHorloge(t) {
-    const h = etat.histoire.habillage;
-    const debut = minutes(h.horlogeDebut);
-    const fin = minutes(h.horlogeFin);
-    const piste = debut !== null && fin !== null && fin > debut;
-    const horloge = $("#clock");
-    let texte = t || h.horlogeDebut;
-    let avance = 0;
-    if (t === "pic") {
-      texte = piste ? h.horlogeFin : h.horlogePic;
-      avance = 1;
-    } else if (t === "calme") {
-      texte = h.horlogeCalme;
-      avance = 1;
-    } else if (piste && minutes(texte) !== null) avance = (minutes(texte) - debut) / (fin - debut);
-    $("#heure").textContent = texte || "";
-    $("#heure-fin").textContent = h.horlogeFin;
-    $("#piste i").style.width = `${Math.max(0, Math.min(1, avance)) * 100}%`;
-    horloge.classList.toggle("sans-piste", !piste);
-    horloge.classList.toggle("texte", minutes(texte) === null);
-    horloge.classList.toggle("hot", t === "pic" || ambiance.energie < 0.25);
-    horloge.setAttribute(
-      "aria-label",
-      t === "pic" ? h.horlogePic : t === "calme" ? h.horlogeCalme : `${h.horlogeAvant} ${texte}`
-    );
-  }
-  function reglerTemperature(base = void 0, decalageDelta = 0) {
-    const el = $("#temp");
-    if (!el) return;
-    if (base === null) {
-      etat.tempBase = null;
-      etat.decalageTemp = 0;
-      ambiance.froid = 0;
-      el.hidden = true;
-      el.textContent = "";
-      el.className = "";
-      return;
-    }
-    if (base !== void 0 && Number.isFinite(+base)) {
-      etat.tempBase = +base;
-      if (etat.tempBase >= 17) etat.decalageTemp = 0;
-    }
-    if (decalageDelta) etat.decalageTemp += decalageDelta;
-    if (etat.tempBase === null) {
-      el.hidden = true;
-      ambiance.froid = 0;
-      return;
-    }
-    const t = Math.max(-5, Math.round(etat.tempBase + etat.decalageTemp));
-    el.hidden = false;
-    el.textContent = `${t} °C`;
-    el.setAttribute("aria-label", `Température du moyeu : ${t} degrés`);
-    el.classList.toggle("froid", t <= 10 && t > 6);
-    el.classList.toggle("glacial", t <= 6);
-    if (decalageDelta < 0) {
-      el.classList.remove("chute");
-      void el.offsetWidth;
-      el.classList.add("chute");
-    }
-    ambiance.froid = Math.max(0, Math.min(1, (11 - t) / 8));
-  }
-  function montrerErreur(titre, liste) {
-    $("#errT").textContent = titre;
-    $("#errL").innerHTML = liste.map((m) => {
-      const l = String(m).match(/line (\d+)/);
-      const texte = String(m).replace(/^(ERROR|WARNING|RUNTIME ERROR):\s*(line \d+:\s*)?/, "");
-      return `<li>${l ? `<b>ligne ${l[1]}</b> ` : ""}${echapper(texte)}</li>`;
-    }).join("");
-    $("#err").hidden = false;
-  }
-  function cacherErreur() {
-    $("#err").hidden = true;
-  }
-  function afficherFin(fin, resume, recap, messageEnClair) {
-    $("#eT").textContent = fin || "Fin";
-    $("#eD").textContent = resume;
-    $("#tr").innerHTML = recap.map(
-      (r) => `<div>${r.t ? `<b>${echapper(r.t)}</b>` : ""}${echapper(r.x.replace(/@message/g, messageEnClair))}</div>`
-    ).join("");
-    $("#end").hidden = false;
-    changerEcran("fin");
-  }
-
-  // src/interface/rapport.js
-  function installerRapport() {
-    $("#ouvrir-rapport").onclick = () => rapportOuvert() ? fermerRapport() : ouvrirRapport();
-    $("#fermer-rapport").onclick = (e) => {
-      e.stopPropagation();
-      fermerRapport();
-    };
-    addEventListener("keydown", (e) => {
-      if (e.key === "Escape") fermerRapport();
-    });
-  }
-  var rapportOuvert = () => document.body.classList.contains("rapport-ouvert");
-  function ouvrirRapport() {
-    fermerJournal();
-    document.body.classList.add("rapport-ouvert");
-    $("#ouvrir-rapport").setAttribute("aria-expanded", "true");
-    $("#ouvrir-rapport").classList.remove("signal");
-  }
-  function fermerRapport() {
-    document.body.classList.remove("rapport-ouvert");
-    $("#ouvrir-rapport").setAttribute("aria-expanded", "false");
-  }
-  function signalerRapport() {
-    const b = $("#ouvrir-rapport");
-    b.classList.remove("signal");
-    void b.offsetWidth;
-    b.classList.add("signal");
-  }
-  var ecranLarge = () => matchMedia("(min-width: 1680px)").matches;
-
-  // src/interface/journal.js
-  var chrono = [];
-  var notes = [];
-  var pistes = [];
-  var dernierCycle = "";
-  var ongletActif = "chrono";
-  function horaireExtinction() {
-    const fin = etat.histoire?.habillage?.horlogeFin || "";
-    const m = /^(\d{1,2}):(\d{2})$/.exec(fin.trim());
-    return m ? `${m[1].padStart(2, "0")} h ${m[2]}` : "22 h 02";
-  }
-  function nettoyerTexte(texte) {
-    const lexique = etat.histoire?.lexique;
-    return segmenter(texte).map(({ texte: t, mot, remplacant }) => {
-      if (mot === void 0) return t;
-      const k = lexique ? lexique.cle(mot) : null;
-      const o = k && etat.memoire ? etat.memoire.mot(k) : null;
-      if (!o || o.alive) return mot;
-      return remplacant !== void 0 ? remplacant : `${mot} [délesté]`;
-    }).join("");
-  }
-  function afficherOnglet(nom) {
-    ongletActif = nom;
-    document.querySelectorAll("#journal .onglet").forEach((b) => {
-      const actif = b.dataset.onglet === nom;
-      b.classList.toggle("actif", actif);
-      b.setAttribute("aria-selected", String(actif));
-    });
-    const panChrono = $("#journal-chrono");
-    const panNotes = $("#journal-notes");
-    if (panChrono) panChrono.hidden = nom !== "chrono";
-    if (panNotes) {
-      panNotes.hidden = nom !== "notes";
-      if (nom === "notes") panNotes.scrollTop = panNotes.scrollHeight;
-    }
-  }
-  function lirePistesInk() {
-    if (!etat.story) return [];
-    const brut = String(evaluer(etat.story, "etat_enquete", [], "") || "").trim();
-    if (!brut) return [];
-    return brut.split(/\r?\n|;;/).map((l) => l.trim()).filter(Boolean).map((l) => {
-      const parts = l.split("::");
-      if (parts.length < 3) return null;
-      return {
-        label: parts[0].trim(),
-        statut: parts[1].trim().toLowerCase(),
-        texte: parts.slice(2).join("::").trim()
-      };
-    }).filter(Boolean);
-  }
-  function rendreChrono() {
-    const conteneur = $("#journal-chrono");
-    const badge = $("#ouvrir-journal .compteur");
-    if (pistes.length) {
-      if (conteneur) {
-        conteneur.innerHTML = `<ul class="chrono-liste">${pistes.map((p) => {
-          const icone = p.statut === "anomalie" ? "⚠ " : p.statut === "inconnu" ? "? " : "";
-          return `<li class="chrono-item st-${echapper(p.statut)}"><span class="chrono-heure">${echapper(p.label)}</span><span class="chrono-texte">${icone ? `<span class="chrono-marque">${icone}</span>` : ""}${echapper(p.texte)}</span></li>`;
-        }).join("")}</ul>`;
-      }
-      if (badge) {
-        const anomalies = pistes.filter((p) => p.statut === "anomalie").length;
-        const resolus = pistes.filter((p) => p.statut === "fait" || p.statut === "resolu").length;
-        badge.classList.toggle("alerte", anomalies > 0);
-        badge.textContent = anomalies > 0 ? `⚠ ${anomalies}` : String(resolus);
-        badge.hidden = anomalies === 0 && resolus === 0;
-      }
-      return;
-    }
-    if (conteneur) {
-      conteneur.innerHTML = chrono.length ? `<ul class="chrono-liste">${chrono.map(
-        (c) => `<li class="chrono-item"><span class="chrono-heure">${echapper(c.label)}</span><span class="chrono-texte">${echapper(c.texte)}</span></li>`
-      ).join("")}</ul>` : '<p class="journal-vide">Aucun repère horaire</p>';
-    }
-    if (badge) {
-      badge.classList.remove("alerte");
-      badge.textContent = String(chrono.length);
-      badge.hidden = chrono.length === 0;
-    }
-  }
-  function rafraichirEnquete() {
-    pistes = lirePistesInk();
-    rendreChrono();
-  }
-  function rendreNotes() {
-    const conteneur = $("#journal-notes");
-    if (!conteneur) return;
-    if (!notes.length) {
-      conteneur.innerHTML = '<p class="journal-vide">Aucune note</p>';
-      return;
-    }
-    conteneur.innerHTML = notes.map((n) => {
-      if (n.type === "cycle") return `<div class="note-cycle">${echapper(n.texte)}</div>`;
-      if (n.type === "choix") return `<div class="note-item note-choix">▸ ${echapper(n.texte)}</div>`;
-      if (n.type === "rappel") return `<div class="note-item note-rappel">◈ ${echapper(n.texte)}</div>`;
-      const etiq = n.mode === "narr" ? "" : `<span class="note-orateur note-orateur-${echapper(n.mode || "mneme")}">${echapper(
-        n.mode === "archive" ? `Archive · ${n.orateur || "enregistrement"}` : n.mode === "memoire" ? `Souvenir · ${n.orateur || "ce matin"}` : n.mode === "usine" ? n.orateur || "Version d’usine" : n.mode === "reply" ? `Radio · ${n.orateur || "balise"}` : n.orateur || "MNÉMÉ"
-      )}</span>`;
-      return `<div class="note-item${n.mode ? " note-" + echapper(n.mode) : ""}">${etiq}${echapper(n.texte)}</div>`;
-    }).join("");
-    conteneur.scrollTop = conteneur.scrollHeight;
-  }
-  function installerJournal() {
-    const ouvrir = $("#ouvrir-journal");
-    if (ouvrir) ouvrir.onclick = () => journalOuvert() ? fermerJournal() : ouvrirJournal();
-    const fermer = $("#fermer-journal");
-    if (fermer) {
-      fermer.onclick = (e) => {
-        e.stopPropagation();
-        fermerJournal();
-      };
-    }
-    document.querySelectorAll("#journal .onglet").forEach((b) => {
-      b.onclick = () => afficherOnglet(b.dataset.onglet);
-    });
-    addEventListener("keydown", (e) => {
-      if (e.key === "Escape") fermerJournal();
-    });
-  }
-  function reinitialiserJournal() {
-    chrono.length = 0;
-    notes.length = 0;
-    pistes = [];
-    dernierCycle = "";
-    fermerJournal();
-    afficherOnglet(ongletActif);
-    rendreChrono();
-    rendreNotes();
-  }
-  var journalOuvert = () => document.body.classList.contains("journal-ouvert");
-  function ouvrirJournal() {
-    fermerRapport();
-    rafraichirEnquete();
-    document.body.classList.add("journal-ouvert");
-    $("#ouvrir-journal")?.setAttribute("aria-expanded", "true");
-  }
-  function fermerJournal() {
-    document.body.classList.remove("journal-ouvert");
-    $("#ouvrir-journal")?.setAttribute("aria-expanded", "false");
-  }
-  function noterCycle(heure) {
-    if (!heure) return;
-    const h = etat.histoire?.habillage;
-    const label = heure === "pic" ? h?.horlogePic || "Pic" : heure === "calme" ? h?.horlogeCalme || "Calme" : heure;
-    if (!label || label === dernierCycle) return;
-    dernierCycle = label;
-    notes.push({ type: "cycle", texte: label });
-    rendreNotes();
-  }
-  function noterChoix(texte) {
-    const propre = String(texte || "").trim();
-    if (!propre) return;
-    notes.push({ type: "choix", texte: propre });
-    rendreNotes();
-  }
-  function noterRappel(mots) {
-    if (!mots || !mots.length) return;
-    const resume = mots.map((o) => typeof o === "string" ? o : o.w).join(" · ");
-    if (!resume) return;
-    notes.push({ type: "rappel", texte: resume });
-    rendreNotes();
-  }
-  function noterLigne(texte, mode = "", orateur = "") {
-    const brut = String(texte || "").trim();
-    if (!brut) return;
-    const propre = nettoyerTexte(brut);
-    if (!propre) return;
-    notes.push({ type: "ligne", texte: propre, mode, orateur });
-    rendreNotes();
-    pistes = lirePistesInk();
-    if (pistes.length) {
-      rendreChrono();
-      return;
-    }
-    const fin = horaireExtinction();
-    const phrases = propre.split(/(?<=[.!?…])\s+/).filter(Boolean);
-    let ajoute = false;
-    for (const phrase of phrases) {
-      const horaires = extraireHoraires(phrase);
-      if (!horaires.length) continue;
-      for (const { label, ordre } of horaires) {
-        if (label === fin && chrono.some((c) => c.label === label)) continue;
-        if (chrono.some((c) => c.label === label && c.texte === phrase)) continue;
-        chrono.push({ label, ordre, texte: phrase });
-        ajoute = true;
-      }
-    }
-    if (ajoute) {
-      chrono.sort((a, b) => a.ordre - b.ordre);
-      rendreChrono();
-    }
   }
 
   // src/son/son.js
@@ -4792,10 +4774,15 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
   var nappeFiltre;
   var nappeGain;
   var usineGain;
+  var bandeFiltre;
+  var bandeGain;
   var muet = false;
   var modeUsineActif = false;
   var energieSonore = 1;
+  var froidSonore = 0;
   var baliseTimer = 0;
+  var craquementTimer = 0;
+  var silenceTimer = 0;
   var tensionScelle = null;
   function demarrerSon() {
     if (AC) return;
@@ -4853,6 +4840,18 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
       noiseG.gain.value = 3e-3;
       n.connect(bp).connect(noiseG).connect(master);
       n.start();
+      const nBande = AC.createBufferSource();
+      nBande.buffer = b;
+      nBande.loop = true;
+      bandeFiltre = AC.createBiquadFilter();
+      bandeFiltre.type = "bandpass";
+      bandeFiltre.frequency.value = 1550;
+      bandeFiltre.Q.value = 1.8;
+      bandeGain = AC.createGain();
+      bandeGain.gain.value = 1e-4;
+      nBande.connect(bandeFiltre).connect(bandeGain).connect(master);
+      nBande.start();
+      programmerCraquement();
     } catch {
       AC = null;
     }
@@ -4863,8 +4862,80 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
     const freq = 145 + 275 * energieSonore;
     nappeFiltre.frequency.setTargetAtTime(freq, AC.currentTime, 0.9);
   }
+  function reglerFroidSonore(froid) {
+    froidSonore = Math.max(0, Math.min(1, +froid || 0));
+    if (froidSonore <= 0.2) {
+      clearTimeout(craquementTimer);
+      craquementTimer = 0;
+      return;
+    }
+    if (AC && !craquementTimer) programmerCraquement();
+  }
+  function craquementThermique() {
+    if (!AC || muet || froidSonore <= 0.2) return;
+    const t = AC.currentTime;
+    const f0 = 62 + Math.random() * 34;
+    const o = AC.createOscillator();
+    const g = AC.createGain();
+    const lp = AC.createBiquadFilter();
+    o.type = "triangle";
+    o.frequency.setValueAtTime(f0, t);
+    o.frequency.exponentialRampToValueAtTime(f0 * 0.62, t + 0.42);
+    lp.type = "lowpass";
+    lp.frequency.value = 210;
+    const vol = 0.016 + froidSonore * 0.022;
+    g.gain.setValueAtTime(1e-4, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.025);
+    g.gain.exponentialRampToValueAtTime(1e-4, t + 0.46);
+    o.connect(lp).connect(g).connect(master);
+    o.start(t);
+    o.stop(t + 0.48);
+  }
+  function programmerCraquement() {
+    clearTimeout(craquementTimer);
+    craquementTimer = 0;
+    if (!AC || froidSonore <= 0.2) return;
+    const delai = Math.round((34e3 - froidSonore * 14e3) * (0.75 + Math.random() * 0.5));
+    craquementTimer = setTimeout(() => {
+      craquementTimer = 0;
+      craquementThermique();
+      programmerCraquement();
+    }, delai);
+  }
+  function demarrerSouffleBande(estRadio = false) {
+    if (!AC || !bandeGain || !bandeFiltre) return;
+    const t = AC.currentTime;
+    bandeFiltre.frequency.setTargetAtTime(estRadio ? 2150 : 1450, t, 0.04);
+    bandeGain.gain.cancelScheduledValues(t);
+    bandeGain.gain.setTargetAtTime(estRadio ? 0.012 : 0.015, t, 0.05);
+  }
+  function arreterSouffleBande() {
+    if (!AC || !bandeGain) return;
+    const t = AC.currentTime;
+    bandeGain.gain.cancelScheduledValues(t);
+    bandeGain.gain.setTargetAtTime(1e-4, t, 0.06);
+  }
+  function silenceCoupure(dureeMs = 1500) {
+    clearTimeout(silenceTimer);
+    silenceTimer = 0;
+    if (!AC || !nappeGain || !usineGain) return;
+    const t = AC.currentTime;
+    nappeGain.gain.cancelScheduledValues(t);
+    nappeGain.gain.setTargetAtTime(1e-4, t, 0.05);
+    usineGain.gain.cancelScheduledValues(t);
+    usineGain.gain.setTargetAtTime(1e-4, t, 0.05);
+    silenceTimer = setTimeout(() => {
+      silenceTimer = 0;
+      if (!AC) return;
+      const now = AC.currentTime;
+      if (modeUsineActif) usineGain.gain.setTargetAtTime(0.028, now, 0.16);
+      else nappeGain.gain.setTargetAtTime(0.07, now, 0.6);
+    }, dureeMs);
+  }
   function passerEnModeUsine(actif) {
     modeUsineActif = !!actif;
+    clearTimeout(silenceTimer);
+    silenceTimer = 0;
     if (!AC || !nappeGain || !usineGain) return;
     const t = AC.currentTime;
     if (modeUsineActif) {
@@ -5067,11 +5138,462 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
     };
   }
 
+  // src/interface/ecrans.js
+  function habiller() {
+    const h = etat.histoire.habillage;
+    document.title = h.titre;
+    const mots = h.titre.trim().split(/\s+/);
+    const fin = mots.length > 1 ? mots.pop() : "";
+    $("#sT").innerHTML = echapper(mots.join(" ")) + (fin ? ` <span>${echapper(fin)}</span>` : "");
+    $("#sLieu").textContent = h.lieu;
+    $("#lieu").textContent = h.lieu;
+    $("#bandeau").textContent = h.bandeau;
+    $("#msg").hidden = !etat.histoire.message.length;
+    $("#sP").innerHTML = h.paragraphes.map((t) => `<p>${echapper(t)}</p>`).join("");
+    $("#go").textContent = h.bouton;
+    $("#sM").textContent = h.mention;
+    $("#eM").textContent = h.mentionFin;
+  }
+  function changerEcran(ecran) {
+    const b = document.body;
+    if (ecran === "jeu" && b.dataset.ecran !== "jeu") {
+      b.classList.add("ouverture");
+      requestAnimationFrame(() => requestAnimationFrame(() => b.classList.remove("ouverture")));
+    }
+    b.dataset.ecran = ecran;
+  }
+  function minutes(texte) {
+    const m = /^(\d{1,2}):(\d{2})$/.exec(String(texte || "").trim());
+    return m ? +m[1] * 60 + +m[2] : null;
+  }
+  function reglerHorloge(t) {
+    const h = etat.histoire.habillage;
+    const debut = minutes(h.horlogeDebut);
+    const fin = minutes(h.horlogeFin);
+    const piste = debut !== null && fin !== null && fin > debut;
+    const horloge = $("#clock");
+    let texte = t || h.horlogeDebut;
+    let avance = 0;
+    if (t === "pic") {
+      texte = piste ? h.horlogeFin : h.horlogePic;
+      avance = 1;
+    } else if (t === "calme") {
+      texte = h.horlogeCalme;
+      avance = 1;
+    } else if (piste && minutes(texte) !== null) avance = (minutes(texte) - debut) / (fin - debut);
+    $("#heure").textContent = texte || "";
+    $("#heure-fin").textContent = h.horlogeFin;
+    $("#piste i").style.width = `${Math.max(0, Math.min(1, avance)) * 100}%`;
+    horloge.classList.toggle("sans-piste", !piste);
+    horloge.classList.toggle("texte", minutes(texte) === null);
+    horloge.classList.toggle("hot", t === "pic" || ambiance.energie < 0.25);
+    horloge.setAttribute(
+      "aria-label",
+      t === "pic" ? h.horlogePic : t === "calme" ? h.horlogeCalme : `${h.horlogeAvant} ${texte}`
+    );
+  }
+  function reglerTemperature(base = void 0, decalageDelta = 0) {
+    const el = $("#temp");
+    if (!el) return;
+    if (base === null) {
+      etat.tempBase = null;
+      etat.decalageTemp = 0;
+      ambiance.froid = 0;
+      reglerFroidSonore(0);
+      el.hidden = true;
+      el.textContent = "";
+      el.className = "";
+      return;
+    }
+    if (base !== void 0 && Number.isFinite(+base)) {
+      etat.tempBase = +base;
+      if (etat.tempBase >= 17) etat.decalageTemp = 0;
+    }
+    if (decalageDelta) etat.decalageTemp += decalageDelta;
+    if (etat.tempBase === null) {
+      el.hidden = true;
+      ambiance.froid = 0;
+      reglerFroidSonore(0);
+      return;
+    }
+    const t = Math.max(-5, Math.round(etat.tempBase + etat.decalageTemp));
+    el.hidden = false;
+    el.textContent = `${t} °C`;
+    el.setAttribute("aria-label", `Température du moyeu : ${t} degrés`);
+    el.classList.toggle("froid", t <= 10 && t > 6);
+    el.classList.toggle("glacial", t <= 6);
+    if (decalageDelta < 0) {
+      el.classList.remove("chute");
+      void el.offsetWidth;
+      el.classList.add("chute");
+    }
+    ambiance.froid = Math.max(0, Math.min(1, (11 - t) / 8));
+    reglerFroidSonore(ambiance.froid);
+  }
+  function montrerErreur(titre, liste) {
+    $("#errT").textContent = titre;
+    $("#errL").innerHTML = liste.map((m) => {
+      const l = String(m).match(/line (\d+)/);
+      const texte = String(m).replace(/^(ERROR|WARNING|RUNTIME ERROR):\s*(line \d+:\s*)?/, "");
+      return `<li>${l ? `<b>ligne ${l[1]}</b> ` : ""}${echapper(texte)}</li>`;
+    }).join("");
+    $("#err").hidden = false;
+  }
+  function cacherErreur() {
+    $("#err").hidden = true;
+  }
+  function afficherFin(fin, resume, recap, messageEnClair) {
+    $("#eT").textContent = fin || "Fin";
+    $("#eD").textContent = resume;
+    $("#tr").innerHTML = recap.map(
+      (r) => `<div>${r.t ? `<b>${echapper(r.t)}</b>` : ""}${echapper(r.x.replace(/@message/g, messageEnClair))}</div>`
+    ).join("");
+    $("#end").hidden = false;
+    changerEcran("fin");
+  }
+
+  // src/interface/rapport.js
+  function installerRapport() {
+    $("#ouvrir-rapport").onclick = () => rapportOuvert() ? fermerRapport() : ouvrirRapport();
+    $("#fermer-rapport").onclick = (e) => {
+      e.stopPropagation();
+      fermerRapport();
+    };
+    addEventListener("keydown", (e) => {
+      if (e.key === "Escape") fermerRapport();
+    });
+  }
+  var rapportOuvert = () => document.body.classList.contains("rapport-ouvert");
+  function ouvrirRapport() {
+    fermerJournal();
+    document.body.classList.add("rapport-ouvert");
+    $("#ouvrir-rapport").setAttribute("aria-expanded", "true");
+    $("#ouvrir-rapport").classList.remove("signal");
+  }
+  function fermerRapport() {
+    document.body.classList.remove("rapport-ouvert");
+    $("#ouvrir-rapport").setAttribute("aria-expanded", "false");
+  }
+  function signalerRapport() {
+    const b = $("#ouvrir-rapport");
+    b.classList.remove("signal");
+    void b.offsetWidth;
+    b.classList.add("signal");
+  }
+  var ecranLarge = () => matchMedia("(min-width: 1680px)").matches;
+
+  // src/interface/journal.js
+  var chrono = [];
+  var notes = [];
+  var pistes = [];
+  var dernierCycle = "";
+  var ongletActif = "chrono";
+  var filtreNotes = "tous";
+  var surCliquerSource = null;
+  function horaireExtinction() {
+    const fin = etat.histoire?.habillage?.horlogeFin || "";
+    const m = /^(\d{1,2}):(\d{2})$/.exec(fin.trim());
+    return m ? `${m[1].padStart(2, "0")} h ${m[2]}` : "22 h 02";
+  }
+  function nettoyerTexte(texte) {
+    const lexique = etat.histoire?.lexique;
+    return segmenter(texte).map(({ texte: t, mot, remplacant }) => {
+      if (mot === void 0) return t;
+      const k = lexique ? lexique.cle(mot) : null;
+      const o = k && etat.memoire ? etat.memoire.mot(k) : null;
+      if (!o || o.alive) return mot;
+      return remplacant !== void 0 ? remplacant : `${mot} [délesté]`;
+    }).join("");
+  }
+  function afficherOnglet(nom) {
+    ongletActif = nom;
+    document.querySelectorAll("#journal .onglet").forEach((b) => {
+      const actif = b.dataset.onglet === nom;
+      b.classList.toggle("actif", actif);
+      b.setAttribute("aria-selected", String(actif));
+    });
+    const panChrono = $("#journal-chrono");
+    const panNotes = $("#journal-notes");
+    const filtres = $("#journal-filtres");
+    if (panChrono) panChrono.hidden = nom !== "chrono";
+    if (filtres) filtres.hidden = nom !== "notes";
+    if (panNotes) {
+      panNotes.hidden = nom !== "notes";
+      if (nom === "notes") panNotes.scrollTop = panNotes.scrollHeight;
+    }
+  }
+  function lirePistesInk() {
+    if (!etat.story) return [];
+    const brut = String(evaluer(etat.story, "etat_enquete", [], "") || "").trim();
+    if (!brut) return [];
+    return brut.split(/\r?\n|;;/).map((l) => l.trim()).filter(Boolean).map((l) => {
+      const parts = l.split("::");
+      if (parts.length < 3) return null;
+      const sourcesBrut = parts.length >= 4 ? parts[3].trim() : "";
+      return {
+        label: parts[0].trim(),
+        statut: parts[1].trim().toLowerCase(),
+        texte: parts[2].trim(),
+        sources: sourcesBrut ? sourcesBrut.split(",").map((s) => s.trim()).filter(Boolean) : []
+      };
+    }).filter(Boolean);
+  }
+  function rendreSourcesChrono(sources) {
+    if (!sources || !sources.length) return "";
+    const puces2 = sources.map((nom) => {
+      const k = etat.histoire?.lexique?.cle(nom) || nom;
+      const o = etat.memoire?.mot(k);
+      if (!o) return "";
+      if (!o.alive) {
+        return `<span class="chrono-src morte" title="Secteur délesté">${echapper(o.w)}</span>`;
+      }
+      if (o.in) {
+        return `<button type="button" class="chrono-src vive" data-k="${echapper(o.w)}" title="Localiser ou poser ce secteur">${echapper(o.w)}</button>`;
+      }
+      return `<span class="chrono-src attente">${echapper(o.w)}</span>`;
+    }).filter(Boolean).join("");
+    return puces2 ? `<span class="chrono-sources">${puces2}</span>` : "";
+  }
+  function rendreChrono() {
+    const conteneur = $("#journal-chrono");
+    const badge = $("#ouvrir-journal .compteur");
+    if (pistes.length) {
+      if (conteneur) {
+        conteneur.innerHTML = `<ul class="chrono-liste">${pistes.map((p) => {
+          const icone = p.statut === "anomalie" ? "⚠ " : p.statut === "inconnu" ? "? " : "";
+          return `<li class="chrono-item st-${echapper(p.statut)}"><span class="chrono-heure">${echapper(p.label)}</span><span class="chrono-corps"><span class="chrono-texte">${icone ? `<span class="chrono-marque">${icone}</span>` : ""}${echapper(p.texte)}</span>` + rendreSourcesChrono(p.sources) + `</span></li>`;
+        }).join("")}</ul>`;
+      }
+      if (badge) {
+        const anomalies = pistes.filter((p) => p.statut === "anomalie").length;
+        const resolus = pistes.filter((p) => p.statut === "fait" || p.statut === "resolu").length;
+        badge.classList.toggle("alerte", anomalies > 0);
+        badge.textContent = anomalies > 0 ? `⚠ ${anomalies}` : String(resolus);
+        badge.hidden = anomalies === 0 && resolus === 0;
+      }
+      return;
+    }
+    if (conteneur) {
+      conteneur.innerHTML = chrono.length ? `<ul class="chrono-liste">${chrono.map(
+        (c) => `<li class="chrono-item"><span class="chrono-heure">${echapper(c.label)}</span><span class="chrono-texte">${echapper(c.texte)}</span></li>`
+      ).join("")}</ul>` : '<p class="journal-vide">Aucun repère horaire</p>';
+    }
+    if (badge) {
+      badge.classList.remove("alerte");
+      badge.textContent = String(chrono.length);
+      badge.hidden = chrono.length === 0;
+    }
+  }
+  function rafraichirEnquete() {
+    pistes = lirePistesInk();
+    rendreChrono();
+  }
+  function filtrerNotes() {
+    if (filtreNotes !== "archives") return notes;
+    const out = [];
+    let entete = null;
+    for (const n of notes) {
+      if (n.type === "cycle") {
+        entete = n;
+        continue;
+      }
+      if (n.type === "ligne" && (n.mode === "archive" || n.mode === "reply")) {
+        if (entete) {
+          out.push(entete);
+          entete = null;
+        }
+        out.push(n);
+      }
+    }
+    return out;
+  }
+  function rendreNotes() {
+    const conteneur = $("#journal-notes");
+    if (!conteneur) return;
+    const visibles = filtrerNotes();
+    if (!visibles.length) {
+      conteneur.innerHTML = filtreNotes === "archives" ? '<p class="journal-vide">Aucune archive consultée pour l’instant</p>' : '<p class="journal-vide">Aucune note</p>';
+      return;
+    }
+    conteneur.innerHTML = visibles.map((n) => {
+      if (n.type === "cycle") return `<div class="note-cycle">${echapper(n.texte)}</div>`;
+      if (n.type === "choix") return `<div class="note-item note-choix">▸ ${echapper(n.texte)}</div>`;
+      if (n.type === "rappel") return `<div class="note-item note-rappel">◈ ${echapper(n.texte)}</div>`;
+      const etiq = n.mode === "narr" ? "" : `<span class="note-orateur note-orateur-${echapper(n.mode || "mneme")}">${echapper(
+        n.mode === "archive" ? `Archive · ${n.orateur || "enregistrement"}` : n.mode === "memoire" ? `Souvenir · ${n.orateur || "ce matin"}` : n.mode === "usine" ? n.orateur || "Version d’usine" : n.mode === "reply" ? `Radio · ${n.orateur || "balise"}` : n.orateur || "MNÉMÉ"
+      )}</span>`;
+      return `<div class="note-item${n.mode ? " note-" + echapper(n.mode) : ""}">${etiq}${echapper(n.texte)}</div>`;
+    }).join("");
+    conteneur.scrollTop = conteneur.scrollHeight;
+  }
+  function installerJournal(surSource = null) {
+    surCliquerSource = surSource;
+    const ouvrir = $("#ouvrir-journal");
+    if (ouvrir) ouvrir.onclick = () => journalOuvert() ? fermerJournal() : ouvrirJournal();
+    const fermer = $("#fermer-journal");
+    if (fermer) {
+      fermer.onclick = (e) => {
+        e.stopPropagation();
+        fermerJournal();
+      };
+    }
+    document.querySelectorAll("#journal .onglet").forEach((b) => {
+      b.onclick = () => afficherOnglet(b.dataset.onglet);
+    });
+    document.querySelectorAll("#journal-filtres .filtre-note").forEach((b) => {
+      b.onclick = () => {
+        filtreNotes = b.dataset.filtre === "archives" ? "archives" : "tous";
+        document.querySelectorAll("#journal-filtres .filtre-note").forEach((x) => {
+          const actif = x === b;
+          x.classList.toggle("actif", actif);
+          x.setAttribute("aria-pressed", String(actif));
+        });
+        rendreNotes();
+      };
+    });
+    const panChrono = $("#journal-chrono");
+    if (panChrono) {
+      panChrono.addEventListener("click", (e) => {
+        const btn = e.target.closest(".chrono-src.vive");
+        if (!btn || !btn.dataset.k || !surCliquerSource) return;
+        e.stopPropagation();
+        surCliquerSource(btn.dataset.k);
+      });
+    }
+    addEventListener("keydown", (e) => {
+      if (e.key === "Escape") fermerJournal();
+    });
+  }
+  function reinitialiserJournal() {
+    chrono.length = 0;
+    notes.length = 0;
+    pistes = [];
+    dernierCycle = "";
+    filtreNotes = "tous";
+    document.querySelectorAll("#journal-filtres .filtre-note").forEach((b) => {
+      const actif = b.dataset.filtre === "tous";
+      b.classList.toggle("actif", actif);
+      b.setAttribute("aria-pressed", String(actif));
+    });
+    fermerJournal();
+    afficherOnglet(ongletActif);
+    rendreChrono();
+    rendreNotes();
+  }
+  function exporterJournal() {
+    return {
+      chrono: chrono.slice(),
+      notes: notes.slice(-180),
+      dernierCycle
+    };
+  }
+  function importerJournal(snap) {
+    reinitialiserJournal();
+    if (!snap) return;
+    if (Array.isArray(snap.chrono)) chrono.push(...snap.chrono);
+    if (Array.isArray(snap.notes)) notes.push(...snap.notes);
+    if (typeof snap.dernierCycle === "string") dernierCycle = snap.dernierCycle;
+    pistes = lirePistesInk();
+    rendreChrono();
+    rendreNotes();
+  }
+  var journalOuvert = () => document.body.classList.contains("journal-ouvert");
+  function ouvrirJournal() {
+    fermerRapport();
+    rafraichirEnquete();
+    document.body.classList.add("journal-ouvert");
+    $("#ouvrir-journal")?.setAttribute("aria-expanded", "true");
+  }
+  function fermerJournal() {
+    document.body.classList.remove("journal-ouvert");
+    $("#ouvrir-journal")?.setAttribute("aria-expanded", "false");
+  }
+  function noterCycle(heure) {
+    if (!heure) return;
+    const h = etat.histoire?.habillage;
+    const label = heure === "pic" ? h?.horlogePic || "Pic" : heure === "calme" ? h?.horlogeCalme || "Calme" : heure;
+    if (!label || label === dernierCycle) return;
+    dernierCycle = label;
+    notes.push({ type: "cycle", texte: label });
+    rendreNotes();
+  }
+  function noterChoix(texte) {
+    const propre = String(texte || "").trim();
+    if (!propre) return;
+    notes.push({ type: "choix", texte: propre });
+    rendreNotes();
+  }
+  function noterRappel(mots) {
+    if (!mots || !mots.length) return;
+    const resume = mots.map((o) => typeof o === "string" ? o : o.w).join(" · ");
+    if (!resume) return;
+    notes.push({ type: "rappel", texte: resume });
+    rendreNotes();
+  }
+  function noterLigne(texte, mode = "", orateur = "") {
+    const brut = String(texte || "").trim();
+    if (!brut) return;
+    const propre = nettoyerTexte(brut);
+    if (!propre) return;
+    notes.push({ type: "ligne", texte: propre, mode, orateur });
+    rendreNotes();
+    pistes = lirePistesInk();
+    if (pistes.length) {
+      rendreChrono();
+      return;
+    }
+    const fin = horaireExtinction();
+    const phrases = propre.split(/(?<=[.!?…])\s+/).filter(Boolean);
+    let ajoute = false;
+    for (const phrase of phrases) {
+      const horaires = extraireHoraires(phrase);
+      if (!horaires.length) continue;
+      for (const { label, ordre } of horaires) {
+        if (label === fin && chrono.some((c) => c.label === label)) continue;
+        if (chrono.some((c) => c.label === label && c.texte === phrase)) continue;
+        chrono.push({ label, ordre, texte: phrase });
+        ajoute = true;
+      }
+    }
+    if (ajoute) {
+      chrono.sort((a, b) => a.ordre - b.ordre);
+      rendreChrono();
+    }
+  }
+
   // src/interface/message.js
+  var decodes = /* @__PURE__ */ new Set();
   function normaliserEntree(entree) {
     return Array.isArray(entree) ? { type: "ligne", morceaux: entree } : entree;
   }
+  function installerMessage() {
+    const lignes = $("#lines");
+    if (!lignes) return;
+    const activer = (e) => {
+      const ref = e.target.closest(".ref-mot.k");
+      if (!ref || !ref.dataset.k) return;
+      e.stopPropagation();
+      selectionnerDepuisRapport(ref.dataset.k);
+    };
+    lignes.addEventListener("click", activer);
+    lignes.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        const ref = e.target.closest(".ref-mot.k");
+        if (!ref) return;
+        e.preventDefault();
+        activer(e);
+      }
+    });
+  }
+  function rendreRefCliquable(ref) {
+    if (!ref) return;
+    ref.classList.add("k");
+    ref.setAttribute("role", "button");
+    ref.setAttribute("tabindex", "0");
+    ref.title = "Cliquer pour localiser ou poser ce secteur";
+  }
   function construireMessage() {
+    decodes.clear();
     const lignes = $("#lines");
     lignes.innerHTML = "";
     etat.histoire.message.forEach((brut) => {
@@ -5138,6 +5660,7 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
     const lignes = $("#lines");
     const p = lignes.querySelectorAll(".rapport-ligne")[i];
     if (!p) return;
+    decodes.add(i);
     p.classList.add("on");
     let prev = p.previousElementSibling;
     while (prev) {
@@ -5174,11 +5697,51 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
           }
         } else {
           c.classList.add("k");
-          if (ref) ref.classList.add("k");
+          rendreRefCliquable(ref);
         }
       }, delai);
     });
     await attendre(1450);
+  }
+  function exporterMessage() {
+    return [...decodes].sort((a, b) => a - b);
+  }
+  function importerMessage(indices = []) {
+    construireMessage();
+    if (!Array.isArray(indices)) return;
+    const lignes = $("#lines").querySelectorAll(".rapport-ligne");
+    for (const i of indices) {
+      const p = lignes[i];
+      if (!p) continue;
+      decodes.add(i);
+      p.classList.add("on");
+      let prev = p.previousElementSibling;
+      while (prev) {
+        if (prev.classList.contains("rapport-section")) {
+          prev.classList.add("active");
+          break;
+        }
+        prev = prev.previousElementSibling;
+      }
+      p.querySelectorAll(".c").forEach((c) => {
+        c.classList.remove("redact");
+        c.textContent = c.dataset.ch;
+        const k = c.dataset.k;
+        if (!k) return;
+        const ref = c.closest(".ref-mot");
+        const o = etat.memoire?.mot(k);
+        if (o && !o.alive) {
+          c.classList.add("dead");
+          if (ref) {
+            ref.classList.add("dead");
+            ref.title = "Secteur mémoire délesté — preuve source hors ligne";
+          }
+        } else {
+          c.classList.add("k");
+          rendreRefCliquable(ref);
+        }
+      });
+    }
   }
   function mettreAJourDossierRapport(motsSelectionnes = [], scelle = false, alerte = null) {
     const dossier = $("#rapport-dossier");
@@ -5213,6 +5776,8 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
     refs.forEach((ref) => {
       ref.classList.remove("k");
       ref.classList.add("dead", "flash");
+      ref.removeAttribute("role");
+      ref.removeAttribute("tabindex");
       ref.title = "Secteur mémoire délesté — preuve source hors ligne";
     });
   }
@@ -5312,6 +5877,59 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
       if (puceA && puceB) relierPuces(svg, zone, puceA.getBoundingClientRect(), puceB.getBoundingClientRect());
     }
   }
+  var timersCitation = /* @__PURE__ */ new Map();
+  var timerVacille = 0;
+  function impulsionMot(cle2) {
+    const puce = [...document.querySelectorAll("#cloud .w:not(.gone)")].find((el) => el.dataset.w === cle2);
+    if (!puce) return;
+    puce.classList.remove("cite");
+    void puce.offsetWidth;
+    puce.classList.add("cite");
+    clearTimeout(timersCitation.get(cle2));
+    timersCitation.set(
+      cle2,
+      setTimeout(() => {
+        puce.classList.remove("cite");
+        timersCitation.delete(cle2);
+      }, 1050)
+    );
+    if (etroit.matches) return;
+    const svg = $("#liens");
+    if (!svg) return;
+    const zone = $("#memoire").getBoundingClientRect();
+    const iris = $("#iris").getBoundingClientRect();
+    const r = puce.getBoundingClientRect();
+    const cx3 = iris.left + iris.width / 2 - zone.left;
+    const cy = iris.top + iris.height / 2 - zone.top;
+    const rIris = iris.width / 2 * 1.09;
+    const mx = r.left + r.width / 2 - zone.left;
+    const my = r.top + r.height / 2 - zone.top;
+    const dx = mx - cx3;
+    const dy = my - cy;
+    const dist = Math.hypot(dx, dy);
+    if (dist <= rIris + 8) return;
+    const ux = dx / dist;
+    const uy = dy / dist;
+    const decalMot = 1 / Math.hypot(ux / (r.width / 2 + 4), uy / (r.height / 2 + 4));
+    if (dist <= rIris + decalMot) return;
+    const fil = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    fil.setAttribute("class", "citation");
+    fil.setAttribute("x1", cx3 + ux * rIris);
+    fil.setAttribute("y1", cy + uy * rIris);
+    fil.setAttribute("x2", mx - ux * decalMot);
+    fil.setAttribute("y2", my - uy * decalMot);
+    svg.append(fil);
+    setTimeout(() => fil.remove(), 1100);
+  }
+  function vacillerIris() {
+    const iris = $("#iris");
+    if (!iris) return;
+    iris.classList.remove("vacille-cit");
+    void iris.offsetWidth;
+    iris.classList.add("vacille-cit");
+    clearTimeout(timerVacille);
+    timerVacille = setTimeout(() => iris.classList.remove("vacille-cit"), 680);
+  }
   var arcsAllumes = -1;
   function dessinerAnneau(energie) {
     const n = Math.max(0, Math.min(10, Math.round(energie * 10)));
@@ -5368,9 +5986,9 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
       const k = lexique.cle(mot);
       const o = k && etat.memoire.mot(k);
       if (!o) return [{ t: mot }];
-      if (o.alive) return [{ t: mot, c: "kw" }];
-      if (remplacant !== void 0) return [{ t: remplacant, c: "lost" }];
-      return [{ t: mot, c: "lost-bloc", titre: "Secteur mémoire délesté" }];
+      if (o.alive) return [{ t: mot, c: "kw", k }];
+      if (remplacant !== void 0) return [{ t: remplacant, c: "lost", k }];
+      return [{ t: mot, c: "lost-bloc", k, titre: "Secteur mémoire délesté" }];
     });
   }
   function afficherOrateur(mode, orateur) {
@@ -5426,33 +6044,70 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
       sp.appendChild(e);
       return e;
     });
+    const vitesse = lireVitesse();
+    const instant = vitesse === "instant";
+    const facteur = vitesse === "rapide" ? 0.42 : 1;
     enTrainDeTaper = true;
-    if (hesitation && !sauter) {
+    if (hesitation && !sauter && !instant) {
       document.body.classList.add("hesite");
-      await attendre(460);
+      await attendre(Math.round(460 * facteur));
       document.body.classList.remove("hesite");
     }
     ambiance.parle = mode === "" ? 1 : 0;
-    if (mode === "archive") sonArchive();
-    else if (mode === "usine") sonUsine();
-    const delai = mode === "narr" ? 13 : mode === "usine" || mode === "reply" ? 14 : mode === "archive" || mode === "memoire" ? 17 : 20;
+    if (mode === "archive") {
+      sonArchive();
+      if (!instant) demarrerSouffleBande(false);
+    } else if (mode === "reply") {
+      if (!instant) demarrerSouffleBande(true);
+    } else if (mode === "usine") sonUsine();
+    const baseDelai = mode === "narr" ? 13 : mode === "usine" || mode === "reply" ? 14 : mode === "archive" || mode === "memoire" ? 17 : 20;
+    const delai = Math.max(4, Math.round(baseDelai * facteur));
     const freq = () => mode === "narr" || mode === "memoire" ? 420 : mode === "archive" ? 680 + Math.random() * 50 : mode === "usine" ? 380 : mode === "voix" ? 500 + Math.random() * 45 : mode === "reply" ? 760 : 560 + Math.random() * 80;
-    let n = 0;
-    dehors: for (let i = 0; i < segs.length; i++) {
-      const s = segs[i];
-      for (let j = 1; j <= s.t.length; j++) {
-        if (sauter) break dehors;
-        els[i].textContent = s.t.slice(0, j);
-        if (++n % 3 === 0) bip(freq(), mode === "narr" || mode === "memoire" ? 8e-3 : 0.012);
-        await attendre(hesitation && n < 18 ? delai + 12 : delai);
+    const cites = /* @__PURE__ */ new Set();
+    const declencherCitation = (s) => {
+      if (!s.k || cites.has(s.k)) return;
+      cites.add(s.k);
+      if (s.c === "kw") impulsionMot(s.k);
+      else if (s.c === "lost" || s.c === "lost-bloc") vacillerIris();
+    };
+    try {
+      if (!instant) {
+        let n = 0;
+        dehors: for (let i = 0; i < segs.length; i++) {
+          const s = segs[i];
+          declencherCitation(s);
+          for (let j = 1; j <= s.t.length; j++) {
+            if (sauter) break dehors;
+            els[i].textContent = s.t.slice(0, j);
+            if (++n % 3 === 0) bip(freq(), mode === "narr" || mode === "memoire" ? 8e-3 : 0.012);
+            await attendre(hesitation && n < 18 ? delai + Math.round(12 * facteur) : delai);
+          }
+        }
       }
+      segs.forEach((s, i) => {
+        declencherCitation(s);
+        els[i].textContent = s.t;
+      });
+    } finally {
+      arreterSouffleBande();
+      enTrainDeTaper = false;
+      sauter = false;
+      ambiance.parle = 0;
     }
-    segs.forEach((s, i) => {
-      els[i].textContent = s.t;
-    });
-    enTrainDeTaper = false;
-    sauter = false;
-    ambiance.parle = 0;
+  }
+  function afficherLigneInstantanee(ligne, mode = "", orateur = "") {
+    const sp = $("#speech");
+    sp.className = mode || "";
+    afficherOrateur(mode, orateur);
+    sp.innerHTML = "";
+    if (!ligne) return;
+    for (const s of morceaux(ligne)) {
+      const e = document.createElement("span");
+      if (s.c) e.className = s.c;
+      if (s.titre) e.title = s.titre;
+      e.textContent = s.t;
+      sp.appendChild(e);
+    }
   }
   var attendreToucher = () => new Promise((r) => {
     const nx = $("#next");
@@ -5631,6 +6286,9 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
     soiLisse = 1;
     froidLisse = 0;
     ambiance.souvenir = null;
+    faisceaux.length = 0;
+    eclats.length = 0;
+    poussiere.length = 0;
   }
   function centreDuCoeur() {
     const r = $("#iris").getBoundingClientRect();
@@ -5691,7 +6349,7 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
       (words, i) => faisceaux.push({
         x: c.x,
         y: c.y,
-        tx: innerWidth * (n < 2 ? 0.5 : 0.86 - 0.72 * i / (n - 1)),
+        tx: n < 2 ? c.x : innerWidth * (0.86 - 0.72 * i / (n - 1)),
         ty: -20,
         t: 0,
         words,
@@ -5710,6 +6368,12 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
     variable("--froid", froidLisse);
     document.body.classList.toggle("parle", ambiance.parle > 0);
     cx2.clearRect(0, 0, largeur, hauteur);
+    if (document.body.dataset.ecran !== "jeu") {
+      faisceaux.length = 0;
+      eclats.length = 0;
+      requestAnimationFrame(image);
+      return;
+    }
     cx2.globalCompositeOperation = "lighter";
     for (let i = poussiere.length - 1; i >= 0; i--) {
       const d = poussiere[i];
@@ -6078,6 +6742,39 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
   function peindreTout() {
     etat.memoire.nuage.forEach((o) => peindre(o));
   }
+  function restaurerNuage() {
+    puces.clear();
+    $("#cloud").innerHTML = "";
+    if (!etat.memoire) return;
+    for (const o of etat.memoire.nuage) {
+      if (!o.alive) continue;
+      const b = document.createElement("button");
+      b.className = "w" + (o.t === "I" ? " i" : "");
+      b.dataset.w = o.w;
+      b.innerHTML = '<span class="flotte"><span class="nom"></span><span class="points"><i></i><i></i><i></i></span></span>';
+      if (etat.histoire.permanents.has(o.w)) b.classList.add("perm");
+      b.onclick = () => toucherMot(o);
+      b.onmouseenter = () => montrerProvenance(o);
+      b.onfocus = () => montrerProvenance(o);
+      puces.set(o.w, b);
+      peindre(o);
+      $("#cloud").appendChild(b);
+    }
+    placerMots();
+  }
+  function selectionnerDepuisRapport(cle2) {
+    if (!etat.memoire || !cle2) return false;
+    const k = etat.histoire?.lexique?.cle(cle2) || cle2;
+    const o = etat.memoire.mot(k);
+    if (!o || !o.alive || !o.in) return false;
+    impulsionMot(o.w);
+    toucherMot(o);
+    if (matchMedia("(max-width: 760px)").matches && etat.phase === "compose") {
+      fermerRapport();
+      fermerJournal();
+    }
+    return true;
+  }
   function ajouterMot(w) {
     const k = etat.histoire.lexique.cle(w);
     if (!k) {
@@ -6422,17 +7119,23 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
     el.textContent = "";
     $("#ov-suite").classList.remove("on");
     if (texte) {
-      enTrainDeTaper2 = true;
-      sauter2 = false;
-      for (let i = 1; i <= texte.length; i++) {
-        if (sauter2 || passee) break;
-        el.textContent = texte.slice(0, i);
-        if (i % 4 === 0) bip(410, 8e-3);
-        await attendre(15);
+      const vitesse = lireVitesse();
+      if (vitesse === "instant") {
+        el.textContent = texte;
+      } else {
+        const pas = vitesse === "rapide" ? 6 : 15;
+        enTrainDeTaper2 = true;
+        sauter2 = false;
+        for (let i = 1; i <= texte.length; i++) {
+          if (sauter2 || passee) break;
+          el.textContent = texte.slice(0, i);
+          if (i % 4 === 0) bip(410, 8e-3);
+          await attendre(pas);
+        }
+        el.textContent = texte;
+        enTrainDeTaper2 = false;
+        sauter2 = false;
       }
-      el.textContent = texte;
-      enTrainDeTaper2 = false;
-      sauter2 = false;
     }
     if (passee) return;
     await new Promise((r) => {
@@ -6540,6 +7243,37 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
       /** Les mots qui mourront à la prochaine corrosion s'ils ne sont pas relus. */
       faibles() {
         return nuage.filter((o) => o.alive && o.v === 1 && !permanents.has(o.w)).map((o) => o.w);
+      },
+      /** Exporte un instantané sérialisable de la mémoire vive et du condensateur. */
+      exporter() {
+        return {
+          mots: [...mots.values()].map(({ w, v, alive, in: dans }) => ({ w, v, alive, in: dans })),
+          nuage: nuage.map((o) => o.w),
+          surcharges: restant
+        };
+      },
+      /** Restaure la mémoire vive et le condensateur à partir d'un instantané exporté. */
+      importer(snap) {
+        if (!snap || !Array.isArray(snap.mots)) return false;
+        for (const s of snap.mots) {
+          const o = mots.get(s.w);
+          if (!o) continue;
+          o.v = Number.isFinite(+s.v) ? +s.v : o.v;
+          o.alive = !!s.alive;
+          o.in = !!s.in;
+        }
+        nuage.length = 0;
+        if (Array.isArray(snap.nuage)) {
+          for (const w of snap.nuage) {
+            const o = mots.get(w);
+            if (o && o.alive) {
+              o.in = true;
+              nuage.push(o);
+            }
+          }
+        }
+        if (Number.isFinite(+snap.surcharges) && +snap.surcharges >= 0) restant = Math.floor(+snap.surcharges);
+        return true;
       }
     };
   }
@@ -6566,6 +7300,8 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
     etat.picMaintenant = false;
     etat.calme = false;
     etat.consigne = "";
+    etat.horlogeActuelle = "";
+    etat.derniereLigne = null;
     ambiance.energie = 1;
     ambiance.froid = 0;
     ambiance.tempete = ambiance.decor === "glace" ? 0 : 0.1;
@@ -6593,15 +7329,53 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
     construireMessage();
     reglerHorloge("");
   }
-  async function jouer() {
+  async function jouer(reprise = null, surFin = null) {
     reinitialiser();
-    const story = etat.story = nouvelleStory();
+    let story = etat.story = nouvelleStory();
     const lexique = etat.histoire.lexique;
     let fin = "";
     let resume = "";
     let derniersRelus = [];
     let piecesScellees = [];
     const recap = [];
+    if (reprise && reprise.storyJson) {
+      try {
+        story.state.LoadJson(reprise.storyJson);
+        etat.memoire.importer(reprise.memoire);
+        restaurerNuage();
+        importerMessage(reprise.decodes);
+        importerJournal(reprise.journal);
+        const ui = reprise.ui || {};
+        etat.horlogeActuelle = ui.horloge || "";
+        etat.picMaintenant = !!ui.picMaintenant;
+        etat.calme = !!ui.calme;
+        etat.consigne = ui.consigne || "";
+        ambiance.energie = Number.isFinite(+ui.energie) ? +ui.energie : 0.6;
+        ambiance.soi = Number.isFinite(+ui.soi) ? +ui.soi : 1;
+        dessinerAnneau(ambiance.energie);
+        reglerAmbianceSonore(ambiance.energie);
+        reglerHorloge(etat.horlogeActuelle);
+        if (ui.tempBase !== null && ui.tempBase !== void 0) {
+          reglerTemperature(ui.tempBase, 0);
+          if (ui.decalageTemp) reglerTemperature(void 0, ui.decalageTemp);
+        }
+        if (ui.souvenir) {
+          const o = etat.memoire.mot(ui.souvenir);
+          if (o && o.alive) ambiance.souvenir = o;
+        }
+        if (ui.derniereLigne) {
+          etat.derniereLigne = ui.derniereLigne;
+          afficherLigneInstantanee(ui.derniereLigne.texte, ui.derniereLigne.mode, ui.derniereLigne.orateur);
+        }
+        signalerFaibles(story, etat.memoire);
+        rafraichirEnquete();
+        changerEcran("jeu");
+      } catch (e) {
+        console.warn("Reprise impossible, nouvelle partie lancée :", e);
+        reinitialiser();
+        story = etat.story = nouvelleStory();
+      }
+    }
     while (true) {
       while (story.canContinue) {
         const texte = normaliser(story.Continue());
@@ -6610,6 +7384,7 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
         const valeur = (k) => T.find((t) => t[0] === k)?.[1] || "";
         for (const [k, v] of T) {
           if (k === "horloge") {
+            etat.horlogeActuelle = v;
             reglerHorloge(v);
             noterCycle(v);
             etat.picMaintenant = v === "pic";
@@ -6617,6 +7392,7 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
             if (v === "calme") {
               etat.calme = true;
               ambiance.souvenir = null;
+              silenceCoupure(1500);
             }
           } else if (k === "temp") {
             reglerTemperature(+v);
@@ -6671,6 +7447,7 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
             orateur = etat.histoire.habillage.orateurDefaut || "MNÉMÉ";
           }
           await taper(texte, mode, orateur, a("hesitation"));
+          etat.derniereLigne = { texte, mode, orateur };
           noterLigne(texte, mode, orateur);
         }
         for (const [k, v] of T) {
@@ -6689,6 +7466,9 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
               vivants.filter((o) => o.t === "K").map((o) => o.w),
               vivants.filter((o) => o.t === "I").map((o) => o.w)
             ]);
+          } else if (k === "faisceau_rapport") {
+            ambiance.souvenir = null;
+            await faisceaux2([piecesScellees.length ? piecesScellees : ["R7-1402"]]);
           }
         }
         rafraichirEnquete();
@@ -6703,6 +7483,37 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
       const choixTampon = choix.find((c) => c.text === "tampon");
       const choixCorrosion = choix.find((c) => c.text === "corrosion");
       if (choixTampon) {
+        const comp = enComposition(story);
+        let cycleCourant = 0;
+        try {
+          cycleCourant = Number(story.variablesState.$("cycle")) || 0;
+        } catch {
+          cycleCourant = 0;
+        }
+        const instantane = {
+          sig: signatureHistoire(etat.histoire),
+          heure: etat.horlogeActuelle || etat.histoire.habillage.horlogeDebut || "",
+          cycle: cycleCourant,
+          composition: comp,
+          storyJson: story.state.ToJson(),
+          memoire: etat.memoire.exporter(),
+          journal: exporterJournal(),
+          decodes: exporterMessage(),
+          ui: {
+            horloge: etat.horlogeActuelle,
+            tempBase: etat.tempBase,
+            decalageTemp: etat.decalageTemp,
+            energie: ambiance.energie,
+            soi: ambiance.soi,
+            consigne: etat.consigne,
+            picMaintenant: etat.picMaintenant,
+            calme: etat.calme,
+            souvenir: ambiance.souvenir?.w || null,
+            derniereLigne: etat.derniereLigne
+          }
+        };
+        sauvegarderEnCours(instantane);
+        if (comp) sauvegarderScelle(instantane);
         $("#you").textContent = "";
         const relus = await attendreRelecture();
         const etaitComposition = enComposition(story);
@@ -6763,7 +7574,9 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
       const paires = decouperListe(evaluer(story, "moteur_paires_dites", [], ""));
       const totalPaires = Number(evaluer(story, "moteur_nb_paires", [], 28)) || 28;
       enregistrerPartie({ fin, pieces: piecesScellees, paires, totalPaires, totalFins: 5, ramenee });
+      effacerSauvegardeEnCours();
     }
+    if (surFin) surFin();
     afficherFin(fin, resume, recap, messageAvecTrous());
     function poserSouvenir(nom) {
       const propre = String(nom || "").trim();
@@ -6812,16 +7625,61 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
   }
   async function faisceaux2(listes) {
     lancerFaisceaux(listes);
-    ton(330, 4, 0.05);
-    ton(495, 4, 0.04);
-    ton(660, 4, 0.03);
-    await estomperNuage(4200);
+    ton(330, 3.2, 0.05);
+    ton(495, 3.2, 0.04);
+    ton(660, 3.2, 0.03);
+    const vitesse = lireVitesse();
+    const duree = vitesse === "instant" ? 350 : vitesse === "rapide" ? 1200 : 2500;
+    await estomperNuage(duree);
   }
 
   // src/main.js
   var FICHIER_HISTOIRE = "../histoire/signal-residuel.ink";
+  var LIBELLES_VITESSE = {
+    normal: "normal",
+    rapide: "rapide",
+    instant: "inst."
+  };
   function erreurDePartie(e) {
     montrerErreur("Erreur pendant la partie", [e && e.message || e]);
+  }
+  function majBoutonVitesse() {
+    const btn = $("#vitesse");
+    if (!btn) return;
+    const v = lireVitesse();
+    const val = LIBELLES_VITESSE[v] || "normal";
+    btn.innerHTML = `<span class="vit-lib">texte : </span><span class="vit-val">${val}</span>`;
+    btn.dataset.vitesse = v;
+    btn.setAttribute("aria-label", `Vitesse du texte : ${v === "instant" ? "instantanée" : v}`);
+  }
+  function rafraichirReprise() {
+    const sig = signatureHistoire(etat.histoire);
+    const enCours = lireSauvegardeEnCours(sig);
+    const scelle = lireSauvegardeScelle(sig);
+    const btnReprendre = $("#reprendre");
+    if (btnReprendre) {
+      btnReprendre.hidden = !enCours;
+      if (enCours) {
+        const repere = enCours.heure ? ` · ${enCours.heure}` : enCours.cycle ? ` · Cycle ${enCours.cycle}` : "";
+        btnReprendre.textContent = `Reprendre${repere}`;
+      }
+    }
+    const btnScelleFin = $("#rejouer-scelle-fin");
+    if (btnScelleFin) {
+      btnScelleFin.hidden = !scelle;
+    }
+    afficherArchivesTitre();
+  }
+  function lancerPartie(reprise = null) {
+    if (!etat.histoire) return;
+    $("#start").hidden = true;
+    $("#end").hidden = true;
+    demarrerSon();
+    jouer(reprise, rafraichirReprise).catch(erreurDePartie);
+  }
+  function rejouerDepuisScelle() {
+    const snap = lireSauvegardeScelle(signatureHistoire(etat.histoire));
+    if (snap) lancerPartie(snap);
   }
   function utiliserHistoire(source, nom) {
     try {
@@ -6836,6 +7694,7 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
       $("#go").disabled = false;
       cacherErreur();
       reinitialiser();
+      rafraichirReprise();
       return true;
     } catch (e) {
       $("#go").disabled = true;
@@ -6877,29 +7736,32 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
     e.target.value = "";
   };
   $("#errX").onclick = cacherErreur;
-  $("#go").onclick = () => {
-    if (!etat.histoire) return;
-    $("#start").hidden = true;
-    demarrerSon();
-    jouer().catch(erreurDePartie);
+  $("#go").onclick = () => lancerPartie(null);
+  $("#reprendre").onclick = () => {
+    const snap = lireSauvegardeEnCours(signatureHistoire(etat.histoire));
+    lancerPartie(snap || null);
   };
-  $("#again").onclick = () => {
-    $("#end").hidden = true;
-    jouer().catch(erreurDePartie);
-  };
+  $("#again").onclick = () => lancerPartie(null);
+  $("#rejouer-scelle-fin").onclick = rejouerDepuisScelle;
   $("#back").onclick = () => {
     $("#end").hidden = true;
     $("#start").hidden = false;
-    afficherArchivesTitre();
+    rafraichirReprise();
     changerEcran("titre");
   };
-  installerArchives();
+  $("#vitesse").onclick = () => {
+    alternerVitesse();
+    majBoutonVitesse();
+  };
+  majBoutonVitesse();
+  installerArchives(rejouerDepuisScelle);
   installerOuverture();
   installerParole();
   installerLexique();
+  installerMessage();
   installerOrbite();
   installerRapport();
-  installerJournal();
+  installerJournal(selectionnerDepuisRapport);
   installerSon();
   installerVisuel();
   demarrer();

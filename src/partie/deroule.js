@@ -4,7 +4,7 @@
 // Tags reconnus (détail dans docs/contrat-ink.md) :
 //   narration, archive: source, memoire: repère, voix: Nom, usine, radio: source, terre, hesitation,
 //   temp: N, souvenir: mot|aucun, ajoute: a, b, relu: a, b, gain_surcharge: N, decode: N, horloge: 05:20|pic|calme,
-//   tempete: 0.5, energie: 0.4, consigne: texte, faisceaux, faisceau: a, b, fin: Titre, resume: texte,
+//   tempete: 0.5, energie: 0.4, consigne: texte, faisceaux, faisceau_rapport, faisceau: a, b, fin: Titre, resume: texte,
 //   recap_titre: … et recap: … (blocs de l'écran final ; @message = le rapport avec ses mentions [délesté])
 // Choix réservés : « tampon » (le joueur consulte des secteurs) et « corrosion » (les secteurs inactifs se délèstent).
 import { $, attendre } from '../utilitaires.js';
@@ -13,8 +13,10 @@ import { creerMemoire } from '../moteur/memoire.js';
 import { enComposition, evaluer, signalerFaibles } from '../moteur/histoire.js';
 import { decouperListe, lireTags, normaliser } from '../moteur/texte.js';
 import { enregistrerPartie } from '../interface/archives.js';
-import { afficherFin, montrerErreur, reglerHorloge, reglerTemperature } from '../interface/ecrans.js';
+import { afficherFin, changerEcran, montrerErreur, reglerHorloge, reglerTemperature } from '../interface/ecrans.js';
 import {
+  exporterJournal,
+  importerJournal,
   noterChoix,
   noterCycle,
   noterLigne,
@@ -31,14 +33,37 @@ import {
   montrerRelus,
   peindreTout,
   reinitialiserLexique,
+  restaurerNuage,
   tuerMot,
 } from '../interface/lexique.js';
-import { construireMessage, decoder, messageAvecTrous, mettreAJourDossierRapport } from '../interface/message.js';
+import {
+  construireMessage,
+  decoder,
+  exporterMessage,
+  importerMessage,
+  messageAvecTrous,
+  mettreAJourDossierRapport,
+} from '../interface/message.js';
 import { dessinerAnneau } from '../interface/orbite.js';
 import { afficherPlan, ouverturePassee, quitterOuverture, reinitialiserOuverture } from '../interface/ouverture.js';
 import { fermerRapport } from '../interface/rapport.js';
-import { attendreToucher, choisir, taper } from '../interface/parole.js';
-import { arreterBalise, demarrerBalise, grondement, passerEnModeUsine, reglerAmbianceSonore, ton } from '../son/son.js';
+import { afficherLigneInstantanee, attendreToucher, choisir, taper } from '../interface/parole.js';
+import {
+  effacerSauvegardeEnCours,
+  lireVitesse,
+  sauvegarderEnCours,
+  sauvegarderScelle,
+  signatureHistoire,
+} from '../interface/sauvegarde.js';
+import {
+  arreterBalise,
+  demarrerBalise,
+  grondement,
+  passerEnModeUsine,
+  reglerAmbianceSonore,
+  silenceCoupure,
+  ton,
+} from '../son/son.js';
 import { lancerFaisceaux, reinitialiserVisuel } from '../visuel/effets.js';
 import { aUnSouvenir } from '../visuel/souvenir.js';
 
@@ -66,6 +91,8 @@ export function reinitialiser() {
   etat.picMaintenant = false;
   etat.calme = false;
   etat.consigne = '';
+  etat.horlogeActuelle = '';
+  etat.derniereLigne = null;
   ambiance.energie = 1;
   ambiance.froid = 0;
   ambiance.tempete = ambiance.decor === 'glace' ? 0 : 0.1;
@@ -94,16 +121,55 @@ export function reinitialiser() {
   reglerHorloge('');
 }
 
-/** Joue une partie, du début à l'écran de fin. */
-export async function jouer() {
+/** Joue une partie (depuis le début, ou depuis un instantané sauvegardé). */
+export async function jouer(reprise = null, surFin = null) {
   reinitialiser();
-  const story = (etat.story = nouvelleStory());
+  let story = (etat.story = nouvelleStory());
   const lexique = etat.histoire.lexique;
   let fin = '';
   let resume = '';
   let derniersRelus = [];
   let piecesScellees = [];
   const recap = [];
+
+  if (reprise && reprise.storyJson) {
+    try {
+      story.state.LoadJson(reprise.storyJson);
+      etat.memoire.importer(reprise.memoire);
+      restaurerNuage();
+      importerMessage(reprise.decodes);
+      importerJournal(reprise.journal);
+      const ui = reprise.ui || {};
+      etat.horlogeActuelle = ui.horloge || '';
+      etat.picMaintenant = !!ui.picMaintenant;
+      etat.calme = !!ui.calme;
+      etat.consigne = ui.consigne || '';
+      ambiance.energie = Number.isFinite(+ui.energie) ? +ui.energie : 0.6;
+      ambiance.soi = Number.isFinite(+ui.soi) ? +ui.soi : 1;
+      dessinerAnneau(ambiance.energie);
+      reglerAmbianceSonore(ambiance.energie);
+      reglerHorloge(etat.horlogeActuelle);
+      if (ui.tempBase !== null && ui.tempBase !== undefined) {
+        reglerTemperature(ui.tempBase, 0);
+        if (ui.decalageTemp) reglerTemperature(undefined, ui.decalageTemp);
+      }
+      if (ui.souvenir) {
+        const o = etat.memoire.mot(ui.souvenir);
+        if (o && o.alive) ambiance.souvenir = o;
+      }
+      if (ui.derniereLigne) {
+        etat.derniereLigne = ui.derniereLigne;
+        afficherLigneInstantanee(ui.derniereLigne.texte, ui.derniereLigne.mode, ui.derniereLigne.orateur);
+      }
+      signalerFaibles(story, etat.memoire);
+      rafraichirEnquete();
+      changerEcran('jeu');
+    } catch (e) {
+      console.warn('Reprise impossible, nouvelle partie lancée :', e);
+      reinitialiser();
+      story = etat.story = nouvelleStory();
+    }
+  }
 
   while (true) {
     while (story.canContinue) {
@@ -115,6 +181,7 @@ export async function jouer() {
       // Tags qui agissent avant la ligne
       for (const [k, v] of T) {
         if (k === 'horloge') {
+          etat.horlogeActuelle = v;
           reglerHorloge(v);
           noterCycle(v);
           etat.picMaintenant = v === 'pic';
@@ -122,6 +189,7 @@ export async function jouer() {
           if (v === 'calme') {
             etat.calme = true;
             ambiance.souvenir = null;
+            silenceCoupure(1500);
           }
         } else if (k === 'temp') {
           reglerTemperature(+v);
@@ -180,6 +248,7 @@ export async function jouer() {
           orateur = etat.histoire.habillage.orateurDefaut || 'MNÉMÉ';
         }
         await taper(texte, mode, orateur, a('hesitation'));
+        etat.derniereLigne = { texte, mode, orateur };
         noterLigne(texte, mode, orateur);
       }
 
@@ -200,6 +269,9 @@ export async function jouer() {
             vivants.filter((o) => o.t === 'K').map((o) => o.w),
             vivants.filter((o) => o.t === 'I').map((o) => o.w),
           ]);
+        } else if (k === 'faisceau_rapport') {
+          ambiance.souvenir = null;
+          await faisceaux([piecesScellees.length ? piecesScellees : ['R7-1402']]);
         }
       }
       rafraichirEnquete();
@@ -218,6 +290,39 @@ export async function jouer() {
     const choixCorrosion = choix.find((c) => c.text === 'corrosion');
 
     if (choixTampon) {
+      // Sauvegarde automatique déterministe au début de chaque consultation (et marque-page du scellé au cycle 6).
+      const comp = enComposition(story);
+      let cycleCourant = 0;
+      try {
+        cycleCourant = Number(story.variablesState.$('cycle')) || 0;
+      } catch {
+        cycleCourant = 0;
+      }
+      const instantane = {
+        sig: signatureHistoire(etat.histoire),
+        heure: etat.horlogeActuelle || etat.histoire.habillage.horlogeDebut || '',
+        cycle: cycleCourant,
+        composition: comp,
+        storyJson: story.state.ToJson(),
+        memoire: etat.memoire.exporter(),
+        journal: exporterJournal(),
+        decodes: exporterMessage(),
+        ui: {
+          horloge: etat.horlogeActuelle,
+          tempBase: etat.tempBase,
+          decalageTemp: etat.decalageTemp,
+          energie: ambiance.energie,
+          soi: ambiance.soi,
+          consigne: etat.consigne,
+          picMaintenant: etat.picMaintenant,
+          calme: etat.calme,
+          souvenir: ambiance.souvenir?.w || null,
+          derniereLigne: etat.derniereLigne,
+        },
+      };
+      sauvegarderEnCours(instantane);
+      if (comp) sauvegarderScelle(instantane);
+
       // Le joueur consulte des secteurs ; Ink les reçoit par moteur_vider puis moteur_envoyer(mot).
       $('#you').textContent = '';
       const relus = await attendreRelecture();
@@ -283,7 +388,9 @@ export async function jouer() {
     const paires = decouperListe(evaluer(story, 'moteur_paires_dites', [], ''));
     const totalPaires = Number(evaluer(story, 'moteur_nb_paires', [], 28)) || 28;
     enregistrerPartie({ fin, pieces: piecesScellees, paires, totalPaires, totalFins: 5, ramenee });
+    effacerSauvegardeEnCours();
   }
+  if (surFin) surFin();
   afficherFin(fin, resume, recap, messageAvecTrous());
 
   /** Tag # souvenir : affiche nettement une image dans l'iris, ou la retire (« aucun »). */
@@ -340,8 +447,10 @@ async function corroder(relus, pic) {
 /** Les faisceaux : un par liste de mots. */
 async function faisceaux(listes) {
   lancerFaisceaux(listes);
-  ton(330, 4, 0.05);
-  ton(495, 4, 0.04);
-  ton(660, 4, 0.03);
-  await estomperNuage(4200);
+  ton(330, 3.2, 0.05);
+  ton(495, 3.2, 0.04);
+  ton(660, 3.2, 0.03);
+  const vitesse = lireVitesse();
+  const duree = vitesse === 'instant' ? 350 : vitesse === 'rapide' ? 1200 : 2500;
+  await estomperNuage(duree);
 }

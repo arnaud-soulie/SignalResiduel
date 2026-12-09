@@ -111,5 +111,38 @@ export function creerMemoire({ lexique, permanents = new Set(), vieInitiale, vie
     faibles() {
       return nuage.filter((o) => o.alive && o.v === 1 && !permanents.has(o.w)).map((o) => o.w);
     },
+
+    /** Exporte un instantané sérialisable de la mémoire vive et du condensateur. */
+    exporter() {
+      return {
+        mots: [...mots.values()].map(({ w, v, alive, in: dans }) => ({ w, v, alive, in: dans })),
+        nuage: nuage.map((o) => o.w),
+        surcharges: restant,
+      };
+    },
+
+    /** Restaure la mémoire vive et le condensateur à partir d'un instantané exporté. */
+    importer(snap) {
+      if (!snap || !Array.isArray(snap.mots)) return false;
+      for (const s of snap.mots) {
+        const o = mots.get(s.w);
+        if (!o) continue;
+        o.v = Number.isFinite(+s.v) ? +s.v : o.v;
+        o.alive = !!s.alive;
+        o.in = !!s.in;
+      }
+      nuage.length = 0;
+      if (Array.isArray(snap.nuage)) {
+        for (const w of snap.nuage) {
+          const o = mots.get(w);
+          if (o && o.alive) {
+            o.in = true;
+            nuage.push(o);
+          }
+        }
+      }
+      if (Number.isFinite(+snap.surcharges) && +snap.surcharges >= 0) restant = Math.floor(+snap.surcharges);
+      return true;
+    },
   };
 }

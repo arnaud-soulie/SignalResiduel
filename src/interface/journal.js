@@ -11,6 +11,8 @@ const notes = [];
 let pistes = [];
 let dernierCycle = '';
 let ongletActif = 'chrono';
+let filtreNotes = 'tous';
+let surCliquerSource = null;
 
 function horaireExtinction() {
   const fin = etat.histoire?.habillage?.horlogeFin || '';
@@ -40,7 +42,9 @@ function afficherOnglet(nom) {
   });
   const panChrono = $('#journal-chrono');
   const panNotes = $('#journal-notes');
+  const filtres = $('#journal-filtres');
   if (panChrono) panChrono.hidden = nom !== 'chrono';
+  if (filtres) filtres.hidden = nom !== 'notes';
   if (panNotes) {
     panNotes.hidden = nom !== 'notes';
     if (nom === 'notes') panNotes.scrollTop = panNotes.scrollHeight;
@@ -58,13 +62,40 @@ function lirePistesInk() {
     .map((l) => {
       const parts = l.split('::');
       if (parts.length < 3) return null;
+      const sourcesBrut = parts.length >= 4 ? parts[3].trim() : '';
       return {
         label: parts[0].trim(),
         statut: parts[1].trim().toLowerCase(),
-        texte: parts.slice(2).join('::').trim(),
+        texte: parts[2].trim(),
+        sources: sourcesBrut
+          ? sourcesBrut
+              .split(',')
+              .map((s) => s.trim())
+              .filter(Boolean)
+          : [],
       };
     })
     .filter(Boolean);
+}
+
+function rendreSourcesChrono(sources) {
+  if (!sources || !sources.length) return '';
+  const puces = sources
+    .map((nom) => {
+      const k = etat.histoire?.lexique?.cle(nom) || nom;
+      const o = etat.memoire?.mot(k);
+      if (!o) return '';
+      if (!o.alive) {
+        return `<span class="chrono-src morte" title="Secteur délesté">${echapper(o.w)}</span>`;
+      }
+      if (o.in) {
+        return `<button type="button" class="chrono-src vive" data-k="${echapper(o.w)}" title="Localiser ou poser ce secteur">${echapper(o.w)}</button>`;
+      }
+      return `<span class="chrono-src attente">${echapper(o.w)}</span>`;
+    })
+    .filter(Boolean)
+    .join('');
+  return puces ? `<span class="chrono-sources">${puces}</span>` : '';
 }
 
 function rendreChrono() {
@@ -78,7 +109,10 @@ function rendreChrono() {
           return (
             `<li class="chrono-item st-${echapper(p.statut)}">` +
             `<span class="chrono-heure">${echapper(p.label)}</span>` +
+            `<span class="chrono-corps">` +
             `<span class="chrono-texte">${icone ? `<span class="chrono-marque">${icone}</span>` : ''}${echapper(p.texte)}</span>` +
+            rendreSourcesChrono(p.sources) +
+            `</span>` +
             `</li>`
           );
         })
@@ -117,14 +151,38 @@ export function rafraichirEnquete() {
   rendreChrono();
 }
 
+function filtrerNotes() {
+  if (filtreNotes !== 'archives') return notes;
+  const out = [];
+  let entete = null;
+  for (const n of notes) {
+    if (n.type === 'cycle') {
+      entete = n;
+      continue;
+    }
+    if (n.type === 'ligne' && (n.mode === 'archive' || n.mode === 'reply')) {
+      if (entete) {
+        out.push(entete);
+        entete = null;
+      }
+      out.push(n);
+    }
+  }
+  return out;
+}
+
 function rendreNotes() {
   const conteneur = $('#journal-notes');
   if (!conteneur) return;
-  if (!notes.length) {
-    conteneur.innerHTML = '<p class="journal-vide">Aucune note</p>';
+  const visibles = filtrerNotes();
+  if (!visibles.length) {
+    conteneur.innerHTML =
+      filtreNotes === 'archives'
+        ? '<p class="journal-vide">Aucune archive consultée pour l’instant</p>'
+        : '<p class="journal-vide">Aucune note</p>';
     return;
   }
-  conteneur.innerHTML = notes
+  conteneur.innerHTML = visibles
     .map((n) => {
       if (n.type === 'cycle') return `<div class="note-cycle">${echapper(n.texte)}</div>`;
       if (n.type === 'choix') return `<div class="note-item note-choix">▸ ${echapper(n.texte)}</div>`;
@@ -149,8 +207,9 @@ function rendreNotes() {
   conteneur.scrollTop = conteneur.scrollHeight;
 }
 
-/** Branche les boutons, onglets et raccourcis du volet Journal. */
-export function installerJournal() {
+/** Branche les boutons, onglets, filtres et raccourcis du volet Journal. */
+export function installerJournal(surSource = null) {
+  surCliquerSource = surSource;
   const ouvrir = $('#ouvrir-journal');
   if (ouvrir) ouvrir.onclick = () => (journalOuvert() ? fermerJournal() : ouvrirJournal());
   const fermer = $('#fermer-journal');
@@ -163,6 +222,26 @@ export function installerJournal() {
   document.querySelectorAll('#journal .onglet').forEach((b) => {
     b.onclick = () => afficherOnglet(b.dataset.onglet);
   });
+  document.querySelectorAll('#journal-filtres .filtre-note').forEach((b) => {
+    b.onclick = () => {
+      filtreNotes = b.dataset.filtre === 'archives' ? 'archives' : 'tous';
+      document.querySelectorAll('#journal-filtres .filtre-note').forEach((x) => {
+        const actif = x === b;
+        x.classList.toggle('actif', actif);
+        x.setAttribute('aria-pressed', String(actif));
+      });
+      rendreNotes();
+    };
+  });
+  const panChrono = $('#journal-chrono');
+  if (panChrono) {
+    panChrono.addEventListener('click', (e) => {
+      const btn = e.target.closest('.chrono-src.vive');
+      if (!btn || !btn.dataset.k || !surCliquerSource) return;
+      e.stopPropagation();
+      surCliquerSource(btn.dataset.k);
+    });
+  }
   addEventListener('keydown', (e) => {
     if (e.key === 'Escape') fermerJournal();
   });
@@ -174,8 +253,35 @@ export function reinitialiserJournal() {
   notes.length = 0;
   pistes = [];
   dernierCycle = '';
+  filtreNotes = 'tous';
+  document.querySelectorAll('#journal-filtres .filtre-note').forEach((b) => {
+    const actif = b.dataset.filtre === 'tous';
+    b.classList.toggle('actif', actif);
+    b.setAttribute('aria-pressed', String(actif));
+  });
   fermerJournal();
   afficherOnglet(ongletActif);
+  rendreChrono();
+  rendreNotes();
+}
+
+/** Exporte les notes et la chronologie pour la sauvegarde automatique. */
+export function exporterJournal() {
+  return {
+    chrono: chrono.slice(),
+    notes: notes.slice(-180),
+    dernierCycle,
+  };
+}
+
+/** Restaure les notes et la chronologie depuis une sauvegarde. */
+export function importerJournal(snap) {
+  reinitialiserJournal();
+  if (!snap) return;
+  if (Array.isArray(snap.chrono)) chrono.push(...snap.chrono);
+  if (Array.isArray(snap.notes)) notes.push(...snap.notes);
+  if (typeof snap.dernierCycle === 'string') dernierCycle = snap.dernierCycle;
+  pistes = lirePistesInk();
   rendreChrono();
   rendreNotes();
 }

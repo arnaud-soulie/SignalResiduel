@@ -4,7 +4,9 @@
 import { $, attendre } from '../utilitaires.js';
 import { ambiance, etat } from '../etat.js';
 import { segmenter } from '../moteur/texte.js';
-import { bip, passerEnModeUsine, sonArchive, sonUsine } from '../son/son.js';
+import { arreterSouffleBande, bip, demarrerSouffleBande, passerEnModeUsine, sonArchive, sonUsine } from '../son/son.js';
+import { impulsionMot, vacillerIris } from './orbite.js';
+import { lireVitesse } from './sauvegarde.js';
 
 let enTrainDeTaper = false;
 let sauter = false;
@@ -47,9 +49,9 @@ function morceaux(ligne) {
     const k = lexique.cle(mot);
     const o = k && etat.memoire.mot(k);
     if (!o) return [{ t: mot }];
-    if (o.alive) return [{ t: mot, c: 'kw' }];
-    if (remplacant !== undefined) return [{ t: remplacant, c: 'lost' }];
-    return [{ t: mot, c: 'lost-bloc', titre: 'Secteur mémoire délesté' }];
+    if (o.alive) return [{ t: mot, c: 'kw', k }];
+    if (remplacant !== undefined) return [{ t: remplacant, c: 'lost', k }];
+    return [{ t: mot, c: 'lost-bloc', k, titre: 'Secteur mémoire délesté' }];
   });
 }
 
@@ -112,16 +114,24 @@ export async function taper(ligne, mode = '', orateur = '', hesitation = false) 
     sp.appendChild(e);
     return e;
   });
+  const vitesse = lireVitesse();
+  const instant = vitesse === 'instant';
+  const facteur = vitesse === 'rapide' ? 0.42 : 1;
+
   enTrainDeTaper = true;
-  if (hesitation && !sauter) {
+  if (hesitation && !sauter && !instant) {
     document.body.classList.add('hesite');
-    await attendre(460);
+    await attendre(Math.round(460 * facteur));
     document.body.classList.remove('hesite');
   }
   ambiance.parle = mode === '' ? 1 : 0;
-  if (mode === 'archive') sonArchive();
-  else if (mode === 'usine') sonUsine();
-  const delai =
+  if (mode === 'archive') {
+    sonArchive();
+    if (!instant) demarrerSouffleBande(false);
+  } else if (mode === 'reply') {
+    if (!instant) demarrerSouffleBande(true);
+  } else if (mode === 'usine') sonUsine();
+  const baseDelai =
     mode === 'narr'
       ? 13
       : mode === 'usine' || mode === 'reply'
@@ -129,6 +139,7 @@ export async function taper(ligne, mode = '', orateur = '', hesitation = false) 
         : mode === 'archive' || mode === 'memoire'
           ? 17
           : 20;
+  const delai = Math.max(4, Math.round(baseDelai * facteur));
   const freq = () =>
     mode === 'narr' || mode === 'memoire'
       ? 420
@@ -141,22 +152,53 @@ export async function taper(ligne, mode = '', orateur = '', hesitation = false) 
             : mode === 'reply'
               ? 760
               : 560 + Math.random() * 80;
-  let n = 0;
-  dehors: for (let i = 0; i < segs.length; i++) {
-    const s = segs[i];
-    for (let j = 1; j <= s.t.length; j++) {
-      if (sauter) break dehors;
-      els[i].textContent = s.t.slice(0, j);
-      if (++n % 3 === 0) bip(freq(), mode === 'narr' || mode === 'memoire' ? 0.008 : 0.012);
-      await attendre(hesitation && n < 18 ? delai + 12 : delai);
+  const cites = new Set();
+  const declencherCitation = (s) => {
+    if (!s.k || cites.has(s.k)) return;
+    cites.add(s.k);
+    if (s.c === 'kw') impulsionMot(s.k);
+    else if (s.c === 'lost' || s.c === 'lost-bloc') vacillerIris();
+  };
+  try {
+    if (!instant) {
+      let n = 0;
+      dehors: for (let i = 0; i < segs.length; i++) {
+        const s = segs[i];
+        declencherCitation(s);
+        for (let j = 1; j <= s.t.length; j++) {
+          if (sauter) break dehors;
+          els[i].textContent = s.t.slice(0, j);
+          if (++n % 3 === 0) bip(freq(), mode === 'narr' || mode === 'memoire' ? 0.008 : 0.012);
+          await attendre(hesitation && n < 18 ? delai + Math.round(12 * facteur) : delai);
+        }
+      }
     }
+    segs.forEach((s, i) => {
+      declencherCitation(s);
+      els[i].textContent = s.t;
+    });
+  } finally {
+    arreterSouffleBande();
+    enTrainDeTaper = false;
+    sauter = false;
+    ambiance.parle = 0;
   }
-  segs.forEach((s, i) => {
-    els[i].textContent = s.t;
-  });
-  enTrainDeTaper = false;
-  sauter = false;
-  ambiance.parle = 0;
+}
+
+/** Affiche immédiatement une ligne déjà jouée (restauration d'une sauvegarde), sans son ni délai. */
+export function afficherLigneInstantanee(ligne, mode = '', orateur = '') {
+  const sp = $('#speech');
+  sp.className = mode || '';
+  afficherOrateur(mode, orateur);
+  sp.innerHTML = '';
+  if (!ligne) return;
+  for (const s of morceaux(ligne)) {
+    const e = document.createElement('span');
+    if (s.c) e.className = s.c;
+    if (s.titre) e.title = s.titre;
+    e.textContent = s.t;
+    sp.appendChild(e);
+  }
 }
 
 /** Attend que le joueur touche l'écran. */

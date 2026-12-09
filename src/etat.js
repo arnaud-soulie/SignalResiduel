@@ -22,6 +22,10 @@ export const etat = {
   tempBase: null,
   /** Perte cumulée en °C causée par les décharges du condensateur de secours. */
   decalageTemp: 0,
+  /** Dernière valeur transmise à # horloge (pour les instantanés de sauvegarde). */
+  horlogeActuelle: '',
+  /** Dernière ligne affichée à l'écran ({ texte, mode, orateur }, pour restaurer le pupitre). */
+  derniereLigne: null,
 };
 
 /** Ce que le décor et le son ont besoin de savoir. Écrit par le déroulé, lu par visuel/ et son/. */

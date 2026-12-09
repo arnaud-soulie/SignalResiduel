@@ -38,6 +38,9 @@ export function reinitialiserVisuel() {
   soiLisse = 1;
   froidLisse = 0;
   ambiance.souvenir = null;
+  faisceaux.length = 0;
+  eclats.length = 0;
+  poussiere.length = 0;
 }
 
 /** Centre et rayon de l'iris de MNÉMÉ. */
@@ -113,7 +116,7 @@ export function lancerFaisceaux(listes) {
     faisceaux.push({
       x: c.x,
       y: c.y,
-      tx: innerWidth * (n < 2 ? 0.5 : 0.86 - (0.72 * i) / (n - 1)),
+      tx: n < 2 ? c.x : innerWidth * (0.86 - (0.72 * i) / (n - 1)),
       ty: -20,
       t: 0,
       words,
@@ -134,6 +137,12 @@ function image() {
   document.body.classList.toggle('parle', ambiance.parle > 0);
 
   cx.clearRect(0, 0, largeur, hauteur);
+  if (document.body.dataset.ecran !== 'jeu') {
+    faisceaux.length = 0;
+    eclats.length = 0;
+    requestAnimationFrame(image);
+    return;
+  }
   cx.globalCompositeOperation = 'lighter';
 
   // Poussières de givre / étincelles

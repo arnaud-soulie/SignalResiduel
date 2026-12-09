@@ -107,6 +107,64 @@ export function tracerLiens(paireLiee = undefined) {
   }
 }
 
+const timersCitation = new Map();
+let timerVacille = 0;
+
+/** Fait pulser un secteur en orbite et trace un bref filet vers l'iris quand MNÉMÉ (ou le rapport) le cite. */
+export function impulsionMot(cle) {
+  const puce = [...document.querySelectorAll('#cloud .w:not(.gone)')].find((el) => el.dataset.w === cle);
+  if (!puce) return;
+  puce.classList.remove('cite');
+  void puce.offsetWidth;
+  puce.classList.add('cite');
+  clearTimeout(timersCitation.get(cle));
+  timersCitation.set(
+    cle,
+    setTimeout(() => {
+      puce.classList.remove('cite');
+      timersCitation.delete(cle);
+    }, 1050),
+  );
+  if (etroit.matches) return;
+  const svg = $('#liens');
+  if (!svg) return;
+  const zone = $('#memoire').getBoundingClientRect();
+  const iris = $('#iris').getBoundingClientRect();
+  const r = puce.getBoundingClientRect();
+  const cx = iris.left + iris.width / 2 - zone.left;
+  const cy = iris.top + iris.height / 2 - zone.top;
+  const rIris = (iris.width / 2) * 1.09;
+  const mx = r.left + r.width / 2 - zone.left;
+  const my = r.top + r.height / 2 - zone.top;
+  const dx = mx - cx;
+  const dy = my - cy;
+  const dist = Math.hypot(dx, dy);
+  if (dist <= rIris + 8) return;
+  const ux = dx / dist;
+  const uy = dy / dist;
+  const decalMot = 1 / Math.hypot(ux / (r.width / 2 + 4), uy / (r.height / 2 + 4));
+  if (dist <= rIris + decalMot) return;
+  const fil = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  fil.setAttribute('class', 'citation');
+  fil.setAttribute('x1', cx + ux * rIris);
+  fil.setAttribute('y1', cy + uy * rIris);
+  fil.setAttribute('x2', mx - ux * decalMot);
+  fil.setAttribute('y2', my - uy * decalMot);
+  svg.append(fil);
+  setTimeout(() => fil.remove(), 1100);
+}
+
+/** Bref frémissement optique de l'iris lorsque MNÉMÉ tente d'évoquer un secteur déjà délesté. */
+export function vacillerIris() {
+  const iris = $('#iris');
+  if (!iris) return;
+  iris.classList.remove('vacille-cit');
+  void iris.offsetWidth;
+  iris.classList.add('vacille-cit');
+  clearTimeout(timerVacille);
+  timerVacille = setTimeout(() => iris.classList.remove('vacille-cit'), 680);
+}
+
 let arcsAllumes = -1;
 /** L'anneau autour de l'iris : cadran fin + dix arcs d'énergie (allumés selon l'énergie du relais, 0 à 1). */
 export function dessinerAnneau(energie) {

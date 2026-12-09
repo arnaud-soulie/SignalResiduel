@@ -19,6 +19,17 @@ test('le lexique et les réglages sont lus', () => {
   assert.equal(h.tampon, 2, '2 cases en enquête aux cycles 1 à 5');
   assert.equal(h.tamponRapport, 3, '3 pièces jointes au scellé du cycle 6');
   assert.ok(h.toutesLesFins.length > 0, 'au moins une # fin');
+  const { source } = compilerFichier();
+  const hComplet = chargerHistoire(ink, source, 'signal-residuel');
+  assert.equal(
+    hComplet.habillage.pistesFins.length,
+    h.toutesLesFins.length,
+    'une # piste_fin par fin pour la matrice des archives',
+  );
+  for (const p of hComplet.habillage.pistesFins) {
+    assert.ok(h.toutesLesFins.includes(p.titre), `# piste_fin inconnue : ${p.titre}`);
+    assert.ok(p.indice.length > 10, `indice trop court pour ${p.titre}`);
+  }
 });
 
 const normaliserImage = (s) =>
@@ -151,7 +162,7 @@ test('alerte_rapport, etat_enquete et moteur_triage répondent de façon cohére
   assert.match(String(s.EvaluateFunction('alerte_rapport', ['cuve', 'carnet', ''])), /^INFO::.*avarie matérielle/i);
   const enquete = String(s.EvaluateFunction('etat_enquete'));
   assert.match(enquete, /Avant 14 h::inconnu::/);
-  assert.match(enquete, /14 h 02 min 05::fait::/);
+  assert.match(enquete, /14 h 02 min 05::fait::.*::cuve,Iakov/);
   s.EvaluateFunction('moteur_triage', ['Sun', 'cuve']);
   assert.ok(s.variablesState.$('triage_fait'));
   assert.ok(s.variablesState.$('triage_humain'));

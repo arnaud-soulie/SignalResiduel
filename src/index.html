@@ -26,6 +26,7 @@
     <span id="temp" hidden aria-label="Température du moyeu"></span>
     <button id="ouvrir-journal" aria-controls="journal" aria-expanded="false"><span class="icone-journal" aria-hidden="true"><i></i><i></i></span>Journal<span class="compteur" hidden>0</span></button>
     <button id="ouvrir-rapport" aria-controls="msg" aria-expanded="false"><span class="lignes" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Rapport</button>
+    <button id="vitesse" type="button" title="Vitesse d’affichage du texte">texte : normal</button>
     <button id="mute" aria-pressed="false">son : oui</button>
   </header>
   <section id="memoire" aria-label="La mémoire de MNÉMÉ">
@@ -61,6 +62,10 @@
     <button id="fermer-journal" aria-label="Fermer le journal">×</button>
   </header>
   <div id="journal-chrono" class="journal-panneau" role="tabpanel"></div>
+  <div id="journal-filtres" hidden role="group" aria-label="Filtrer les notes">
+    <button type="button" class="filtre-note actif" data-filtre="tous" aria-pressed="true">Tout</button>
+    <button type="button" class="filtre-note" data-filtre="archives" aria-pressed="false">Archives &amp; radio</button>
+  </div>
   <div id="journal-notes" class="journal-panneau" role="tabpanel" hidden></div>
 </aside>
 <div class="ov" id="start"><div>
@@ -69,6 +74,7 @@
   <div id="sP"></div>
   <div class="actions-titre">
     <button class="big primaire" id="go" disabled>Se réveiller</button>
+    <button class="big discret" id="reprendre" type="button" hidden>Reprendre</button>
     <small id="sM"></small>
   </div>
   <section id="archives-titre" hidden aria-label="Archives R7-1402"></section>
@@ -100,6 +106,7 @@
   <h1 id="eT"></h1><p id="eD"></p><div id="tr"></div>
   <div class="actions-fin">
     <button class="big primaire" id="again">Recommencer</button>
+    <button class="big discret" id="rejouer-scelle-fin" type="button" hidden>Rejouer depuis le scellé</button>
     <button class="big discret" id="back">Autre histoire</button>
   </div>
   <small id="eM"></small>

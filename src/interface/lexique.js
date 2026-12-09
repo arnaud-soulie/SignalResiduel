@@ -7,9 +7,10 @@ import { enComposition, evaluer, signalerFaibles } from '../moteur/histoire.js';
 import { reglerTemperature } from './ecrans.js';
 import { rafraichirEnquete } from './journal.js';
 import { corrompre, lettresDuMot, mettreAJourDossierRapport } from './message.js';
-import { dessinerAnneau, placerMots, tracerLiens } from './orbite.js';
+import { dessinerAnneau, impulsionMot, placerMots, tracerLiens } from './orbite.js';
 import { indice } from './parole.js';
 import { ecranLarge, fermerRapport, rapportOuvert, signalerRapport } from './rapport.js';
+import { fermerJournal } from './journal.js';
 import {
   arreterTensionScelle,
   bip,
@@ -337,6 +338,44 @@ export function peindre(o, extra = -1) {
 /** Repeint tous les secteurs du nuage (après une corrosion). */
 export function peindreTout() {
   etat.memoire.nuage.forEach((o) => peindre(o));
+}
+
+/** Reconstruit les puces du nuage à partir de etat.memoire.nuage (reprise de sauvegarde, sans animation d'entrée). */
+export function restaurerNuage() {
+  puces.clear();
+  $('#cloud').innerHTML = '';
+  if (!etat.memoire) return;
+  for (const o of etat.memoire.nuage) {
+    if (!o.alive) continue;
+    const b = document.createElement('button');
+    b.className = 'w' + (o.t === 'I' ? ' i' : '');
+    b.dataset.w = o.w;
+    b.innerHTML =
+      '<span class="flotte"><span class="nom"></span><span class="points"><i></i><i></i><i></i></span></span>';
+    if (etat.histoire.permanents.has(o.w)) b.classList.add('perm');
+    b.onclick = () => toucherMot(o);
+    b.onmouseenter = () => montrerProvenance(o);
+    b.onfocus = () => montrerProvenance(o);
+    puces.set(o.w, b);
+    peindre(o);
+    $('#cloud').appendChild(b);
+  }
+  placerMots();
+}
+
+/** Localise et (en phase de consultation) sélectionne un secteur vivant depuis le Rapport ou le Journal. */
+export function selectionnerDepuisRapport(cle) {
+  if (!etat.memoire || !cle) return false;
+  const k = etat.histoire?.lexique?.cle(cle) || cle;
+  const o = etat.memoire.mot(k);
+  if (!o || !o.alive || !o.in) return false;
+  impulsionMot(o.w);
+  toucherMot(o);
+  if (matchMedia('(max-width: 760px)').matches && etat.phase === 'compose') {
+    fermerRapport();
+    fermerJournal();
+  }
+  return true;
 }
 
 /** Un secteur arrive dans le nuage (tag # ajoute). */

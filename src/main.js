@@ -5,11 +5,19 @@ import { chargerHistoire } from './moteur/histoire.js';
 import { afficherArchivesTitre, installerArchives } from './interface/archives.js';
 import { cacherErreur, changerEcran, habiller, montrerErreur } from './interface/ecrans.js';
 import { installerJournal } from './interface/journal.js';
-import { installerLexique } from './interface/lexique.js';
+import { installerLexique, selectionnerDepuisRapport } from './interface/lexique.js';
+import { installerMessage } from './interface/message.js';
 import { installerOrbite } from './interface/orbite.js';
 import { installerOuverture } from './interface/ouverture.js';
 import { installerParole } from './interface/parole.js';
 import { installerRapport } from './interface/rapport.js';
+import {
+  alternerVitesse,
+  lireSauvegardeEnCours,
+  lireSauvegardeScelle,
+  lireVitesse,
+  signatureHistoire,
+} from './interface/sauvegarde.js';
 import { jouer, reinitialiser } from './partie/deroule.js';
 import { demarrerSon, installerSon } from './son/son.js';
 import { installerVisuel } from './visuel/effets.js';
@@ -17,8 +25,56 @@ import { installerVisuel } from './visuel/effets.js';
 /** Servie par un serveur (npm run dev), la page lit directement ce fichier ; sinon, la copie intégrée à la page. */
 const FICHIER_HISTOIRE = '../histoire/signal-residuel.ink';
 
+const LIBELLES_VITESSE = {
+  normal: 'normal',
+  rapide: 'rapide',
+  instant: 'inst.',
+};
+
 function erreurDePartie(e) {
   montrerErreur('Erreur pendant la partie', [(e && e.message) || e]);
+}
+
+function majBoutonVitesse() {
+  const btn = $('#vitesse');
+  if (!btn) return;
+  const v = lireVitesse();
+  const val = LIBELLES_VITESSE[v] || 'normal';
+  btn.innerHTML = `<span class="vit-lib">texte : </span><span class="vit-val">${val}</span>`;
+  btn.dataset.vitesse = v;
+  btn.setAttribute('aria-label', `Vitesse du texte : ${v === 'instant' ? 'instantanée' : v}`);
+}
+
+function rafraichirReprise() {
+  const sig = signatureHistoire(etat.histoire);
+  const enCours = lireSauvegardeEnCours(sig);
+  const scelle = lireSauvegardeScelle(sig);
+  const btnReprendre = $('#reprendre');
+  if (btnReprendre) {
+    btnReprendre.hidden = !enCours;
+    if (enCours) {
+      const repere = enCours.heure ? ` · ${enCours.heure}` : enCours.cycle ? ` · Cycle ${enCours.cycle}` : '';
+      btnReprendre.textContent = `Reprendre${repere}`;
+    }
+  }
+  const btnScelleFin = $('#rejouer-scelle-fin');
+  if (btnScelleFin) {
+    btnScelleFin.hidden = !scelle;
+  }
+  afficherArchivesTitre();
+}
+
+function lancerPartie(reprise = null) {
+  if (!etat.histoire) return;
+  $('#start').hidden = true;
+  $('#end').hidden = true;
+  demarrerSon();
+  jouer(reprise, rafraichirReprise).catch(erreurDePartie);
+}
+
+function rejouerDepuisScelle() {
+  const snap = lireSauvegardeScelle(signatureHistoire(etat.histoire));
+  if (snap) lancerPartie(snap);
 }
 
 /** Charge une histoire (texte Ink ou JSON d'Inky). Renvoie false si elle ne compile pas. */
@@ -35,6 +91,7 @@ function utiliserHistoire(source, nom) {
     $('#go').disabled = false;
     cacherErreur();
     reinitialiser();
+    rafraichirReprise();
     return true;
   } catch (e) {
     $('#go').disabled = true;
@@ -79,30 +136,33 @@ $('#file').onchange = async (e) => {
   e.target.value = '';
 };
 $('#errX').onclick = cacherErreur;
-$('#go').onclick = () => {
-  if (!etat.histoire) return;
-  $('#start').hidden = true;
-  demarrerSon();
-  jouer().catch(erreurDePartie);
+$('#go').onclick = () => lancerPartie(null);
+$('#reprendre').onclick = () => {
+  const snap = lireSauvegardeEnCours(signatureHistoire(etat.histoire));
+  lancerPartie(snap || null);
 };
-$('#again').onclick = () => {
-  $('#end').hidden = true;
-  jouer().catch(erreurDePartie);
-};
+$('#again').onclick = () => lancerPartie(null);
+$('#rejouer-scelle-fin').onclick = rejouerDepuisScelle;
 $('#back').onclick = () => {
   $('#end').hidden = true;
   $('#start').hidden = false;
-  afficherArchivesTitre();
+  rafraichirReprise();
   changerEcran('titre');
 };
+$('#vitesse').onclick = () => {
+  alternerVitesse();
+  majBoutonVitesse();
+};
 
-installerArchives();
+majBoutonVitesse();
+installerArchives(rejouerDepuisScelle);
 installerOuverture();
 installerParole();
 installerLexique();
+installerMessage();
 installerOrbite();
 installerRapport();
-installerJournal();
+installerJournal(selectionnerDepuisRapport);
 installerSon();
 installerVisuel();
 demarrer();

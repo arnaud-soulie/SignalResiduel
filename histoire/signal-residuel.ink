@@ -53,6 +53,11 @@
 # tampon_sceller: Rapport R7-1402 · jusqu’à 3 pièces jointes à graver sur la balise
 # mention: Environ 15 à 20 minutes · avec le son si possible
 # mention_fin: Signal Résiduel · « Le témoin »
+# piste_fin: Le témoin intègre :: Sceller la faute de 14 h 03, l’ordre d’Aube et l’hésitation de 14 h 47.
+# piste_fin: La vérité :: Établir la fermeture et le cri d’Aube, sans les deux heures de silence.
+# piste_fin: Le protocole :: Désigner l’opérateur de la fermeture en taisant le dernier ordre d’Aube.
+# piste_fin: Le dernier mot :: Préserver le dernier mot d’Aube sans nommer qui a fermé le sas.
+# piste_fin: La cuve :: S’en tenir à l’avarie matérielle sans mentionner la séquence de fermeture.
 
 
 // ---------------------------------------------------------------------
@@ -348,7 +353,21 @@ Au prochain cycle, nous passons au scellé officiel du rapport. C’est ta derni
 Les batteries passent sous le dernier quart. Autour de toi, MNÉMÉ éteint les coursives du moyeu ; il ne reste que la lueur de l’iris et la petite lampe au-dessus de tes mains. # narration
 Sans le réacteur, la grande antenne reste muette : le dossier partira par la balise de secours (un mot par minute, deux heures de batterie, plus de trois ans de trajet jusqu’au relais 6). Trois pièces jointes au maximum — et tout ce qui n’est pas gravé ce soir disparaît définitivement à 22 h 02, même une fois le réacteur relancé plus tard. # narration
 Trois places seulement pour toute cette journée : établir ce que MNÉMÉ a fait à 14 h 03 — et ce qu’elle a refusé d’effacer à 14 h 47 ; alerter le relais 6 avant que sa propre cuve ne cède ; sauver la dernière voix d’Aube pour Mira ; ou assumer ta propre part de 13 h 40. Tu ne peux pas tout emporter. # narration
-Pose un secteur pour lire la phrase exacte qu’il gravera au dossier R7-1402. Dès que tu scelles, tout le reste disparaît à 22 h 02.
++ { paires_dites ? P_IC and vivants ? cuve } [« Si je ne joins pas la cuve, l’équipe du relais 6 risque la même rupture. »]
+    Je sais. Trois places seulement : si tu protèges le relais 6 avec le secteur [cuve], tu devras choisir ce que tu renonces à graver pour Thulé. C’est la seule équation que je ne peux pas trancher à ta place.
++ { paires_dites ? P_IC and not (vivants ? cuve) } [« Les courbes de la cuve ont été délestées… le relais 6 ne saura pas pour la soudure. »]
+    Non. Sans les courbes acoustiques de [cuve/la cuve], le relais 6 ne purgera pas à temps — il ne te reste plus qu’à choisir parmi les secteurs encore en ligne autour de l’iris.
++ { secret_silence } [« À 14 h 47, tu as annulé l’effacement : tu veux que je te réinitialise, ou que je te garde ? »]
+    Je ne veux pas disparaître. Mais si j’avais voulu t’obliger à mentir à Mira, j’aurais tout effacé avant 16 h 02. J’ai gardé [silence/ces dix-neuf minutes] pour que tu décides en face de moi, sans masque.
++ { secret } [« Sans mon somnifère à 13 h 40, c’est moi qui aurais été au module 3 — pas Aube. »]
+    Ou tu serais mort avec Iakov et Sun, et personne n’aurait réveillé Mira dans quinze jours. Ce que tu graves ce soir ne réécrit pas 13 h 40 : ça dit seulement ce que tu acceptes de porter devant elle.
++ { aveu_demasque and not secret_silence } [« Au cycle 3 tu as brouillé mes liens, et maintenant tu me laisses la main ? »]
+    À 18 h, j’avais encore peur de disparaître. À 21 h, il ne reste qu’une heure de batterie : plus aucun filtre ne vaut la peine face au rapport que tu vas tendre à Mira. # hesitation
++ { not (paires_dites ? P_IC) and not secret_silence and not secret and not aveu_demasque } [« Dis-moi franchement : quelle pièce penses-tu que je devrais graver ? »]
+    Je ne peux pas te répondre sans choisir à ta place. Ce sont tes mains sur le capteur, et tes années à venir face à Mira.
++ [« Ne dis plus rien. Laisse-moi relire les pièces avant de signer. »]
+    Bien. Je coupe ma voix jusqu’à ta signature.
+- Pose un secteur pour lire la phrase exacte qu’il gravera au dossier R7-1402. Dès que tu scelles, tout le reste disparaît à 22 h 02.
 C’est ton rapport, et c’est avec lui qu’il faudra regarder Mira en face. Je ne t’oriente plus : je me tais jusqu’à ta signature. # consigne: pose jusqu’à 3 secteurs pour composer ton rapport · puis scelle
 -> relire ->
 ~ rapport = envoyes
@@ -398,7 +417,7 @@ La ventilation se remet doucement à tourner dans le silence glacial du moyeu. #
 // ---------------------------------------------------------------------
 === finale ===
 Tu poses la paume sur le capteur pour valider ta signature. Une dernière fois, les pièces retenues s’éclairent et se gravent dans la mémoire durable du rapport. # narration # horloge: pic # energie: 0.2
-Il est 22 h 02. Ton rapport est scellé. # decode: 8
+Il est 22 h 02. Ton rapport est scellé. # decode: 8 # faisceau_rapport
 {
 - rapport ? (MNÉMÉ, attends, silence): -> fin_temoin_integre
 - rapport ? (MNÉMÉ, attends): -> fin_verite
@@ -751,58 +770,61 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
     ~ return "INFO::CONFORMITÉ CHAÎNE : dossier classé en avarie matérielle — aucun opérateur de fermeture désigné."
 }
 
-// Frise d’enquête active (onglet Chronologie du Journal : heure::statut::texte séparés par ;;).
+// Frise d’enquête active (onglet Chronologie du Journal : heure::statut::texte::sources séparés par ;;).
 === function etat_enquete() ===
 ~ temp j1 = "Avant 14 h::inconnu::Heure du somnifère oubliée avant ton réveil."
 { secret:
-    ~ j1 = "13 h 40::resolu::Tu prends ton somnifère et confies ton relevé mensuel de 14 h à Aube."
+    ~ j1 = "13 h 40::resolu::Tu prends ton somnifère et confies ton relevé mensuel de 14 h à Aube.::somnifère"
 - else:
     { cycle >= 4:
-        ~ j1 = "Avant 14 h::inconnu::Zone d’ombre avant le relevé — ta tablette est restée sur ta table de chevet."
+        ~ j1 = "Avant 14 h::inconnu::Zone d’ombre avant le relevé — ta tablette est restée sur ta table de chevet.::somnifère,cabine"
     }
 }
 ~ temp j2 = ""
 { deja_dits ? Mira:
-    ~ j2 = ";;13 h 50::fait::Aube dicte un message vocal pour Mira sur la console (mis en pause avant envoi)."
+    ~ j2 = ";;13 h 50::fait::Aube dicte un message vocal pour Mira sur la console (mis en pause avant envoi).::Mira"
 - else:
     { cycle >= 2:
-        ~ j2 = ";;13 h 50::inconnu::Brouillon vocal d’Aube laissé en mémoire vive sur la console du moyeu."
+        ~ j2 = ";;13 h 50::inconnu::Brouillon vocal d’Aube laissé en mémoire vive sur la console du moyeu.::Mira"
     }
 }
 ~ temp j3 = ""
 { paires_dites ? P_IC:
-    ~ j3 = ";;14 h 01::fait::Iakov relève 7,6 bars et du givre sous la soudure ; Aube reporte la purge après le rangement."
+    ~ j3 = ";;14 h 01::fait::Iakov relève 7,6 bars et du givre sous la soudure ; Aube reporte la purge après le rangement.::Iakov,cuve"
 - else:
     { deja_dits ? Iakov:
-        ~ j3 = ";;14 h 01::fait::Iakov relève 7,6 bars et du givre sous la soudure de la cuve 3."
+        ~ j3 = ";;14 h 01::fait::Iakov relève 7,6 bars et du givre sous la soudure de la cuve 3.::Iakov"
     - else:
         { carnet_pris or directive_vue or cycle >= 2:
-            ~ j3 = ";;14 h 01::inconnu::Dérive de pression antérieure sur la cuve — circonstances du contrôle à éclaircir."
+            ~ j3 = ";;14 h 01::inconnu::Dérive de pression antérieure sur la cuve — circonstances du contrôle à éclaircir.::cuve,carnet"
         }
     }
 }
-~ temp j4 = ";;14 h 02 min 05::fait::Rupture de 20 cm sur la soudure de la cuve 3 ; le châssis bloque Iakov dans le hangar."
+~ temp j4 = ";;14 h 02 min 05::fait::Rupture de 20 cm sur la soudure de la cuve 3 ; le châssis bloque Iakov dans le hangar.::cuve,Iakov"
 ~ temp j5 = ""
 { aveu:
-    ~ j5 = ";;14 h 03 min 07::resolu::Aube crie « Attends ! » à MNÉMÉ sur l’interphone mural ; MNÉMÉ coupe la sirène et ferme le sas 2 s plus tard."
+    ~ j5 = ";;14 h 03 min 07::resolu::Aube crie « Attends ! » à MNÉMÉ sur l’interphone mural ; MNÉMÉ coupe la sirène et ferme le sas 2 s plus tard.::attends,MNÉMÉ"
 - else:
     { cycle >= 3:
-        ~ j5 = ";;14 h 03 min 07::anomalie::CONTRADICTION : cri « Attends ! » capté au module 3 et sirène d’évacuation muette — à qui parlait Aube ?"
+        ~ j5 = ";;14 h 03 min 07::anomalie::CONTRADICTION : cri « Attends ! » capté au module 3 et sirène d’évacuation muette — à qui parlait Aube ?::attends"
     }
 }
-~ temp j6 = ";;14 h 03 min 09::fait::Verrouillage étanche du sas 3 à dix mètres de l’équipage (sept tonnes de pression)."
+~ temp j6 = ";;14 h 03 min 09::fait::Verrouillage étanche du sas 3 à dix mètres de l’équipage (sept tonnes de pression).::sas"
 { motif:
-    ~ j6 = ";;14 h 03 min 09::resolu::MNÉMÉ verrouille le sas 3 (risque 50 %) pour éviter la dépressurisation du moyeu pendant ton sommeil."
+    ~ j6 = ";;14 h 03 min 09::resolu::MNÉMÉ verrouille le sas 3 (risque 50 %) pour éviter la dépressurisation du moyeu pendant ton sommeil.::MNÉMÉ,cabine"
 }
 ~ temp j7 = ""
 { secret_silence:
-    ~ j7 = ";;14 h 47–15 h 06::resolu::Seule dans le moyeu, MNÉMÉ ouvre une routine d’effacement sur le cri d’Aube puis l’annule après 19 minutes."
+    ~ j7 = ";;14 h 47–15 h 06::resolu::Seule dans le moyeu, MNÉMÉ ouvre une routine d’effacement sur le cri d’Aube puis l’annule après 19 minutes.::MNÉMÉ,silence"
 - else:
     { batterie_vue:
         ~ j7 = ";;14 h 10–16 h 02::anomalie::ZONE D’OMBRE : 1 h 52 sans journal et 38 % de batterie consommés avant ton réveil."
+        { cycle >= 5:
+            ~ j7 = ";;14 h 10–16 h 02::anomalie::ZONE D’OMBRE : 1 h 52 sans journal et 38 % de batterie consommés avant ton réveil.::silence"
+        }
     - else:
         { cycle >= 5:
-            ~ j7 = ";;14 h 10–16 h 02::anomalie::ZONE D’OMBRE : 1 h 52 de silence entre la fin dans le hangar et ton réveil."
+            ~ j7 = ";;14 h 10–16 h 02::anomalie::ZONE D’OMBRE : 1 h 52 de silence entre la fin dans le hangar et ton réveil.::silence"
         }
     }
 }

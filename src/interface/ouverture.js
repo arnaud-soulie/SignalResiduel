@@ -3,6 +3,7 @@
 // avant d'ouvrir l'iris de MNÉMÉ. Tout le texte vient de l'histoire ; « Passer » rejoint la console aussitôt.
 import { $, attendre } from '../utilitaires.js';
 import { changerEcran } from './ecrans.js';
+import { lireVitesse } from './sauvegarde.js';
 import { bip, sonEveil, sonPlan } from '../son/son.js';
 import { IMAGES_SOUVENIRS } from '../visuel/images-souvenirs.js';
 
@@ -150,17 +151,23 @@ export async function afficherPlan({ image, cadre = '', surtitre = '', texte = '
   $('#ov-suite').classList.remove('on');
 
   if (texte) {
-    enTrainDeTaper = true;
-    sauter = false;
-    for (let i = 1; i <= texte.length; i++) {
-      if (sauter || passee) break;
-      el.textContent = texte.slice(0, i);
-      if (i % 4 === 0) bip(410, 0.008);
-      await attendre(15);
+    const vitesse = lireVitesse();
+    if (vitesse === 'instant') {
+      el.textContent = texte;
+    } else {
+      const pas = vitesse === 'rapide' ? 6 : 15;
+      enTrainDeTaper = true;
+      sauter = false;
+      for (let i = 1; i <= texte.length; i++) {
+        if (sauter || passee) break;
+        el.textContent = texte.slice(0, i);
+        if (i % 4 === 0) bip(410, 0.008);
+        await attendre(pas);
+      }
+      el.textContent = texte;
+      enTrainDeTaper = false;
+      sauter = false;
     }
-    el.textContent = texte;
-    enTrainDeTaper = false;
-    sauter = false;
   }
   if (passee) return;
 

@@ -21,7 +21,7 @@ Ce fichier décrit ce que le jeu (`src/`) attend de l'histoire (`histoire/signal
 | `a_un_lien(a, b)` | Facultatif : renvoie une valeur vraie (`1` / `true`) si les deux mots forment une paire écrite non encore révélée dans `reponse`. Permet l'indicateur de synergie sur le pupitre et l'orbite. | `src/interface/lexique.js`, `src/interface/orbite.js` |
 | `lien_masque(a, b)` | Facultatif : renvoie `1` si les deux secteurs forment une piste que MNÉMÉ tente de dissimuler à l’interface avant son aveu (le fil de synergie s’allume puis s’efface tout en laissant la consultation manuelle active). | `src/interface/lexique.js` |
 | `alerte_rapport(a, b, c)` | Facultatif : renvoie l’avis réglementaire en direct du formulaire pour jusqu’à 3 pièces sélectionnées au cycle 6, au format `CRIT::…`, `WARN::…` ou `INFO::…`. | `src/interface/lexique.js`, `src/interface/message.js` |
-| `etat_enquete()` | Facultatif : renvoie la frise d’enquête structurée (entrées `heure::statut::texte` séparées par `;;`, où `statut` vaut `fait`, `resolu`, `inconnu` ou `anomalie`) pour l’onglet Chronologie du Journal. | `src/interface/journal.js` |
+| `etat_enquete()` | Facultatif : renvoie la frise d’enquête structurée (entrées `heure::statut::texte` ou `heure::statut::texte::source1,source2` séparées par `;;`, où `statut` vaut `fait`, `resolu`, `inconnu` ou `anomalie` et les sources facultatives s’affichent en micro-puces cliquables) pour l’onglet Chronologie du Journal. | `src/interface/journal.js` |
 | `moteur_paires_dites()`, `moteur_nb_paires()` | Facultatif : liste des paires découvertes et nombre total de familles de croisements (pour les Archives locales R7-1402). | `src/interface/archives.js`, `src/partie/deroule.js` |
 | `=== message_terrien ===` | Le texte structuré du rapport officiel (volet « Rapport »), ligne par ligne. Les lignes commençant par `:: ` sont des métadonnées d'en-tête ; celles commençant par `\#\# ` (échappées en Ink pour ne pas être lues comme tags `#`) sont des titres de section ; les autres apparaissent en attente de compilation jusqu'au `# decode: N` (où `N` numérote les lignes de contenu à partir de 1). Les `[mot]` dans les lignes de contenu passent en rose barré (`délesté`) si leur secteur mémoire s'éteint. | `src/moteur/histoire.js`, `src/interface/message.js` |
 
@@ -48,7 +48,7 @@ Ce fichier décrit ce que le jeu (`src/`) attend de l'histoire (`histoire/signal
 
 ## Tags
 
-**En tête du fichier (tags globaux)** : `titre`, `lieu`, `bandeau`, `horloge_avant`, `horloge_pic`, `horloge_calme`, `horloge_debut` et `horloge_fin` (les heures `HH:MM` aux deux bouts de la piste du temps ; sans elles, pas de piste), `pitch` (plusieurs), `regle` (plusieurs), `bouton`, `bouton_relire`, `bouton_sceller`, `tampon`, `tampon_sceller` (libellé affiché au-dessus des cases au tour du scellé), `orateur_defaut` (nom affiché sur les répliques par défaut, `MNÉMÉ` sinon), `deleste` / `delestes` (préfixe affiché lorsqu’un ou plusieurs secteurs mémoire s’effacent en fin de cycle), `mention`, `mention_fin`, `decor` (sans effet depuis la direction « Aurore » : les décors sont des images). Lus par `lireHabillage` dans `src/moteur/histoire.js`.
+**En tête du fichier (tags globaux)** : `titre`, `lieu`, `bandeau`, `horloge_avant`, `horloge_pic`, `horloge_calme`, `horloge_debut` et `horloge_fin` (les heures `HH:MM` aux deux bouts de la piste du temps ; sans elles, pas de piste), `pitch` (plusieurs), `regle` (plusieurs), `bouton`, `bouton_relire`, `bouton_sceller`, `tampon`, `tampon_sceller` (libellé affiché au-dessus des cases au tour du scellé), `piste_fin` (plusieurs, au format `Titre :: indice`, pour afficher la matrice des fins dans Archives R7-1402), `orateur_defaut` (nom affiché sur les répliques par défaut, `MNÉMÉ` sinon), `deleste` / `delestes` (préfixe affiché lorsqu’un ou plusieurs secteurs mémoire s’effacent en fin de cycle), `mention`, `mention_fin`, `decor` (sans effet depuis la direction « Aurore » : les décors sont des images). Lus par `lireHabillage` dans `src/moteur/histoire.js`.
 
 **Sur une ligne** (traités par `src/partie/deroule.js`) :
 
@@ -75,6 +75,7 @@ Ce fichier décrit ce que le jeu (`src/`) attend de l'histoire (`histoire/signal
 | `tempete: 0..1.4` | Force de la tempête (traînées, souffle). |
 | `consigne: texte` | Remplace la consigne du prochain tour du joueur. |
 | `faisceaux` | Deux faisceaux : mots-clés vivants et souvenirs vivants. |
+| `faisceau_rapport` | Émet un faisceau radio centré portant les pièces jointes scellées au cycle 6, pendant que le nuage s’efface. |
 | `faisceau: a, b` | Un faisceau avec ces mots (un tag par faisceau). |
 | `fin: Titre`, `resume: texte` | Titre et sous-titre de l’écran de fin. |
 | `recap_titre: …`, `recap: …` | Blocs de l’écran de fin ; `@message` y est remplacé par le rapport avec ses mentions `[délesté]`. |

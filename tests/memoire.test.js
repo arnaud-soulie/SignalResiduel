@@ -117,3 +117,35 @@ test('transferer (triage actif) : déleste un secteur non permanent pour stabili
   // cuve est déjà à vieRelu=3 : impossible de transférer encore vers cuve
   assert.equal(m.transferer('sas', 'cuve'), null);
 });
+
+test('exporter / importer : restaure exactement les vies, les morts, l’ordre du nuage et les surcharges', () => {
+  const m1 = creerMemoire({
+    lexique: creerLexique(['sas', 'cuve', 'MNÉMÉ'], ['Lise']),
+    permanents: new Set(['MNÉMÉ']),
+    vieInitiale: 2,
+    vieRelu: 3,
+    surcharges: 2,
+  });
+  ['sas', 'cuve', 'MNÉMÉ', 'Lise'].forEach((k) => m1.ajouter(k));
+  m1.corroder(['MNÉMÉ']);
+  m1.surcharger('cuve');
+  m1.tuer(m1.mot('Lise'));
+  const snap = m1.exporter();
+
+  const m2 = creerMemoire({
+    lexique: creerLexique(['sas', 'cuve', 'MNÉMÉ'], ['Lise']),
+    permanents: new Set(['MNÉMÉ']),
+    vieInitiale: 2,
+    vieRelu: 3,
+    surcharges: 0,
+  });
+  assert.equal(m2.importer(snap), true);
+  assert.equal(m2.mot('sas').v, 1);
+  assert.equal(m2.mot('cuve').v, 3);
+  assert.equal(m2.mot('Lise').alive, false);
+  assert.equal(m2.surchargesRestantes(), 1);
+  assert.deepEqual(
+    m2.nuage.map((o) => o.w),
+    ['sas', 'cuve', 'MNÉMÉ'],
+  );
+});

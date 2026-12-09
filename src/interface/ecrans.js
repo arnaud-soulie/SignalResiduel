@@ -2,6 +2,7 @@
 // L'écran affiché (titre, jeu, fin) est écrit sur body (data-ecran) : le décor et les styles en dépendent.
 import { $, echapper } from '../utilitaires.js';
 import { ambiance, etat } from '../etat.js';
+import { reglerFroidSonore } from '../son/son.js';
 
 /** Remplit l'écran titre et l'en-tête avec les textes de l'histoire (tags globaux Ink). */
 export function habiller() {
@@ -79,6 +80,7 @@ export function reglerTemperature(base = undefined, decalageDelta = 0) {
     etat.tempBase = null;
     etat.decalageTemp = 0;
     ambiance.froid = 0;
+    reglerFroidSonore(0);
     el.hidden = true;
     el.textContent = '';
     el.className = '';
@@ -93,6 +95,7 @@ export function reglerTemperature(base = undefined, decalageDelta = 0) {
   if (etat.tempBase === null) {
     el.hidden = true;
     ambiance.froid = 0;
+    reglerFroidSonore(0);
     return;
   }
   const t = Math.max(-5, Math.round(etat.tempBase + etat.decalageTemp));
@@ -107,6 +110,7 @@ export function reglerTemperature(base = undefined, decalageDelta = 0) {
     el.classList.add('chute');
   }
   ambiance.froid = Math.max(0, Math.min(1, (11 - t) / 8));
+  reglerFroidSonore(ambiance.froid);
 }
 
 /** Affiche une erreur en haut de l'écran ; les numéros de ligne Ink sont mis en évidence. */

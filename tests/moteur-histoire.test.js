@@ -43,7 +43,7 @@ Le [sas] est fermé.
   ]);
 
   const avecSurcharge =
-    `# orateur_defaut: IA-7\n# deleste: Bloc purgé\n# delestes: Blocs purgés\n# tampon_sceller: Jusqu’à 3 pièces\n` +
+    `# orateur_defaut: IA-7\n# deleste: Bloc purgé\n# delestes: Blocs purgés\n# tampon_sceller: Jusqu’à 3 pièces\n# piste_fin: Fin A :: Piste discrète A\n` +
     BASE_INK +
     `VAR taille_rapport = 4\nVAR surcharges_initiales = 2\n` +
     FONCTIONS_INK +
@@ -57,6 +57,7 @@ Ligne simple.
   assert.equal(h2.tampon, 3);
   assert.equal(h2.tamponRapport, 4);
   assert.equal(h2.habillage.tamponSceller, 'Jusqu’à 3 pièces');
+  assert.deepEqual(h2.habillage.pistesFins, [{ titre: 'Fin A', indice: 'Piste discrète A' }]);
   assert.equal(h2.habillage.orateurDefaut, 'IA-7');
   assert.equal(h2.habillage.deleste, 'Bloc purgé');
   assert.equal(h2.habillage.delestes, 'Blocs purgés');
