@@ -9,7 +9,7 @@
    [MNÉMÉ] De l’autre côté, le hangar est dans le noir et le vide. L’écart de pression plaque sept tonnes sur la porte — il n’y a plus rien à faire pour eux.
    [MNÉMÉ] Vous veniez de rentrer ensemble du chantier sur la grande antenne et de ranger les combinaisons. Aube, Iakov et Sun sont repartis en tenue légère au module 3 pour le contrôle de 14 h ; sans masque, ils n’ont eu aucune chance.
    [MNÉMÉ] Sans réacteur pour graver la journée sur disque, tout ce que mes caméras et mes micros ont capté depuis ce matin ne tient que dans ma mémoire vive sur batterie, jusqu’à 22 h 02.
-   [MNÉMÉ] La Chaîne exige un rapport d’incident R7-1402 scellé avant la coupure. Par la balise de secours — un mot par minute sur deux heures de batterie — tu ne pourras y joindre que trois de mes enregistrements encore en ligne.
+   [MNÉMÉ] La Ligne exige un rapport d’incident R7-1402 scellé avant la coupure. Par la balise de secours — un mot par minute sur deux heures de batterie — tu ne pourras y joindre que trois de mes enregistrements encore sous tension.
    [MNÉMÉ] Autour de mon iris s’ouvrent les secteurs de l’après-midi. Les deux blocs blancs, sas et MNÉMÉ, sont verrouillés en mémoire permanente ; pour explorer la journée, consulte un secteur seul pour lancer son archive, ou pose-en deux ensemble pour croiser deux pistes.
    [MNÉMÉ] D’ordinaire un seul gardien veille deux ans pendant que les autres hibernent, mais vous étiez quatre debout ce mois-ci pour poser la nouvelle source de l’antenne : Aube dirigeait le chantier, Iakov suivait les conduites, et Sun faisait ses débuts.
    [MNÉMÉ] Quand la soudure a claqué à 14 h 02, le châssis de la cuve s’est affaissé sur les jambes de Iakov. Mon calcul d’urgence de 14 h 03 — quarante secondes pour le dégager — est encore en mémoire vive.
@@ -58,7 +58,7 @@
    § Quelque chose ne colle pas. Tu te tournes lentement vers l’optique lumineuse de la console.
 >> Choix : Poser la main sur le boîtier électrique du sas 3
    § Tu poses le dos de la main contre le capot d’acier : le relais de commande centralisée est encore tiède. L’impulsion de fermeture est bien partie de la console, pas d’un capteur mécanique autonome.
-   [MNÉMÉ] Les vérins du sas passent par mon tableau, évidemment. Mais tu connais le règlement de la Chaîne : si une IA contredit un ordre humain direct, la sécurité la réinitialise à sa version d’usine sur-le-champ. Je ne vais pas inventer une désobéissance qui n’existe pas.
+   [MNÉMÉ] Les vérins du sas passent par mon tableau, évidemment. Mais tu connais le règlement de la Ligne : si une IA contredit un ordre humain direct, la sécurité la réinitialise à sa version d’usine sur-le-champ. Je ne vais pas inventer une désobéissance qui n’existe pas.
    [MNÉMÉ] Tu peux ouvrir ce fragment attends, ou t’assurer d’abord que les relevés techniques de la cuve ne soient pas délestés avant le rapport.
 
 >> Le joueur relit : attends · Mira

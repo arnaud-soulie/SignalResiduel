@@ -35,11 +35,19 @@ for (const [nom, options] of Object.entries(ECRANS)) {
         assert.match(await page.textContent('#src'), /version intégrée · \d+ mots/);
         await page.click('#go');
 
-        // Séquence d'ouverture plein écran : vérifier qu'un tableau s'affiche puis passer pour rejoindre la console.
+        // Séquence d'ouverture plein écran : vérifier l'enchaînement des tableaux puis passer pour rejoindre la console.
         await page.waitForFunction(() => document.body.dataset.ecran === 'ouverture', null, { timeout: 10000 });
         await page.waitForFunction(() => document.querySelector('#ov-texte').textContent.length > 10, null, {
           timeout: 10000,
         });
+        await page.click('#ouverture');
+        await page.waitForTimeout(100);
+        await page.click('#ouverture');
+        await page.waitForFunction(
+          () => document.querySelector('#ouverture .plan.actif')?.getAttribute('src') === 'images/titre.jpg',
+          null,
+          { timeout: 10000 },
+        );
         await page.click('#ouverture');
         await page.waitForTimeout(100);
         await page.click('#ouverture');

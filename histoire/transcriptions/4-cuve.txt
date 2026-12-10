@@ -9,7 +9,7 @@
    [MNÉMÉ] Ne force pas. Derrière cette cloison, c’est le vide : sept tonnes d’air plaquent déjà le battant contre son cadre, aucun bras ne le rouvrira.
    [MNÉMÉ] Vous veniez de rentrer ensemble du chantier sur la grande antenne et de ranger les combinaisons. Aube, Iakov et Sun sont repartis en tenue légère au module 3 pour le contrôle de 14 h ; sans masque, ils n’ont eu aucune chance.
    [MNÉMÉ] Sans réacteur pour graver la journée sur disque, tout ce que mes caméras et mes micros ont capté depuis ce matin ne tient que dans ma mémoire vive sur batterie, jusqu’à 22 h 02.
-   [MNÉMÉ] La Chaîne exige un rapport d’incident R7-1402 scellé avant la coupure. Par la balise de secours — un mot par minute sur deux heures de batterie — tu ne pourras y joindre que trois de mes enregistrements encore en ligne.
+   [MNÉMÉ] La Ligne exige un rapport d’incident R7-1402 scellé avant la coupure. Par la balise de secours — un mot par minute sur deux heures de batterie — tu ne pourras y joindre que trois de mes enregistrements encore sous tension.
    [MNÉMÉ] Autour de mon iris s’ouvrent les secteurs de l’après-midi. Les deux blocs blancs, sas et MNÉMÉ, sont verrouillés en mémoire permanente ; pour explorer la journée, consulte un secteur seul pour lancer son archive, ou pose-en deux ensemble pour croiser deux pistes.
    [MNÉMÉ] D’ordinaire un seul gardien veille deux ans pendant que les autres hibernent, mais vous étiez quatre debout ce mois-ci pour poser la nouvelle source de l’antenne : Aube dirigeait le chantier, Iakov suivait les conduites, et Sun faisait ses débuts.
    [MNÉMÉ] Quand la soudure a claqué à 14 h 02, le châssis de la cuve s’est affaissé sur les jambes de Iakov. Mon calcul d’urgence de 14 h 03 — quarante secondes pour le dégager — est encore en mémoire vive.
@@ -41,7 +41,7 @@
 
 >> Le joueur relit : cuve · carnet
    [ARCHIVE · Corrélation · Carnet papier / Télémétrie cuve] Superposition des trois mois de mesures du carnet et des vibrations de la cuve : dérive linéaire de −0,4 bar, signature d’une fatigue d’acier sur le lot de soudures commun aux douze relais.
-   [MNÉMÉ] Ce n’est pas une avarie isolée : c’est tout le lot d’usine qui travaille dans le froid sur les douze stations de la Chaîne.
+   [MNÉMÉ] Ce n’est pas une avarie isolée : c’est tout le lot d’usine qui travaille dans le froid sur les douze stations de la Ligne.
    § Secteurs délestés : Sun, quarante
 
    [MNÉMÉ] Le secteur Sun ⊘ vient d’être délesté : la bande vidéo de son demi-tour devant la porte ouverte est perdue.
@@ -57,7 +57,7 @@
    [MNÉMÉ] Tu peux ouvrir ce fragment attends, ou t’assurer d’abord que les relevés techniques de la cuve ne soient pas délestés avant le rapport.
 
 >> Le joueur relit : Mira · carnet
-   [MNÉMÉ] En dernière page du carnet, Iakov avait recopié le numéro de lot des soudures d’usine : le même que sur le relais 6 et les dix autres stations. Si cette pièce part au rapport, la Chaîne devra revoir sa politique de maintenance prioritaire.
+   [MNÉMÉ] En dernière page du carnet, Iakov avait recopié le numéro de lot des soudures d’usine : le même que sur le relais 6 et les dix autres stations. Si cette pièce part au rapport, la Ligne devra revoir sa politique de maintenance prioritaire.
    [ARCHIVE · 13 h 50 · Console vocale du moyeu · Aube] Voix douce d’Aube devant la console : « Coucou ma grande, la nouvelle source de l’antenne est enfin en place. Ton basilic a fleuri cette nuit, j’ai pincé les tiges du haut comme tu m’avais… » Au loin, la voix de Iakov depuis le sas : « Aube, on t’attend pour la pression ! » — « J’arrive ! » Clic de pause.
    [MNÉMÉ] Un message personnel n’est gravé sur disque qu’au mot « envoyer ». Comme Aube comptait finir sa phrase en revenant du hangar, ce brouillon pour Mira n’existe plus que dans ma mémoire vive.
 
@@ -95,7 +95,7 @@
    [MNÉMÉ] Au prochain cycle, nous passons au scellé officiel du rapport. C’est ta dernière consultation avant la signature.
 
 >> Le joueur relit : Mira · carnet
-   [MNÉMÉ] En dernière page du carnet, Iakov avait recopié le numéro de lot des soudures d’usine : le même que sur le relais 6 et les dix autres stations. Si cette pièce part au rapport, la Chaîne devra revoir sa politique de maintenance prioritaire.
+   [MNÉMÉ] En dernière page du carnet, Iakov avait recopié le numéro de lot des soudures d’usine : le même que sur le relais 6 et les dix autres stations. Si cette pièce part au rapport, la Ligne devra revoir sa politique de maintenance prioritaire.
    [MNÉMÉ] Dix minutes avant la brèche, Aube avait posé sa tasse encore chaude à côté de la console avant de suivre Iakov. Si tu ne joins pas Mira au rapport, cette bande s’éteint définitivement à 22 h 02.
    § Secteurs délestés : cabine
 
@@ -131,7 +131,7 @@
    [MNÉMÉ] Attention, variation de pression détectée : j’annonce la fermeture du sas 2 dans trente secondes. Rentrez maintenant.
    § En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Elle ne sait plus pourquoi elle s’est imposé cette règle cette nuit-là, mais elle la tient.
    § Près de sept ans plus tard, la balise imprime enfin la réponse retour du relais 6.
-   [RADIO · Relais 6 · +6 ans 8 mois] Merci pour votre expertise et les relevés de Iakov, Thulé. Nous avons trouvé une fissure de quatre centimètres sous notre soudure, purgé à temps, et la Chaîne a suspendu toute directive primant sur les purges de sécurité. Vous nous avez sauvé la vie.
+   [RADIO · Relais 6 · +6 ans 8 mois] Merci pour votre expertise et les relevés de Iakov, Thulé. Nous avons trouvé une fissure de quatre centimètres sous notre soudure, purgé à temps, et la Ligne a suspendu toute directive primant sur les purges de sécurité. Vous nous avez sauvé la vie.
    [récap] Le rapport scellé à 22 h 02
            @message
    [récap] Pièces jointes · 3 / 3

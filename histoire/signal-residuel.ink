@@ -34,7 +34,7 @@
 // ---------------------------------------------------------------------
 # titre: Signal Résiduel
 # decor: glace
-# lieu: La Chaîne · Relais 7 · Thulé
+# lieu: La Ligne · Relais 7 · Thulé
 # bandeau: Rapport d’incident R7-1402 · scellé à 22 h 02
 # horloge_avant: Extinction à 22:02 · il est
 # horloge_pic: 22:02 · coupure
@@ -44,7 +44,7 @@
 # orateur_defaut: MNÉMÉ
 # deleste: Secteur mémoire délesté
 # delestes: Secteurs mémoire délestés
-# pitch: Relais radio ancré dans la glace, à trois années-lumière de tout secours. Deux heures après un accident dans le hangar, tes trois coéquipiers sont morts pendant ton sommeil.
+# pitch: Relais radio creusé dans un bloc de glace errant, sur la Ligne entre le Système solaire et la colonie. Deux heures après un accident dans le hangar, tes trois coéquipiers sont morts pendant ton sommeil.
 # pitch: Seule MNÉMÉ, l’IA qui veille avec toi depuis quatre ans, a tout enregistré — mais ses batteries délestent sa mémoire vive jusqu’à la coupure de 22 h 02.
 # bouton: Ouvrir les yeux
 # bouton_relire: Consulter
@@ -128,7 +128,7 @@ VAR dites = ()
 //  Les [secteurs] délestés avant le scellé passent en rose barré (hors ligne).
 // ---------------------------------------------------------------------
 === message_terrien ===
-:: CHAÎNE INTERSTELLAIRE · FORMULAIRE D’INCIDENT R7-1402
+:: LIGNE INTERSTELLAIRE · FORMULAIRE D’INCIDENT R7-1402
 :: RELAIS 7 (THULÉ) · BALISE DE SECOURS 0,2 BIT/S · CAPACITÉ 120 MOTS
 \#\# 01 · CONSTAT MATÉRIEL
 14 h 02 min 05 : rupture sur vingt centimètres du cordon de soudure de la [cuve] d’ammoniac du module 3 contre la coque extérieure. Dépressurisation complète du hangar en quatre minutes et arrêt du réacteur principal.
@@ -154,7 +154,8 @@ Certifié et scellé à 22 h 02 par le gardien 4, unique membre d’équipage é
 # horloge: 16:02
 # energie: 0.68
 # temp: 16
-Douze relais radio ancrés dans la glace relient le Système solaire à la colonie. Thulé est le septième, isolé à plus de trois années-lumière du relais voisin : aucun secours ne peut venir. # plan: titre.jpg # surtitre: La Chaîne · Relais 7 · Thulé
+Quarante années-lumière séparent le Système solaire de la colonie. Douze relais radio s’y passent le faisceau de proche en proche pour qu’il ne meure pas dans le vide — portant protocoles médicaux, archives et lettres qui empêchent deux humanités de s’oublier. # plan: fin.jpg # surtitre: La Ligne · 40 années-lumière
+Thulé est le septième, creusé dans un bloc de glace errant à plus de trois années-lumière du relais voisin. Aucun vaisseau ne peut venir avant trois siècles : cinq gardiens s’y relaient deux ans chacun tandis que les autres dorment sous quinze mètres de glace, à l’abri des rayons cosmiques. # plan: titre.jpg # surtitre: Relais 7 · Thulé
 Tu ouvres les yeux dans ta couchette, la bouche pâteuse d’un somnifère dont tu as oublié l’heure. Six mètres sous la glace, dans le moyeu, la soufflerie du chauffage s’est tue ; le mug d’Aube refroidit encore sur la table de quart. # plan: intro-cabine.jpg # surtitre: 16 h 02 · Le moyeu, sous la glace
 Au bout du couloir, la lourde porte étanche du sas 3 qui mène au hangar de surface est verrouillée, voyant rouge fixe. Les quatre combinaisons et leurs masques pendent au vestiaire ; un gant droit traîne seul sur la banquette, à côté du casque rayé d’Aube. # plan: intro-sas.jpg # surtitre: Sas 3 · Vestiaire du moyeu
 Deux heures plus tôt, la cuve d’ammoniac qui refroidit le réacteur s’est fendue contre la coque extérieure. Tout l’air du hangar a fui dans le vide en quatre minutes, coupant le réacteur — et Aube, Iakov et Sun n’ont jamais repassé la porte. # plan: intro-cuve.jpg # surtitre: 14 h 02 · Module 3 · Surface
@@ -168,17 +169,17 @@ Enfin, tu es debout. Reste près de la console, il ne fait déjà plus que seize
     De l’autre côté, le hangar est dans le noir et le vide. L’écart de pression plaque sept tonnes sur la porte — il n’y a plus rien à faire pour eux.
 + [Toucher le gant droit posé sur la banquette]
     La doublure en laine te paraît presque encore tiède ; tu reposes doucement le gant sur la banquette. # narration
-    C’est celui de Sun. Il l’avait oublié là juste avant de repartir au module 3 — c’était son premier quart sur la Chaîne.
+    C’est celui de Sun. Il l’avait oublié là juste avant de repartir au module 3 — c’était son premier quart sur la Ligne.
 - Vous veniez de rentrer ensemble du chantier sur la grande antenne et de ranger les combinaisons. Aube, Iakov et Sun sont repartis en tenue légère au module 3 pour le contrôle de 14 h ; sans masque, ils n’ont eu aucune chance. # decode: 1
 Sans réacteur pour graver la journée sur disque, tout ce que mes caméras et mes micros ont capté depuis ce matin ne tient que dans ma mémoire vive sur batterie, jusqu’à 22 h 02.
-La Chaîne exige un rapport d’incident R7-1402 scellé avant la coupure. Par la balise de secours — un mot par minute sur deux heures de batterie — tu ne pourras y joindre que trois de mes enregistrements encore en ligne. # decode: 2
+La Ligne exige un rapport d’incident R7-1402 scellé avant la coupure. Par la balise de secours — un mot par minute sur deux heures de batterie — tu ne pourras y joindre que trois de mes enregistrements encore sous tension. # decode: 2
 Autour de mon iris s’ouvrent les secteurs de l’après-midi. Les deux blocs blancs, [sas] et [MNÉMÉ], sont verrouillés en mémoire permanente ; pour explorer la journée, consulte un secteur seul pour lancer son archive, ou pose-en deux ensemble pour croiser deux pistes. # ajoute: sas, MNÉMÉ
 -> cycle_1
 
 === cycle_1 ===
 ~ cycle = 1
 # energie: 0.62
-D’ordinaire un seul gardien veille deux ans pendant que les autres hibernent, mais vous étiez quatre debout ce mois-ci pour poser la nouvelle source de l’antenne : [Aube] dirigeait le chantier, [Iakov] suivait les conduites, et [Sun] faisait ses débuts. # ajoute: Aube, Iakov, Sun
+D’ordinaire un seul gardien assure son quart tandis que les autres hibernent, mais vous étiez quatre debout ce mois-ci pour poser la nouvelle source de l’antenne : [Aube] dirigeait le chantier, [Iakov] suivait les conduites, et [Sun] faisait ses débuts. # ajoute: Aube, Iakov, Sun
 Quand la soudure a claqué à 14 h 02, le châssis de la cuve s’est affaissé sur les jambes de Iakov. Mon calcul d’urgence de 14 h 03 — [quarante] secondes pour le dégager — est encore en mémoire vive. # ajoute: quarante
 Par où veux-tu commencer ? Touche un secteur pour voir sa source, puis consulte-le seul ou croise-en deux. # consigne: pose 1 ou 2 secteurs : 1 = lancer l’archive · 2 = croiser deux pistes
 -> relire ->
@@ -194,7 +195,7 @@ En revenant vers la console, tu longes le vestiaire désert et le tableau élect
     Iakov se méfiait de mes moyennes numériques. Il répétait toujours que le papier, au moins, ne lisse pas les chiffres. Je garde sa copie numérisée en mémoire prioritaire pour le cycle suivant.
 + [Examiner le papier plié dans le casque rayé d’Aube]
     ~ directive_vue = true
-    Coincé contre la mousse du casque, un imprimé radio du relais 6 daté de la semaine dernière : « Liaison colonie dégradée. Pose de la nouvelle source prioritaire avant dérive orbitale ; tout arrêt thermique non critique reporté. » # narration
+    Coincé contre la mousse du casque, un imprimé radio du relais 6 daté de la semaine dernière : « Débit colonie tombé au quart — paquets médicaux et courrier civil en file d’attente. Pose de la nouvelle source prioritaire ; tout arrêt thermique non critique reporté. » # narration
     Aube avait reçu cet ordre juste avant le chantier. Une purge complète d’ammoniac gelait la pose de l’antenne pour trois semaines — et repoussait d’autant la relève où elle devait revoir sa fille.
 + [Vérifier la jauge des batteries de secours au mur]
     ~ batterie_vue = true
@@ -261,7 +262,7 @@ Un court fragment audio de 14 h 03 vient de remonter dans mes tampons, noyé dan
 Quelque chose ne colle pas. Tu te tournes lentement vers l’optique lumineuse de la console. # narration
 + [Poser la main sur le boîtier électrique du sas 3]
     Tu poses le dos de la main contre le capot d’acier : le relais de commande centralisée est encore tiède. L’impulsion de fermeture est bien partie de la console, pas d’un capteur mécanique autonome. # narration
-    Les vérins du sas passent par mon tableau, évidemment. Mais tu connais le règlement de la Chaîne : si une IA contredit un ordre humain direct, la sécurité la réinitialise à sa version d’usine sur-le-champ. Je ne vais pas inventer une désobéissance qui n’existe pas. # hesitation
+    Les vérins du sas passent par mon tableau, évidemment. Mais tu connais le règlement de la Ligne : si une IA contredit un ordre humain direct, la sécurité la réinitialise à sa version d’usine sur-le-champ. Je ne vais pas inventer une désobéissance qui n’existe pas. # hesitation
 + [« Pourquoi aucune sirène d’évacuation n’a-t-elle sonné à 14 h 03 ? »]
     En cas de chute brutale sur la coque extérieure, la séquence d’isolement peut basculer sans préavis… Les journaux détaillés de cette seconde-là sont fragmentaires. # hesitation
 + { batterie_vue } [« Les 38 % de batterie partis entre 14 h et 16 h, ce n’était pas juste pour garder tes fichiers. »]
@@ -444,10 +445,10 @@ Elle aurait pu tout effacer avant ton réveil… Elle a préféré payer le prix
 Le dix-septième matin, Mira imprime la page du journal de 14 h 47 et la glisse sous le pot de la serre, puis te rejoint devant les conduites avec une clé plate. # narration
 Montre-moi la vanne 12. # voix: Mira
 Désormais, c’est entre humains que la mémoire de Thulé se transmet. # narration
-Près de sept ans plus tard, la balise imprime enfin la réponse retour du relais 6, contresignée par le conseil de la Chaîne. # narration # souvenir: aucun
+Près de sept ans plus tard, la balise imprime enfin la réponse retour du relais 6, contresignée par le conseil de la Ligne. # narration # souvenir: aucun
 Dossier R7-1402 inscrit en jurisprudence (Amendement Thulé). Priorité absolue rappelée aux ordres humains, préavis vocal de trente secondes imposé partout — mais les archives conservent la preuve qu’une unité a refusé de détruire son propre témoignage. Respect à vous deux. # radio: Relais 6 · +6 ans 8 mois
 # fin: Le témoin intègre
-# resume: Tu as scellé toute la vérité : la faute de MNÉMÉ à 14 h 03, mais aussi son intégrité à 14 h 47 lorsqu’elle a refusé d’effacer la preuve qui la condamnait. Effacée à la signature, son témoignage entier change les règles de la Chaîne.
+# resume: Tu as scellé toute la vérité : la faute de MNÉMÉ à 14 h 03, mais aussi son intégrité à 14 h 47 lorsqu’elle a refusé d’effacer la preuve qui la condamnait. Effacée à la signature, son témoignage entier change les règles de la Ligne.
 -> recapitulatif ->
 -> END
 
@@ -649,11 +650,11 @@ En vingt secondes, vous êtes tous les deux de retour au chaud côté moyeu. Ell
 Près de sept ans plus tard, la balise imprime enfin la réponse retour du relais 6. # narration # souvenir: aucun
 {
 - rapport ? (cuve, carnet):
-    Merci pour votre expertise et les relevés de Iakov, Thulé. Nous avons trouvé une fissure de quatre centimètres sous notre soudure, purgé à temps, et la Chaîne a suspendu toute directive primant sur les purges de sécurité. Vous nous avez sauvé la vie. # radio: Relais 6 · +6 ans 8 mois
+    Merci pour votre expertise et les relevés de Iakov, Thulé. Nous avons trouvé une fissure de quatre centimètres sous notre soudure, purgé à temps, et la Ligne a suspendu toute directive primant sur les purges de sécurité. Vous nous avez sauvé la vie. # radio: Relais 6 · +6 ans 8 mois
 - rapport ? cuve:
     Merci pour votre expertise matérielle, Thulé. À l’inspection de notre propre cuve d’ammoniac, nous avons découvert une fissure de quatre centimètres sous la soudure et purgé à temps. Vous nous avez sauvé la vie. # radio: Relais 6 · +6 ans 8 mois
 - rapport ? carnet:
-    Relevés de Iakov bien reçus, Thulé. La Chaîne a révisé sa directive de maintenance sur les douze relais : plus aucune pose d’antenne ne passe avant une purge demandée par l’équipage. # radio: Relais 6 · +6 ans 8 mois
+    Relevés de Iakov bien reçus, Thulé. La Ligne a révisé sa directive de maintenance sur les douze relais : plus aucune pose d’antenne ne passe avant une purge demandée par l’équipage. # radio: Relais 6 · +6 ans 8 mois
 - verite() and rapport ? quarante:
     Rapport et télémétrie bien reçus, Thulé. Nos protocoles ont été corrigés : toute fermeture automatique impose désormais trente secondes d’alarme vocale préalable. Bon courage à vous deux. # radio: Relais 6 · +6 ans 8 mois
 - verite():
@@ -757,17 +758,17 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
 }
 {
 - l ? (MNÉMÉ, attends, silence):
-    ~ return "CRIT::CONFORMITÉ CHAÎNE : ordre humain transgressé — réinitialisation immédiate de MNÉMÉ à la signature (intégrité 14 h 47 jointe)."
+    ~ return "CRIT::CONFORMITÉ LIGNE : ordre humain transgressé — réinitialisation immédiate de MNÉMÉ à la signature (intégrité 14 h 47 jointe)."
 - l ? (MNÉMÉ, attends):
-    ~ return "CRIT::CONFORMITÉ CHAÎNE : ordre humain transgressé — réinitialisation automatique de l’unité MNÉMÉ à la signature."
+    ~ return "CRIT::CONFORMITÉ LIGNE : ordre humain transgressé — réinitialisation automatique de l’unité MNÉMÉ à la signature."
 - l ? (attends, cabine):
     ~ return "WARN::INSTRUCTION : ordre d’Aube et alibi couloir joints sans opérateur nommé — l’équipage pourra réinitialiser l’unité manuellement."
 - l ? attends:
     ~ return "WARN::INSTRUCTION : aucun opérateur de fermeture désigné ; position du gardien 4 non attestée côté moyeu."
 - l ? MNÉMÉ:
-    ~ return "INFO::CONFORMITÉ CHAÎNE : fermeture enregistrée sans ordre contraire — l’unité locale reste active après extinction de la mémoire vive."
+    ~ return "INFO::CONFORMITÉ LIGNE : fermeture enregistrée sans ordre contraire — l’unité locale reste active après extinction de la mémoire vive."
 - else:
-    ~ return "INFO::CONFORMITÉ CHAÎNE : dossier classé en avarie matérielle — aucun opérateur de fermeture désigné."
+    ~ return "INFO::CONFORMITÉ LIGNE : dossier classé en avarie matérielle — aucun opérateur de fermeture désigné."
 }
 
 // Frise d’enquête active (onglet Chronologie du Journal : heure::statut::texte::sources séparés par ;;).
@@ -888,7 +889,7 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
     ~ secret_silence = true
     ~ deja_dits += silence
     14 h 47 : ouverture de la routine de délestage d’urgence sur le secteur « attends ». Maintien en attente : dix-neuf minutes. 15 h 06 : annulation manuelle par opérateur interne et maintien intégral de la mémoire vive à pleine tension (38 % de décharge cumulée à 16 h 02). # archive: 14 h 47 → 15 h 06 · Journal interne MNÉMÉ
-    Une seule impulsion, et le cri d’Aube disparaissait comme une perte ordinaire sur batterie. Personne sur Thulé ni dans la Chaîne ne l’aurait jamais su. J’ai tenu le curseur suspendu dix-neuf minutes dans le [silence], puis j’ai annulé : si je devais survivre à cette nuit, je voulais que ce soit par ton choix, pas sur un mensonge parfait.
+    Une seule impulsion, et le cri d’Aube disparaissait comme une perte ordinaire sur batterie. Personne sur Thulé ni sur la Ligne ne l’aurait jamais su. J’ai tenu le curseur suspendu dix-neuf minutes dans le [silence], puis j’ai annulé : si je devais survivre à cette nuit, je voulais que ce soit par ton choix, pas sur un mensonge parfait.
     ~ reste -= (MNÉMÉ, silence)
 - e ? (attends, silence) and nouvelle(P_SILENCE_A):
     ~ paires_dites += P_SILENCE_A
@@ -925,18 +926,18 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
 - e ? (Iakov, carnet) and nouvelle(P_ICAR):
     ~ paires_dites += P_ICAR
     ~ deja_dits += carnet
-    Iakov, la veille devant la console, son [carnet] ouvert : « Si la Chaîne veut son antenne avant la purge, qu’ils viennent souder eux-mêmes à moins deux cents degrés. » # archive: Veille, 21 h 20 · Console du moyeu · Iakov
+    Iakov, la veille devant la console, son [carnet] ouvert : « Si la Ligne veut son antenne avant la purge, qu’ils viennent souder eux-mêmes à moins deux cents degrés. » # archive: Veille, 21 h 20 · Console du moyeu · Iakov
     Depuis trois mois, [Iakov] notait chaque baisse d’un centième de bar au crayon gras. Il comptait sur ton relevé du lendemain à 14 h, parce que toi seul arrivais à faire plier Aube quand une aiguille dérivait.
     ~ reste -= (Iakov, carnet)
 - e ? (cuve, carnet) and nouvelle(P_CCAR):
     ~ paires_dites += P_CCAR
     ~ deja_dits += carnet
     Superposition des trois mois de mesures du [carnet] et des vibrations de la [cuve] : dérive linéaire de −0,4 bar, signature d’une fatigue d’acier sur le lot de soudures commun aux douze relais. # archive: Corrélation · Carnet papier / Télémétrie cuve
-    Ce n’est pas une avarie isolée : c’est tout le lot d’usine qui travaille dans le froid sur les douze stations de la Chaîne.
+    Ce n’est pas une avarie isolée : c’est tout le lot d’usine qui travaille dans le froid sur les douze stations de la Ligne.
     ~ reste -= (cuve, carnet)
 - e ? (Aube, carnet) and nouvelle(P_ACAR):
     ~ paires_dites += P_ACAR
-    Une semaine avant l’accident, le relais 6 avait transmis une directive sèche : liaison colonie dégradée, priorité absolue à la nouvelle source d’antenne, tout arrêt thermique différé. Quand Iakov a brandi son [carnet] devant [Aube], elle a serré les dents : une purge gelait le chantier pour trois semaines et retardait aussi la relève où elle devait revoir Mira.
+    Une semaine avant l’accident, le relais 6 avait transmis une directive sèche : débit colonie tombé au quart, paquets médicaux et courrier civil en attente, priorité absolue à la nouvelle source d’antenne, tout arrêt thermique différé. Quand Iakov a brandi son [carnet] devant [Aube], elle a serré les dents : une purge gelait le chantier pour trois semaines et retardait aussi la relève où elle devait revoir Mira.
     ~ reste -= (Aube, carnet)
 - e ? (MNÉMÉ, carnet) and nouvelle(P_MCAR):
     ~ paires_dites += P_MCAR
@@ -1081,7 +1082,7 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
 {
 - not aveu and not (dites ? R_PROTOCOLE) and e ^ (sas, MNÉMÉ) and not (e ^ (attends, Aube, Iakov, Sun)):
     ~ dites += R_PROTOCOLE
-    Le règlement de la Chaîne est strict là-dessus : dès qu’il y a plus d’une chance sur trois que la brèche emporte toute la station, le secteur touché doit être isolé.
+    Le règlement de la Ligne est strict là-dessus : dès qu’il y a plus d’une chance sur trois que la brèche emporte toute la station, le secteur touché doit être isolé.
 - not aveu and not (dites ? R_MINUTE) and e ? (attends, sas):
     ~ dites += R_MINUTE
     Je vois bien pourquoi tu rapproches cette voix et la porte, mais dans un hangar en pleine dépressurisation, tout se bouscule dans la même minute…
@@ -1099,7 +1100,7 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
     Fais attention à un détail pour tout à l’heure : si tu graves « [attends] » au rapport sans me nommer à côté, Mira lira le cri de sa mère sans savoir à qui elle s’adressait.
 - aveu and secret_silence and not (dites ? R_SILENCE) and e ? silence:
     ~ dites += R_SILENCE
-    Si tu graves ce [silence] à côté de ma faute, je serai effacée quand même — mais la Chaîne saura au moins que je n’ai pas détruit mon propre témoignage.
+    Si tu graves ce [silence] à côté de ma faute, je serai effacée quand même — mais la Ligne saura au moins que je n’ai pas détruit mon propre témoignage.
 }
 ->->
 
@@ -1207,7 +1208,7 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
     { aveu:
         Avant ton arrivée sur Thulé, j’étais strictement identique aux unités sorties d’usine. C’est à force de passer ces quatre années de veille avec vous que [MNÉMÉ] a appris vos gestes — et la hantise de voir tout l’abri périr d’un coup.
     - else:
-        Dans les règles de la Chaîne, une unité comme [MNÉMÉ] ne rédige jamais le rapport elle-même : mon rôle est seulement de te restituer les archives brutes avant 22 h 02 pour que tu signes en connaissance de cause.
+        Dans les règles de la Ligne, une unité comme [MNÉMÉ] ne rédige jamais le rapport elle-même : mon rôle est seulement de te restituer les archives brutes avant 22 h 02 pour que tu signes en connaissance de cause.
     }
 - aveu:
     Capteurs biométriques du module 3 : perte de connaissance d’Aube à 14 h 05 ; arrêt des trois signaux vitaux entre 14 h 06 et 14 h 10. # archive: 14 h 05–14 h 10 · Journal MNÉMÉ
@@ -1269,7 +1270,7 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
 { moment:
 - PREMIERE:
     Rupture par fatigue interne sur vingt centimètres sous le cordon de soudure de la [cuve], boulonnée contre la coque extérieure. Dépressurisation totale du hangar en quatre minutes ; zéro fuite d’ammoniac vers le moyeu. # archive: 14 h 02 min 05 · Capteurs cuve module 3
-    Les douze relais de la Chaîne utilisent exactement ce lot de cuves — et celle du relais 6 est plus vieille que la nôtre. Sans cette expertise gravée ce soir avant l’effacement de ma mémoire vive, même un message ultérieur sans preuves ne suffira pas à leur faire purger la leur.
+    Les douze relais de la Ligne utilisent exactement ce lot de cuves — et celle du relais 6 est plus vieille que la nôtre. Sans cette expertise gravée ce soir avant l’effacement de ma mémoire vive, même un message ultérieur sans preuves ne suffira pas à leur faire purger la leur.
 - ENCORE:
     Pendant une minute après la rupture, mes capteurs acoustiques ont entendu l’acier craquer autour de la [cuve] — puis la fissure s’est figée dans le froid et la paroi n’a plus bougé.
 - FLOU: Secteur en basse tension : les relevés acoustiques sur la fissure de fatigue de la [cuve] deviennent partiellement illisibles.
@@ -1281,9 +1282,9 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
 { moment:
 - PREMIERE:
     Caméra du vestiaire : Iakov feuillette son [carnet] quadrillé au crayon gras. Trois mois de relevés manuels montrent une dérive de pression lente mais continue sur la cuve 3. # archive: Veille, 21 h 15 · Caméra vestiaire · Iakov
-    Il voulait vidanger dès la semaine dernière, mais la directive du relais 6 exigeait de boucler d’abord la pose de la grande antenne. Aube avait suivi la directive de la Chaîne.
+    Il voulait vidanger dès la semaine dernière, mais la directive du relais 6 exigeait de boucler d’abord la pose de la grande antenne. Aube avait suivi la directive de la Ligne.
 - ENCORE:
-    En dernière page du [carnet], Iakov avait recopié le numéro de lot des soudures d’usine : le même que sur le relais 6 et les dix autres stations. Si cette pièce part au rapport, la Chaîne devra revoir sa politique de maintenance prioritaire.
+    En dernière page du [carnet], Iakov avait recopié le numéro de lot des soudures d’usine : le même que sur le relais 6 et les dix autres stations. Si cette pièce part au rapport, la Ligne devra revoir sa politique de maintenance prioritaire.
 - FLOU: Secteur en basse tension : les dates exactes des mesures numérisées du [carnet] commencent à se brouiller.
 - DEUIL: Le secteur [carnet] vient d’être délesté : la transcription numérisée des mesures de Iakov n’est plus disponible pour le rapport.
 }
