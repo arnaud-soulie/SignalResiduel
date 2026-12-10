@@ -1,9 +1,19 @@
-// Le son : nappe évolutive, bourdonnement d'usine, bips, balise, tension du scellé, mort d'un secteur.
-// Tout est synthétisé (Web Audio), sans fichier audio externe.
+// Le son : musique de veille et d'épilogue, nappe évolutive de secours, bourdonnement d'usine,
+// bips, balise, tension du scellé et mort d'un secteur.
 import { $ } from '../utilitaires.js';
+import {
+  arreterMusique,
+  installerSuiviMusique,
+  jouerTheme,
+  musiqueActive,
+  reglerEnergieMusique,
+  reglerMuetMusique,
+  themeMusique,
+} from './musique.js';
 
 let AC, master, noiseG, nappeFiltre, nappeGain, usineGain, bandeFiltre, bandeGain;
 let muet = false;
+let sonDemarre = false;
 let modeUsineActif = false;
 let energieSonore = 1;
 let froidSonore = 0;
@@ -12,9 +22,37 @@ let craquementTimer = 0;
 let silenceTimer = 0;
 let tensionScelle = null;
 
-/** Démarre le son (à appeler sur un geste du joueur : les navigateurs l'exigent). */
+function majVolumeNappe(duree = 0.6) {
+  if (!AC || !nappeGain || !usineGain) return;
+  const t = AC.currentTime;
+  const avecMusique = musiqueActive();
+  nappeGain.gain.cancelScheduledValues(t);
+  usineGain.gain.cancelScheduledValues(t);
+  if (modeUsineActif) {
+    nappeGain.gain.setTargetAtTime(0.0001, t, 0.08);
+    const volUsine = avecMusique && themeMusique() === 'epilogue' ? 0.008 : 0.028;
+    usineGain.gain.setTargetAtTime(volUsine, t, duree);
+  } else {
+    usineGain.gain.setTargetAtTime(0.0001, t, 0.15);
+    nappeGain.gain.setTargetAtTime(avecMusique ? 0.0001 : 0.07, t, duree);
+  }
+}
+
+/** Démarre le son et la musique de veille (à appeler sur un geste du joueur : les navigateurs l'exigent). */
 export function demarrerSon() {
-  if (AC) return;
+  sonDemarre = true;
+  clearTimeout(silenceTimer);
+  silenceTimer = 0;
+  installerSuiviMusique(() => majVolumeNappe(0.9));
+  reglerMuetMusique(muet);
+  reglerEnergieMusique(energieSonore);
+  jouerTheme('veille', 2400);
+
+  if (AC) {
+    if (AC.state === 'suspended') AC.resume().catch(() => {});
+    majVolumeNappe(0.6);
+    return;
+  }
   try {
     AC = new (window.AudioContext || window.webkitAudioContext)();
     master = AC.createGain();
@@ -26,7 +64,7 @@ export function demarrerSon() {
     nappeFiltre.type = 'lowpass';
     nappeFiltre.frequency.value = 145 + 275 * energieSonore;
     nappeGain = AC.createGain();
-    nappeGain.gain.value = modeUsineActif ? 0.0001 : 0.07;
+    nappeGain.gain.value = modeUsineActif || musiqueActive() ? 0.0001 : 0.07;
     nappeFiltre.connect(nappeGain).connect(master);
     [41.2, 61.7, 82.4, 123.5].forEach((f, i) => {
       const o = AC.createOscillator();
@@ -94,9 +132,10 @@ export function demarrerSon() {
   }
 }
 
-/** Ajuste la chaleur de la nappe selon l'énergie du relais (0 à 1) : plus la batterie baisse, plus le son se refroidit. */
+/** Ajuste la chaleur de la nappe et la présence de la musique de veille selon l'énergie du relais (0 à 1). */
 export function reglerAmbianceSonore(energie) {
   energieSonore = Math.max(0, Math.min(1, +energie || 0));
+  reglerEnergieMusique(energieSonore);
   if (!AC || !nappeFiltre) return;
   const freq = 145 + 275 * energieSonore;
   nappeFiltre.frequency.setTargetAtTime(freq, AC.currentTime, 0.9);
@@ -162,10 +201,11 @@ export function arreterSouffleBande() {
   bandeGain.gain.setTargetAtTime(0.0001, t, 0.06);
 }
 
-/** Silence absolu bref à la coupure de 22 h 02 avant le retour de la veille ou du bourdonnement d'usine. */
+/** Silence absolu bref à la coupure de 22 h 02 avant le retour de la veille minimale ou du bourdonnement d'usine. */
 export function silenceCoupure(dureeMs = 1500) {
   clearTimeout(silenceTimer);
   silenceTimer = 0;
+  arreterMusique(80);
   if (!AC || !nappeGain || !usineGain) return;
   const t = AC.currentTime;
   nappeGain.gain.cancelScheduledValues(t);
@@ -175,30 +215,52 @@ export function silenceCoupure(dureeMs = 1500) {
   silenceTimer = setTimeout(() => {
     silenceTimer = 0;
     if (!AC) return;
-    const now = AC.currentTime;
-    if (modeUsineActif) usineGain.gain.setTargetAtTime(0.028, now, 0.16);
-    else nappeGain.gain.setTargetAtTime(0.07, now, 0.6);
+    majVolumeNappe(modeUsineActif ? 0.16 : 0.6);
   }, dureeMs);
 }
 
-/** Coupe net la nappe harmonique chaude et passe au bourdonnement clinique plat (version d'usine), ou revient à la normale. */
+/** Coupe net la veille chaude et passe au bourdonnement clinique plat (version d'usine), ou revient à la normale. */
 export function passerEnModeUsine(actif) {
   modeUsineActif = !!actif;
   clearTimeout(silenceTimer);
   silenceTimer = 0;
+  if (modeUsineActif) arreterMusique(90, 'veille');
   if (!AC || !nappeGain || !usineGain) return;
   const t = AC.currentTime;
   if (modeUsineActif) {
     nappeGain.gain.cancelScheduledValues(t);
     nappeGain.gain.setTargetAtTime(0.0001, t, 0.06);
     usineGain.gain.cancelScheduledValues(t);
-    usineGain.gain.setTargetAtTime(0.028, t + 0.08, 0.12);
+    const volUsine = musiqueActive() && themeMusique() === 'epilogue' ? 0.008 : 0.028;
+    usineGain.gain.setTargetAtTime(volUsine, t + 0.08, 0.12);
   } else {
-    usineGain.gain.cancelScheduledValues(t);
-    usineGain.gain.setTargetAtTime(0.0001, t, 0.15);
-    nappeGain.gain.cancelScheduledValues(t);
-    nappeGain.gain.setTargetAtTime(0.07, t, 0.35);
+    majVolumeNappe(0.35);
   }
+}
+
+/** Lance le thème piano + violoncelle au réveil de Mira et sur l'écran de fin. */
+export function lancerEpilogueSonore() {
+  if (!sonDemarre) return;
+  clearTimeout(silenceTimer);
+  silenceTimer = 0;
+  jouerTheme('epilogue', 3000);
+}
+
+/** Met le son de la partie en silence doux (ex. retour à l'écran titre). */
+export function arreterSonPartie() {
+  clearTimeout(silenceTimer);
+  silenceTimer = 0;
+  arreterBalise();
+  arreterSouffleBande();
+  arreterTensionScelle();
+  modeUsineActif = false;
+  arreterMusique(1200);
+  if (!AC || !nappeGain || !usineGain) return;
+  const t = AC.currentTime;
+  nappeGain.gain.cancelScheduledValues(t);
+  nappeGain.gain.setTargetAtTime(0.0001, t, 0.35);
+  usineGain.gain.cancelScheduledValues(t);
+  usineGain.gain.setTargetAtTime(0.0001, t, 0.25);
 }
 
 /** Lance le cliquetis lent et discret de la balise de secours (0,2 bit/s) pendant le scellé et l'émission. */
@@ -422,5 +484,6 @@ export function installerSon() {
     $('#mute').textContent = muet ? 'son : non' : 'son : oui';
     $('#mute').setAttribute('aria-pressed', muet);
     if (master) master.gain.value = muet ? 0 : 0.85;
+    reglerMuetMusique(muet);
   };
 }

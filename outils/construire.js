@@ -1,8 +1,8 @@
 // Fabrique jeu/index.html, la version jouable en double-cliquant : un seul fichier, sans serveur.
 // Il rassemble src/index.html, les styles de src/styles/, le code de src/ (en un seul script)
-// et une copie de histoire/signal-residuel.ink. Il recopie aussi la bibliothèque Ink dans jeu/lib/
-// et les décors (images de src/images/, hors sous-dossiers) dans jeu/images/. Les souvenirs, eux,
-// sont déjà dans le code (src/visuel/images-souvenirs.js).
+// et une copie de histoire/signal-residuel.ink. Il recopie aussi la bibliothèque Ink dans jeu/lib/,
+// les décors (images de src/images/, hors sous-dossiers) dans jeu/images/ et les musiques
+// (src/audio/) dans jeu/audio/. Les souvenirs, eux, sont déjà dans le code (src/visuel/images-souvenirs.js).
 //
 // Usage (depuis la racine du dépôt) :
 //   npm run construire                → écrit jeu/index.html
@@ -19,6 +19,8 @@ const LIB_SOURCE = path.join(RACINE, 'node_modules', 'inkjs', 'dist', 'ink-full.
 const LIB_JEU = path.join(RACINE, 'jeu', 'lib', 'ink-full.js');
 const IMAGES_SOURCE = path.join(SRC, 'images');
 const IMAGES_JEU = path.join(RACINE, 'jeu', 'images');
+const AUDIO_SOURCE = path.join(SRC, 'audio');
+const AUDIO_JEU = path.join(RACINE, 'jeu', 'audio');
 
 /** Les décors à recopier : [nom du fichier, chemin source]. */
 export function decors() {
@@ -26,6 +28,15 @@ export function decors() {
     .readdirSync(IMAGES_SOURCE, { withFileTypes: true })
     .filter((f) => f.isFile() && /\.(jpe?g|png|webp)$/i.test(f.name))
     .map((f) => [f.name, path.join(IMAGES_SOURCE, f.name)]);
+}
+
+/** Les pistes audio à recopier : [nom du fichier, chemin source]. */
+export function pistesAudio() {
+  if (!fs.existsSync(AUDIO_SOURCE)) return [];
+  return fs
+    .readdirSync(AUDIO_SOURCE, { withFileTypes: true })
+    .filter((f) => f.isFile() && /\.(mp3|ogg|wav|m4a)$/i.test(f.name))
+    .map((f) => [f.name, path.join(AUDIO_SOURCE, f.name)]);
 }
 
 /** Vrai si jeu/images/ contient exactement les décors de src/images/. */
@@ -45,10 +56,33 @@ export function decorsAJour() {
   );
 }
 
+/** Vrai si jeu/audio/ contient exactement les pistes de src/audio/. */
+export function audioAJour() {
+  const attendus = pistesAudio();
+  const presents = fs.existsSync(AUDIO_JEU) ? fs.readdirSync(AUDIO_JEU).sort() : [];
+  if (
+    presents.join('|') !==
+    attendus
+      .map(([n]) => n)
+      .sort()
+      .join('|')
+  )
+    return false;
+  return attendus.every(([n, f]) => Buffer.compare(fs.readFileSync(f), fs.readFileSync(path.join(AUDIO_JEU, n))) === 0);
+}
+
 function recopierDecors() {
   fs.rmSync(IMAGES_JEU, { recursive: true, force: true });
   fs.mkdirSync(IMAGES_JEU, { recursive: true });
   for (const [n, f] of decors()) fs.copyFileSync(f, path.join(IMAGES_JEU, n));
+}
+
+function recopierAudio() {
+  fs.rmSync(AUDIO_JEU, { recursive: true, force: true });
+  const pistes = pistesAudio();
+  if (!pistes.length) return;
+  fs.mkdirSync(AUDIO_JEU, { recursive: true });
+  for (const [n, f] of pistes) fs.copyFileSync(f, path.join(AUDIO_JEU, n));
 }
 
 const AVERTISSEMENT =
@@ -119,7 +153,7 @@ async function principal() {
   const libAJour = Buffer.compare(lire(LIB_SOURCE) ?? Buffer.alloc(0), lire(LIB_JEU) ?? Buffer.alloc(1)) === 0;
   if (verifier) {
     const pageAJour = lire(PAGE)?.toString('utf8') === page;
-    if (pageAJour && libAJour && decorsAJour()) console.log('OK : jeu/index.html est à jour.');
+    if (pageAJour && libAJour && decorsAJour() && audioAJour()) console.log('OK : jeu/index.html est à jour.');
     else {
       console.error('jeu/index.html n’est pas à jour : lancer « npm run construire » et enregistrer le résultat.');
       process.exit(1);
@@ -129,6 +163,7 @@ async function principal() {
   fs.writeFileSync(PAGE, page);
   if (!libAJour) fs.copyFileSync(LIB_SOURCE, LIB_JEU);
   if (!decorsAJour()) recopierDecors();
+  if (!audioAJour()) recopierAudio();
   console.log(`OK : jeu/index.html fabriqué (${Math.round(page.length / 1024)} Ko).`);
 }
 

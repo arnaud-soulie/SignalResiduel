@@ -4767,6 +4767,354 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
     afficherArchivesTitre();
   }
 
+  // src/son/musique.js
+  var PISTES = {
+    veille: "audio/veille.mp3",
+    epilogue: "audio/epilogue.mp3"
+  };
+  var FONDU_BOUCLE_S = 5.5;
+  var PAUSE_EPILOGUE_MS = 4500;
+  var VOLUME_VEILLE_MIN = 0.11;
+  var VOLUME_VEILLE_MAX = 0.22;
+  var VOLUME_EPILOGUE = 0.28;
+  var volumeReglable = null;
+  var initialise = false;
+  var themeActif = null;
+  var muet = false;
+  var energie = 1;
+  var enPauseVisibilite = false;
+  var repriseEnAttente = false;
+  var lectureAudible = false;
+  var surEtatLecture = null;
+  var voixVeille = [];
+  var indexVeille = 0;
+  var voixEpilogue = null;
+  var timerTick = 0;
+  var timerRepriseEpilogue = 0;
+  var borner = (x, min, max) => Math.max(min, Math.min(max, x));
+  function detecterVolumeReglable() {
+    if (volumeReglable !== null) return volumeReglable;
+    if (typeof Audio === "undefined") {
+      volumeReglable = false;
+      return false;
+    }
+    try {
+      const essai = new Audio();
+      essai.volume = 0.5;
+      volumeReglable = Math.abs(essai.volume - 0.5) < 0.05;
+    } catch {
+      volumeReglable = false;
+    }
+    return volumeReglable;
+  }
+  function volumeCibleTheme(theme) {
+    if (theme === "epilogue") return VOLUME_EPILOGUE;
+    return VOLUME_VEILLE_MIN + (VOLUME_VEILLE_MAX - VOLUME_VEILLE_MIN) * energie;
+  }
+  function creerVoix(theme) {
+    const el = new Audio(PISTES[theme]);
+    el.preload = "auto";
+    el.muted = muet;
+    const v = {
+      el,
+      theme,
+      gain: 0,
+      depart: 0,
+      cible: 0,
+      t0: 0,
+      duree: 0,
+      enLecture: false,
+      croise: false,
+      arreterALaFin: false,
+      indisponible: false
+    };
+    el.addEventListener("error", () => {
+      v.indisponible = true;
+      v.enLecture = false;
+      majEtatAudible();
+    });
+    el.addEventListener("ended", () => {
+      v.enLecture = false;
+      v.gain = 0;
+      v.cible = 0;
+      v.arreterALaFin = false;
+      if (theme === "epilogue" && themeActif === "epilogue" && !enPauseVisibilite) {
+        clearTimeout(timerRepriseEpilogue);
+        timerRepriseEpilogue = setTimeout(() => {
+          timerRepriseEpilogue = 0;
+          if (themeActif !== "epilogue" || enPauseVisibilite) return;
+          v.el.currentTime = 0;
+          fixerFondu(v, 0, 1, 3500);
+          lancerLecture(v);
+        }, PAUSE_EPILOGUE_MS);
+      } else if (theme === "veille" && themeActif === "veille" && !enPauseVisibilite && !v.croise && !v.arreterALaFin) {
+        v.el.currentTime = 0;
+        v.croise = false;
+        fixerFondu(v, 0, 1, 2e3);
+        lancerLecture(v);
+      }
+      majEtatAudible();
+    });
+    return v;
+  }
+  function toutesLesVoix() {
+    return voixEpilogue ? [...voixVeille, voixEpilogue] : [];
+  }
+  function assurerInitialisation() {
+    if (initialise || typeof Audio === "undefined") return initialise;
+    detecterVolumeReglable();
+    voixVeille = [creerVoix("veille"), creerVoix("veille")];
+    voixEpilogue = creerVoix("epilogue");
+    initialise = true;
+    if (typeof document !== "undefined") {
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          enPauseVisibilite = true;
+          clearTimeout(timerRepriseEpilogue);
+          timerRepriseEpilogue = 0;
+          for (const v of toutesLesVoix()) {
+            if (!v.el.paused) v.el.pause();
+          }
+        } else if (enPauseVisibilite) {
+          enPauseVisibilite = false;
+          reprendreThemeActif();
+        }
+      });
+    }
+    if (typeof window !== "undefined") {
+      const debloquer = () => {
+        if (!repriseEnAttente || !themeActif || enPauseVisibilite) return;
+        repriseEnAttente = false;
+        reprendreThemeActif();
+      };
+      window.addEventListener("pointerdown", debloquer, { passive: true });
+      window.addEventListener("keydown", debloquer, { passive: true });
+    }
+    return true;
+  }
+  function voixActiveCourante() {
+    if (themeActif === "veille") return voixVeille[indexVeille] || null;
+    if (themeActif === "epilogue") return voixEpilogue;
+    return null;
+  }
+  function reprendreThemeActif() {
+    const v = voixActiveCourante();
+    if (!v || v.indisponible) return;
+    if (v.el.paused) {
+      v.arreterALaFin = false;
+      if (v.cible < 1) fixerFondu(v, v.gain, 1, 1200);
+      lancerLecture(v);
+    }
+  }
+  function appliquerVolume(v) {
+    v.el.muted = muet;
+    if (volumeReglable) {
+      v.el.volume = borner(v.gain * volumeCibleTheme(v.theme), 0, 1);
+    }
+  }
+  function fixerFondu(v, depart, cible, dureeMs) {
+    if (!volumeReglable || dureeMs <= 0) {
+      v.gain = cible;
+      v.depart = cible;
+      v.cible = cible;
+      v.duree = 0;
+      v.t0 = performance.now();
+      appliquerVolume(v);
+      return;
+    }
+    v.gain = depart;
+    v.depart = depart;
+    v.cible = cible;
+    v.duree = dureeMs;
+    v.t0 = performance.now();
+    appliquerVolume(v);
+    assurerTick();
+  }
+  function arreterVoixNet(v) {
+    v.el.pause();
+    try {
+      v.el.currentTime = 0;
+    } catch {
+    }
+    v.enLecture = false;
+    v.croise = false;
+    v.arreterALaFin = false;
+    v.gain = 0;
+    v.depart = 0;
+    v.cible = 0;
+    v.duree = 0;
+  }
+  function majEtatAudible() {
+    const act = voixActiveCourante();
+    const audible = Boolean(
+      act && !act.indisponible && !repriseEnAttente || toutesLesVoix().some((v) => v.enLecture && !v.el.paused && !v.arreterALaFin)
+    );
+    if (audible !== lectureAudible) {
+      lectureAudible = audible;
+      if (surEtatLecture) surEtatLecture(lectureAudible);
+    }
+  }
+  function lancerLecture(v) {
+    if (!v || v.indisponible) return;
+    appliquerVolume(v);
+    let promesse;
+    try {
+      promesse = v.el.play();
+    } catch {
+      repriseEnAttente = true;
+      majEtatAudible();
+      return;
+    }
+    if (promesse && typeof promesse.then === "function") {
+      promesse.then(() => {
+        if (v.arreterALaFin || themeActif !== v.theme) {
+          if (v.arreterALaFin && v.gain <= 1e-3) arreterVoixNet(v);
+          return;
+        }
+        v.enLecture = true;
+        repriseEnAttente = false;
+        assurerTick();
+        majEtatAudible();
+      }).catch((err) => {
+        v.enLecture = false;
+        if (err && err.name === "NotAllowedError") repriseEnAttente = true;
+        else if (err && err.name === "NotSupportedError") v.indisponible = true;
+        majEtatAudible();
+      });
+    } else {
+      v.enLecture = true;
+      assurerTick();
+      majEtatAudible();
+    }
+  }
+  function estActive(v) {
+    return v.enLecture || !v.el.paused || v.duree > 0;
+  }
+  function assurerTick() {
+    if (timerTick) return;
+    timerTick = setInterval(tick, 50);
+  }
+  function tick() {
+    const maintenant = performance.now();
+    let encoreActif = false;
+    for (const v of toutesLesVoix()) {
+      if (v.duree > 0) {
+        const p = borner((maintenant - v.t0) / v.duree, 0, 1);
+        v.gain = v.depart + (v.cible - v.depart) * p;
+        if (p >= 1) v.duree = 0;
+      }
+      appliquerVolume(v);
+      if (v.arreterALaFin && v.gain <= 2e-3) {
+        arreterVoixNet(v);
+      }
+      if (estActive(v)) encoreActif = true;
+    }
+    if (themeActif === "veille" && volumeReglable && !enPauseVisibilite) {
+      const act = voixVeille[indexVeille];
+      if (act && act.enLecture && !act.croise && !act.arreterALaFin && Number.isFinite(act.el.duration) && act.el.duration > FONDU_BOUCLE_S + 4) {
+        const restant = act.el.duration - act.el.currentTime;
+        if (restant <= FONDU_BOUCLE_S) {
+          act.croise = true;
+          const dureeCroise = Math.max(800, Math.round((restant - 0.35) * 1e3));
+          act.arreterALaFin = true;
+          fixerFondu(act, act.gain, 0, dureeCroise);
+          indexVeille = 1 - indexVeille;
+          const suiv = voixVeille[indexVeille];
+          arreterVoixNet(suiv);
+          suiv.el.loop = false;
+          fixerFondu(suiv, 0, 1, dureeCroise);
+          lancerLecture(suiv);
+          encoreActif = true;
+        }
+      }
+    }
+    majEtatAudible();
+    if (!encoreActif) {
+      clearInterval(timerTick);
+      timerTick = 0;
+    }
+  }
+  function installerSuiviMusique(rappel) {
+    surEtatLecture = rappel;
+  }
+  function jouerTheme(theme, fonduMs = 2400) {
+    if (theme !== "veille" && theme !== "epilogue") return;
+    if (!assurerInitialisation()) return;
+    clearTimeout(timerRepriseEpilogue);
+    timerRepriseEpilogue = 0;
+    if (theme === themeActif) {
+      const act = voixActiveCourante();
+      if (act && !act.indisponible) {
+        act.arreterALaFin = false;
+        if (act.enLecture && !act.el.paused) {
+          fixerFondu(act, act.gain, 1, Math.min(fonduMs, 1e3));
+          return;
+        }
+        fixerFondu(act, 0, 1, fonduMs);
+        lancerLecture(act);
+      }
+      return;
+    }
+    const fonduSortie = Math.min(1200, Math.max(400, Math.round(fonduMs * 0.6)));
+    for (const v of toutesLesVoix()) {
+      if (v.theme !== theme && (v.enLecture || !v.el.paused)) {
+        if (volumeReglable) {
+          v.arreterALaFin = true;
+          fixerFondu(v, v.gain, 0, fonduSortie);
+        } else {
+          arreterVoixNet(v);
+        }
+      }
+    }
+    themeActif = theme;
+    if (theme === "veille") {
+      const v = voixVeille[indexVeille];
+      const autre = voixVeille[1 - indexVeille];
+      arreterVoixNet(autre);
+      arreterVoixNet(v);
+      v.el.loop = !volumeReglable;
+      fixerFondu(v, 0, 1, fonduMs);
+      lancerLecture(v);
+    } else {
+      arreterVoixNet(voixEpilogue);
+      voixEpilogue.el.loop = false;
+      fixerFondu(voixEpilogue, 0, 1, fonduMs);
+      lancerLecture(voixEpilogue);
+    }
+    majEtatAudible();
+  }
+  function arreterMusique(fonduMs = 800, seulementTheme = null) {
+    if (!initialise) return;
+    if (seulementTheme && themeActif !== seulementTheme) return;
+    clearTimeout(timerRepriseEpilogue);
+    timerRepriseEpilogue = 0;
+    themeActif = null;
+    repriseEnAttente = false;
+    for (const v of toutesLesVoix()) {
+      if (v.enLecture || !v.el.paused || v.gain > 0) {
+        if (volumeReglable && fonduMs > 0) {
+          v.arreterALaFin = true;
+          fixerFondu(v, v.gain, 0, fonduMs);
+        } else {
+          arreterVoixNet(v);
+        }
+      }
+    }
+    majEtatAudible();
+  }
+  function reglerEnergieMusique(valeur) {
+    energie = borner(+valeur || 0, 0, 1);
+    if (!initialise) return;
+    for (const v of voixVeille) appliquerVolume(v);
+  }
+  function reglerMuetMusique(estMuet) {
+    muet = !!estMuet;
+    if (!initialise) return;
+    for (const v of toutesLesVoix()) appliquerVolume(v);
+  }
+  var musiqueActive = () => lectureAudible;
+  var themeMusique = () => themeActif;
+
   // src/son/son.js
   var AC;
   var master;
@@ -4776,7 +5124,8 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
   var usineGain;
   var bandeFiltre;
   var bandeGain;
-  var muet = false;
+  var muet2 = false;
+  var sonDemarre = false;
   var modeUsineActif = false;
   var energieSonore = 1;
   var froidSonore = 0;
@@ -4784,18 +5133,45 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
   var craquementTimer = 0;
   var silenceTimer = 0;
   var tensionScelle = null;
+  function majVolumeNappe(duree = 0.6) {
+    if (!AC || !nappeGain || !usineGain) return;
+    const t = AC.currentTime;
+    const avecMusique = musiqueActive();
+    nappeGain.gain.cancelScheduledValues(t);
+    usineGain.gain.cancelScheduledValues(t);
+    if (modeUsineActif) {
+      nappeGain.gain.setTargetAtTime(1e-4, t, 0.08);
+      const volUsine = avecMusique && themeMusique() === "epilogue" ? 8e-3 : 0.028;
+      usineGain.gain.setTargetAtTime(volUsine, t, duree);
+    } else {
+      usineGain.gain.setTargetAtTime(1e-4, t, 0.15);
+      nappeGain.gain.setTargetAtTime(avecMusique ? 1e-4 : 0.07, t, duree);
+    }
+  }
   function demarrerSon() {
-    if (AC) return;
+    sonDemarre = true;
+    clearTimeout(silenceTimer);
+    silenceTimer = 0;
+    installerSuiviMusique(() => majVolumeNappe(0.9));
+    reglerMuetMusique(muet2);
+    reglerEnergieMusique(energieSonore);
+    jouerTheme("veille", 2400);
+    if (AC) {
+      if (AC.state === "suspended") AC.resume().catch(() => {
+      });
+      majVolumeNappe(0.6);
+      return;
+    }
     try {
       AC = new (window.AudioContext || window.webkitAudioContext)();
       master = AC.createGain();
-      master.gain.value = muet ? 0 : 0.85;
+      master.gain.value = muet2 ? 0 : 0.85;
       master.connect(AC.destination);
       nappeFiltre = AC.createBiquadFilter();
       nappeFiltre.type = "lowpass";
       nappeFiltre.frequency.value = 145 + 275 * energieSonore;
       nappeGain = AC.createGain();
-      nappeGain.gain.value = modeUsineActif ? 1e-4 : 0.07;
+      nappeGain.gain.value = modeUsineActif || musiqueActive() ? 1e-4 : 0.07;
       nappeFiltre.connect(nappeGain).connect(master);
       [41.2, 61.7, 82.4, 123.5].forEach((f, i) => {
         const o = AC.createOscillator();
@@ -4856,8 +5232,9 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
       AC = null;
     }
   }
-  function reglerAmbianceSonore(energie) {
-    energieSonore = Math.max(0, Math.min(1, +energie || 0));
+  function reglerAmbianceSonore(energie2) {
+    energieSonore = Math.max(0, Math.min(1, +energie2 || 0));
+    reglerEnergieMusique(energieSonore);
     if (!AC || !nappeFiltre) return;
     const freq = 145 + 275 * energieSonore;
     nappeFiltre.frequency.setTargetAtTime(freq, AC.currentTime, 0.9);
@@ -4872,7 +5249,7 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
     if (AC && !craquementTimer) programmerCraquement();
   }
   function craquementThermique() {
-    if (!AC || muet || froidSonore <= 0.2) return;
+    if (!AC || muet2 || froidSonore <= 0.2) return;
     const t = AC.currentTime;
     const f0 = 62 + Math.random() * 34;
     const o = AC.createOscillator();
@@ -4918,6 +5295,7 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
   function silenceCoupure(dureeMs = 1500) {
     clearTimeout(silenceTimer);
     silenceTimer = 0;
+    arreterMusique(80);
     if (!AC || !nappeGain || !usineGain) return;
     const t = AC.currentTime;
     nappeGain.gain.cancelScheduledValues(t);
@@ -4927,28 +5305,46 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
     silenceTimer = setTimeout(() => {
       silenceTimer = 0;
       if (!AC) return;
-      const now = AC.currentTime;
-      if (modeUsineActif) usineGain.gain.setTargetAtTime(0.028, now, 0.16);
-      else nappeGain.gain.setTargetAtTime(0.07, now, 0.6);
+      majVolumeNappe(modeUsineActif ? 0.16 : 0.6);
     }, dureeMs);
   }
   function passerEnModeUsine(actif) {
     modeUsineActif = !!actif;
     clearTimeout(silenceTimer);
     silenceTimer = 0;
+    if (modeUsineActif) arreterMusique(90, "veille");
     if (!AC || !nappeGain || !usineGain) return;
     const t = AC.currentTime;
     if (modeUsineActif) {
       nappeGain.gain.cancelScheduledValues(t);
       nappeGain.gain.setTargetAtTime(1e-4, t, 0.06);
       usineGain.gain.cancelScheduledValues(t);
-      usineGain.gain.setTargetAtTime(0.028, t + 0.08, 0.12);
+      const volUsine = musiqueActive() && themeMusique() === "epilogue" ? 8e-3 : 0.028;
+      usineGain.gain.setTargetAtTime(volUsine, t + 0.08, 0.12);
     } else {
-      usineGain.gain.cancelScheduledValues(t);
-      usineGain.gain.setTargetAtTime(1e-4, t, 0.15);
-      nappeGain.gain.cancelScheduledValues(t);
-      nappeGain.gain.setTargetAtTime(0.07, t, 0.35);
+      majVolumeNappe(0.35);
     }
+  }
+  function lancerEpilogueSonore() {
+    if (!sonDemarre) return;
+    clearTimeout(silenceTimer);
+    silenceTimer = 0;
+    jouerTheme("epilogue", 3e3);
+  }
+  function arreterSonPartie() {
+    clearTimeout(silenceTimer);
+    silenceTimer = 0;
+    arreterBalise();
+    arreterSouffleBande();
+    arreterTensionScelle();
+    modeUsineActif = false;
+    arreterMusique(1200);
+    if (!AC || !nappeGain || !usineGain) return;
+    const t = AC.currentTime;
+    nappeGain.gain.cancelScheduledValues(t);
+    nappeGain.gain.setTargetAtTime(1e-4, t, 0.35);
+    usineGain.gain.cancelScheduledValues(t);
+    usineGain.gain.setTargetAtTime(1e-4, t, 0.25);
   }
   function demarrerBalise() {
     if (baliseTimer) return;
@@ -5131,10 +5527,11 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
   }
   function installerSon() {
     $("#mute").onclick = () => {
-      muet = !muet;
-      $("#mute").textContent = muet ? "son : non" : "son : oui";
-      $("#mute").setAttribute("aria-pressed", muet);
-      if (master) master.gain.value = muet ? 0 : 0.85;
+      muet2 = !muet2;
+      $("#mute").textContent = muet2 ? "son : non" : "son : oui";
+      $("#mute").setAttribute("aria-pressed", muet2);
+      if (master) master.gain.value = muet2 ? 0 : 0.85;
+      reglerMuetMusique(muet2);
     };
   }
 
@@ -5931,8 +6328,8 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
     timerVacille = setTimeout(() => iris.classList.remove("vacille-cit"), 680);
   }
   var arcsAllumes = -1;
-  function dessinerAnneau(energie) {
-    const n = Math.max(0, Math.min(10, Math.round(energie * 10)));
+  function dessinerAnneau(energie2) {
+    const n = Math.max(0, Math.min(10, Math.round(energie2 * 10)));
     if (n === arcsAllumes) return;
     arcsAllumes = n;
     const pt = (a, rad) => `${(50 + Math.cos(a) * rad).toFixed(2)} ${(50 + Math.sin(a) * rad).toFixed(2)}`;
@@ -7404,7 +7801,10 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
             ambiance.energie = Math.max(0, Math.min(1, +v));
             dessinerAnneau(ambiance.energie);
             reglerAmbianceSonore(ambiance.energie);
-            if (ambiance.energie >= 0.7) arreterBalise();
+            if (ambiance.energie >= 0.7) {
+              arreterBalise();
+              if (etat.calme) lancerEpilogueSonore();
+            }
           } else if (k === "consigne") etat.consigne = v;
           else if (k === "fin") fin = v;
           else if (k === "resume") resume = v;
@@ -7577,6 +7977,7 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
       effacerSauvegardeEnCours();
     }
     if (surFin) surFin();
+    lancerEpilogueSonore();
     afficherFin(fin, resume, recap, messageAvecTrous());
     function poserSouvenir(nom) {
       const propre = String(nom || "").trim();
@@ -7744,6 +8145,7 @@ Près de sept ans plus tard, la balise imprime enfin la réponse retour du relai
   $("#again").onclick = () => lancerPartie(null);
   $("#rejouer-scelle-fin").onclick = rejouerDepuisScelle;
   $("#back").onclick = () => {
+    arreterSonPartie();
     $("#end").hidden = true;
     $("#start").hidden = false;
     rafraichirReprise();

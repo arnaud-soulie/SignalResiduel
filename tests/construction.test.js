@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { RACINE } from '../outils/ink-node.js';
-import { decorsAJour, fabriquerPage } from '../outils/construire.js';
+import { audioAJour, decorsAJour, fabriquerPage } from '../outils/construire.js';
 
 test('jeu/index.html est à jour (sinon : npm run construire)', async () => {
   const attendu = await fabriquerPage();
@@ -22,4 +22,10 @@ test('la page fabriquée est autonome : pas d’import de module, histoire inté
 
 test('les décors de src/images/ sont recopiés dans jeu/images/ (sinon : npm run construire)', () => {
   assert.ok(decorsAJour(), 'jeu/images/ n’est pas à jour : lancer « npm run construire »');
+});
+
+test('les pistes de src/audio/ sont recopiées dans jeu/audio/ (sinon : npm run construire)', () => {
+  assert.ok(audioAJour(), 'jeu/audio/ n’est pas à jour : lancer « npm run construire »');
+  assert.ok(fs.existsSync(path.join(RACINE, 'jeu', 'audio', 'veille.mp3')), 'jeu/audio/veille.mp3 absent');
+  assert.ok(fs.existsSync(path.join(RACINE, 'jeu', 'audio', 'epilogue.mp3')), 'jeu/audio/epilogue.mp3 absent');
 });

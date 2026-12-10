@@ -20,6 +20,10 @@ const TYPES = {
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.svg': 'image/svg+xml',
+  '.mp3': 'audio/mpeg',
+  '.ogg': 'audio/ogg',
+  '.wav': 'audio/wav',
+  '.m4a': 'audio/mp4',
 };
 
 http
@@ -35,8 +39,30 @@ http
       res.writeHead(404);
       return res.end('Introuvable');
     }
+    const type = TYPES[path.extname(fichier)] || 'application/octet-stream';
+    const taille = fs.statSync(fichier).size;
+    const plage = req.headers.range;
+    if (plage) {
+      const m = /^bytes=(\d*)-(\d*)$/.exec(plage);
+      if (m) {
+        const debut = m[1] ? parseInt(m[1], 10) : 0;
+        const fin = m[2] ? Math.min(parseInt(m[2], 10), taille - 1) : taille - 1;
+        if (debut <= fin && debut < taille) {
+          res.writeHead(206, {
+            'Content-Type': type,
+            'Content-Range': `bytes ${debut}-${fin}/${taille}`,
+            'Accept-Ranges': 'bytes',
+            'Content-Length': fin - debut + 1,
+            'Cache-Control': 'no-store',
+          });
+          return fs.createReadStream(fichier, { start: debut, end: fin }).pipe(res);
+        }
+      }
+    }
     res.writeHead(200, {
-      'Content-Type': TYPES[path.extname(fichier)] || 'application/octet-stream',
+      'Content-Type': type,
+      'Accept-Ranges': 'bytes',
+      'Content-Length': taille,
       'Cache-Control': 'no-store',
     });
     fs.createReadStream(fichier).pipe(res);

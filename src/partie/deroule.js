@@ -59,6 +59,7 @@ import {
   arreterBalise,
   demarrerBalise,
   grondement,
+  lancerEpilogueSonore,
   passerEnModeUsine,
   reglerAmbianceSonore,
   silenceCoupure,
@@ -201,7 +202,10 @@ export async function jouer(reprise = null, surFin = null) {
           ambiance.energie = Math.max(0, Math.min(1, +v));
           dessinerAnneau(ambiance.energie);
           reglerAmbianceSonore(ambiance.energie);
-          if (ambiance.energie >= 0.7) arreterBalise();
+          if (ambiance.energie >= 0.7) {
+            arreterBalise();
+            if (etat.calme) lancerEpilogueSonore();
+          }
         } else if (k === 'consigne') etat.consigne = v;
         else if (k === 'fin') fin = v;
         else if (k === 'resume') resume = v;
@@ -391,6 +395,7 @@ export async function jouer(reprise = null, surFin = null) {
     effacerSauvegardeEnCours();
   }
   if (surFin) surFin();
+  lancerEpilogueSonore();
   afficherFin(fin, resume, recap, messageAvecTrous());
 
   /** Tag # souvenir : affiche nettement une image dans l'iris, ou la retire (« aucun »). */

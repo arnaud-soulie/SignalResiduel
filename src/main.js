@@ -19,7 +19,7 @@ import {
   signatureHistoire,
 } from './interface/sauvegarde.js';
 import { jouer, reinitialiser } from './partie/deroule.js';
-import { demarrerSon, installerSon } from './son/son.js';
+import { arreterSonPartie, demarrerSon, installerSon } from './son/son.js';
 import { installerVisuel } from './visuel/effets.js';
 
 /** Servie par un serveur (npm run dev), la page lit directement ce fichier ; sinon, la copie intégrée à la page. */
@@ -144,6 +144,7 @@ $('#reprendre').onclick = () => {
 $('#again').onclick = () => lancerPartie(null);
 $('#rejouer-scelle-fin').onclick = rejouerDepuisScelle;
 $('#back').onclick = () => {
+  arreterSonPartie();
   $('#end').hidden = true;
   $('#start').hidden = false;
   rafraichirReprise();
