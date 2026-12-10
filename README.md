@@ -1,8 +1,8 @@
 # Signal Résiduel
 
-Jeu narratif de SF intimiste, pour mobile et PC, en français. Histoire actuelle : **« Le témoin »**, environ 10 minutes.
+Jeu narratif de SF intimiste, pour mobile et PC, en français. Histoire actuelle : **« Le témoin »**, environ 15 à 20 minutes.
 
-Thulé, un relais radio ancré dans un bloc de glace, à trois années-lumière de tout. Il y a deux heures, une cuve a cédé et trois personnes sont mortes. MNÉMÉ, l’IA du relais, a tout vu, mais ses souvenirs de l’après-midi s’éteignent à 22 h 02. À chaque cycle, le joueur lui donne un à trois mots pour qu’elle les rappelle ; les mots qu’il ne demande pas pâlissent puis s’éteignent. Au dernier cycle, il scelle le rapport d’accident avec trois mots au plus, et ce que le rapport dira décide de la fin.
+Thulé, un relais radio ancré dans un bloc de glace, à trois années-lumière de tout. Il y a deux heures, une cuve a cédé et trois personnes sont mortes. MNÉMÉ, l’IA du relais, a tout vu, mais ses souvenirs de l’après-midi s’éteignent à 22 h 02. À chacun des cinq cycles d’enquête, le joueur consulte un ou deux secteurs mémoire autour de son iris (en s’aidant au besoin du condensateur ou du triage) ; les secteurs non consultés pâlissent puis se délèstent. Au sixième cycle, il scelle le rapport d’incident avec trois pièces jointes au plus, et ce que le rapport établit décide de la fin.
 
 ## Jouer
 
@@ -18,8 +18,8 @@ Tout le texte est dans `histoire/signal-residuel.ink`. Le guide `docs/03-guide-e
 | --- | --- |
 | `histoire/signal-residuel.ink` | **Toute l’histoire** : répliques, mots, rapport, légendes, fins. Le seul fichier à modifier pour le texte. |
 | `histoire/bible.md` | La bible de « Le témoin » : faits, chronologie, personnages, chiffres. |
-| `histoire/choix.md` | Les choix de l’histoire, et pourquoi elle a remplacé la précédente. |
-| `histoire/transcriptions/` | Une partie complète pour chacune des quatre fins, en texte. |
+| `histoire/choix.md` | Archive de genèse de la v3 de l’histoire (« Le témoin ») : pourquoi elle a remplacé la v2 et comment elle a été construite. |
+| `histoire/transcriptions/` | Une partie complète pour chacune des cinq fins, en texte. |
 | `histoire/atelier/` | La méthode d’écriture : brief, critiques, arbitrages. |
 | `histoire/calculs/` | Les calculs physiques qui justifient les chiffres de l’histoire. |
 | `jeu/index.html` | **Le jeu, prêt à jouer**. Il est fabriqué automatiquement à partir de `src/` et de l’histoire : on ne le modifie pas à la main. À côté : `jeu/images/` (les décors), `jeu/audio/` (les musiques) et `jeu/lib/` (le moteur d’histoire). |

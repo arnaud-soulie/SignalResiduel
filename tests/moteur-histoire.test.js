@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { chargerHistoire } from '../src/moteur/histoire.js';
+import { signatureHistoire } from '../src/interface/sauvegarde.js';
 import { ink } from '../outils/ink-node.js';
 
 const BASE_INK = `
@@ -62,4 +63,13 @@ Ligne simple.
   assert.equal(h2.habillage.deleste, 'Bloc purgé');
   assert.equal(h2.habillage.delestes, 'Blocs purgés');
   assert.deepEqual(h2.message, [{ type: 'ligne', morceaux: ['Ligne simple.'] }]);
+});
+
+test('signatureHistoire varie dès que le contenu Ink change (même titre et même lexique)', () => {
+  const mk = (ligne) =>
+    BASE_INK +
+    `=== debut ===\n${ligne}\n-> END\n=== function moteur_cles() ===\n~ return "sas, cuve"\n=== function moteur_souvenirs() ===\n~ return "Lise"\n=== message_terrien ===\nTest.\n-> END\n`;
+  const hA = chargerHistoire(ink, mk('Version A.'), 'a');
+  const hB = chargerHistoire(ink, mk('Version B.'), 'b');
+  assert.notEqual(signatureHistoire(hA), signatureHistoire(hB));
 });

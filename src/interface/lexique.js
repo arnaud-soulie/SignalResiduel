@@ -4,9 +4,10 @@
 import { $, attendre, echapper } from '../utilitaires.js';
 import { etat, ambiance } from '../etat.js';
 import { enComposition, evaluer, signalerFaibles } from '../moteur/histoire.js';
+import { analyserAlerte } from '../moteur/texte.js';
 import { reglerTemperature } from './ecrans.js';
 import { rafraichirEnquete } from './journal.js';
-import { corrompre, lettresDuMot, mettreAJourDossierRapport } from './message.js';
+import { activerRefRapport, corrompre, lettresDuMot, mettreAJourDossierRapport } from './message.js';
 import { dessinerAnneau, impulsionMot, placerMots, tracerLiens } from './orbite.js';
 import { indice } from './parole.js';
 import { ecranLarge, fermerRapport, rapportOuvert, signalerRapport } from './rapport.js';
@@ -15,6 +16,7 @@ import {
   arreterTensionScelle,
   bip,
   demarrerTensionScelle,
+  reglerAmbianceSonore,
   sonInterference,
   sonLien,
   sonMort,
@@ -34,6 +36,7 @@ let minuterieTriage = 0;
 let dernierePaire = '';
 let triageArme = '';
 let alerteCourante = null;
+let surMutationEtat = null;
 
 // État du maintien pour sceller (cycle 6)
 const DUREE_SCELLE = 1550;
@@ -55,9 +58,12 @@ function annulerArmementTriage() {
   minuterieTriage = 0;
 }
 
-/** Détermine la paire (source à couper, cible à sauver) pour le triage actif lorsque 2 secteurs sont sélectionnés. */
+/**
+ * Détermine la paire (source viable >= 2 pts à couper, cible affaiblie à sauver) pour le triage actif.
+ * Un seul triage actif par cycle ; un secteur déjà condamné (1 pt) ne peut pas servir de source.
+ */
 function paireTriage(sel) {
-  if (!etat.memoire || sel.length !== 2) return null;
+  if (!etat.memoire || !etat.memoire.triageDisponible() || sel.length !== 2) return null;
   const { permanents, vieRelu } = etat.histoire;
   const [a, b] = sel;
   if (!a.alive || !b.alive || !a.in || !b.in) return null;
@@ -65,22 +71,21 @@ function paireTriage(sel) {
   const aFaible = a.v < vieRelu;
   const bFaible = b.v < vieRelu;
   if (!aFaible && !bFaible) return null;
+  // Un secteur déjà à 1 pt ne peut pas être sacrifié gratuitement : la source doit avoir >= 2 pts.
+  if (a.v < 2 && b.v < 2) return null;
+  if (a.v < 2) return { source: b, cible: a };
+  if (b.v < 2) return { source: a, cible: b };
   if (aFaible && !bFaible) return { source: b, cible: a };
   if (bFaible && !aFaible) return { source: a, cible: b };
-  // Si les deux sont affaiblis : le premier posé est sauvé en coupant le second.
+  // Si les deux sont à 2 pts : le premier posé est sauvé en coupant le second.
   return { source: b, cible: a };
 }
 
-/** Lit l'avis réglementaire en direct du rapport pour les pièces sélectionnées au cycle 6. */
+/** Lit et assainit l'avis réglementaire en direct du rapport pour les pièces sélectionnées au cycle 6. */
 function lireAlerteRapport(story, sel) {
   if (!story || !sel.length) return null;
-  const brut = String(
-    evaluer(story, 'alerte_rapport', [sel[0]?.w || '', sel[1]?.w || '', sel[2]?.w || ''], '') || '',
-  ).trim();
-  if (!brut) return null;
-  const i = brut.indexOf('::');
-  if (i < 0) return { niveau: 'INFO', texte: brut };
-  return { niveau: brut.slice(0, i).trim().toUpperCase(), texte: brut.slice(i + 2).trim() };
+  const brut = evaluer(story, 'alerte_rapport', [sel[0]?.w || '', sel[1]?.w || '', sel[2]?.w || ''], '');
+  return analyserAlerte(brut);
 }
 
 function validerEnvoi() {
@@ -141,7 +146,8 @@ function demarrerMaintien() {
   maintienRaf = requestAnimationFrame(pas);
 }
 
-export function installerLexique() {
+export function installerLexique(surMutation = null) {
+  surMutationEtat = surMutation;
   const btnSend = $('#send');
   btnSend.addEventListener('click', () => {
     const comp = !!(etat.story && enComposition(etat.story));
@@ -184,14 +190,17 @@ export function installerLexique() {
       peindreTout();
       montrerRelus([cible]);
       sonSurcharge();
-      ambiance.energie = Math.max(0.15, ambiance.energie - 0.1);
+      etat.decalageEnergie -= 0.06;
+      ambiance.energie = Math.max(0.12, Math.min(1, etat.energieBase + etat.decalageEnergie));
       dessinerAnneau(ambiance.energie);
+      reglerAmbianceSonore(ambiance.energie);
       ambiance.eclat = 0.85;
       reglerTemperature(undefined, -2);
       if (story) {
         signalerFaibles(story, etat.memoire);
         evaluer(story, 'moteur_surcharge', [cible.w]);
       }
+      if (surMutationEtat) surMutationEtat(false);
       $('#prov').innerHTML = `<b>Condensateur déchargé</b> · « ${echapper(cible.w)} » stabilisé (−2 °C)`;
       clearTimeout(minuterieProvenance);
       minuterieProvenance = setTimeout(() => ($('#prov').innerHTML = ''), 6000);
@@ -236,6 +245,7 @@ export function installerLexique() {
         evaluer(story, 'moteur_triage', [res.source.w, res.cible.w]);
         signalerFaibles(story, etat.memoire);
       }
+      if (surMutationEtat) surMutationEtat(false);
       rafraichirEnquete();
       $('#prov').innerHTML =
         `<b>Triage effectué</b> · « ${echapper(res.source.w)} » délesté → « ${echapper(res.cible.w)} » maintenu sous tension`;
@@ -358,6 +368,7 @@ export function restaurerNuage() {
     b.onfocus = () => montrerProvenance(o);
     puces.set(o.w, b);
     peindre(o);
+    activerRefRapport(o.w);
     $('#cloud').appendChild(b);
   }
   placerMots();
@@ -398,6 +409,7 @@ export function ajouterMot(w) {
   b.onfocus = () => montrerProvenance(o);
   puces.set(o.w, b);
   peindre(o);
+  activerRefRapport(o.w);
   $('#cloud').appendChild(b);
   placerMots();
   setTimeout(() => b.classList.remove('new'), 1200);
@@ -487,8 +499,11 @@ export function afficherTampon() {
         return t ? `<p>${echapper(t)}</p>` : '';
       })
       .join('');
+    const niveauCls = ['crit', 'warn', 'info'].includes(alerteCourante?.niveau?.toLowerCase())
+      ? alerteCourante.niveau.toLowerCase()
+      : 'info';
     const bandeauAlerte = alerteCourante
-      ? `<p class="alerte-regle alerte-${alerteCourante.niveau.toLowerCase()}">${echapper(alerteCourante.texte)}</p>`
+      ? `<p class="alerte-regle alerte-${niveauCls}">${echapper(alerteCourante.texte)}</p>`
       : '';
     $('#ajout').innerHTML = bandeauAlerte + phrases;
     mettreAJourDossierRapport(sel, false, alerteCourante);
@@ -550,18 +565,25 @@ export function afficherTampon() {
   if (btnTriage) {
     const { permanents, vieRelu } = etat.histoire;
     const nonPerm = etat.memoire ? etat.memoire.nuage.filter((o) => o.alive && !permanents.has(o.w)) : [];
+    const dispo = etat.memoire ? etat.memoire.triageDisponible() : false;
     const visible = !composition && nonPerm.length >= 2 && nonPerm.some((o) => o.v < vieRelu);
     btnTriage.hidden = !visible;
     if (visible) {
-      const paire = etat.phase === 'compose' ? paireTriage(sel) : null;
+      const paire = etat.phase === 'compose' && dispo ? paireTriage(sel) : null;
       const cle = paire ? `${paire.source.w}|${paire.cible.w}` : '';
       const arme = !!paire && triageArme === cle;
       btnTriage.disabled = !paire;
       btnTriage.classList.toggle('arme', arme);
-      btnTriage.textContent = arme ? `Couper ${paire.source.w} → ${paire.cible.w}` : '⊘ Triage';
-      btnTriage.title = paire
-        ? `Délester « ${paire.source.w} » pour maintenir « ${paire.cible.w} » sous tension`
-        : 'Pose 2 secteurs non permanents (dont au moins 1 affaibli) pour transférer la tension';
+      btnTriage.textContent = !dispo
+        ? '⊘ Triage (fait)'
+        : arme
+          ? `Couper ${paire.source.w} → ${paire.cible.w}`
+          : '⊘ Triage';
+      btnTriage.title = !dispo
+        ? 'Un seul triage actif est possible par cycle'
+        : paire
+          ? `Délester « ${paire.source.w} » pour maintenir « ${paire.cible.w} » sous tension`
+          : 'Pose 1 secteur viable (2–3 pts) à couper et 1 secteur affaibli à stabiliser (1 fois par cycle)';
     }
   }
 

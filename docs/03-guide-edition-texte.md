@@ -20,7 +20,7 @@ Le joueur se réveille sur Thulé deux heures après l'accident. MNÉMÉ, l'IA d
    - Un secteur seul : la console rejoue l'archive correspondante (micro, caméra, journal), puis MNÉMÉ l'éclaire.
    - Deux secteurs qui vont ensemble (par exemple « Iakov » et « cuve ») : l'écran signale le lien et elle raconte ce qui les relie. Si la paire n'a pas de texte prévu, elle joue chaque secteur séparément.
    - Ensuite, elle réagit parfois en une ligne à ce que le joueur semble chercher.
-   - Le bouton du condensateur (`⚡`) permet de stabiliser un secteur affaibli sans utiliser la consultation (1 impulsion au départ, +1 si on coupe la lampe de la serre au cycle 2).
+   - Le bouton du condensateur (`⚡`) permet de stabiliser un secteur affaibli sans utiliser la consultation (1 impulsion au départ, +1 si on coupe la lampe de la serre au cycle 2, au prix de −2 °C), et le triage actif (`⊘ Triage`, une fois par cycle) permet de sacrifier un secteur encore viable (2–3 points) pour en sauver un autre.
 3. **Les secteurs qu'on ne consulte pas sont délestés** par le gestionnaire de batterie : ils passent en alerte rose puis disparaissent à la fin du cycle. Au début du cycle suivant, MNÉMÉ constate quelles archives sont hors ligne. « sas » et « MNÉMÉ » sont verrouillés en permanence.
 4. **Au sixième cycle** (21 h 12), le bouton devient « Sceller ». Le joueur choisit jusqu'à trois mots : chacun ajoute une phrase au rapport. Ces mots décident de la fin.
 5. **La fin** raconte les jours qui suivent, puis un écran récapitule le rapport, les pièces jointes et les souvenirs perdus.
@@ -67,7 +67,7 @@ Le fichier est découpé en parties numérotées, avec un titre en commentaire. 
 | Ce que dit MNÉMÉ à chaque cycle | partie 3 | `=== cycle_1 ===` à `=== cycle_6 ===` |
 | L'aveu de MNÉMÉ | partie 3 | `=== aveu_texte ===` |
 | Ce qui mène à chaque fin | partie 4 | `=== finale ===` |
-| Le texte des fins | partie 4 | `=== fin_temoin_integre ===`, `=== fin_verite ===`, `=== fin_protocole ===`, `=== fin_dernier_mot ===`, `=== fin_cuve ===`, et les morceaux communs `coupure`, `annonce`, `echo_basilic`, `echo_carnet_vestiaire`, `modificateurs`, `coda` |
+| Le texte des fins | partie 4 | `=== fin_temoin_integre ===`, `=== fin_verite ===`, `=== fin_protocole ===`, `=== fin_dernier_mot ===`, `=== fin_cuve ===`, et les morceaux communs `coupure`, `annonce`, `echo_trous_rapport`, `echo_basilic`, `echo_carnet_vestiaire`, `modificateurs`, `coda` |
 | L'écran final | partie 4 | `=== recapitulatif ===` |
 | La phrase qu'un mot ajoute au rapport | partie 4 | `=== function phrase(m) ===` |
 | La légende affichée quand on touche un mot | partie 4 | `=== function provenance(nom) ===` |
@@ -105,7 +105,6 @@ Le fichier est découpé en parties numérotées, avec un titre en commentaire. 
 | `{ vivants ? Mira: … }` | « Si le mot Mira n'est pas éteint, afficher … ». `morts ? Mira` veut dire l'inverse. |
 | `{ aveu: … - else: … }` | « Si MNÉMÉ a déjà avoué, ceci, sinon cela. » |
 | `{ rapport ? cabine: … }` | « Si le joueur a scellé le mot cabine, afficher … ». |
-| `{dater(H1403):14 h 03. }` | Écrit « 14 h 03. » seulement si MNÉMÉ n'a pas déjà donné cette heure dans la même réponse. Ça évite qu'elle répète l'heure à chaque phrase. |
 | `-> cycle_2` | « Passer à la partie cycle_2. » |
 | `-> deuils ->`, `-> relire ->` | « Faire ce morceau, puis revenir ici. » Par exemple, `-> relire ->` est le moment où le joueur choisit ses mots. |
 | `~ …` | Une ligne de calcul : elle met à jour l'état de l'histoire et ne s'affiche pas. |
@@ -138,7 +137,7 @@ Certaines répliques changent selon que MNÉMÉ a déjà avoué ou non : elles s
 
 Dans `=== reponse ===`, chaque paire commence par une ligne comme `- e ? (Iakov, cuve) and nouvelle(P_IC):`, ce qui veut dire « si le joueur a envoyé Iakov et cuve, et que cette paire n'a pas encore été racontée ». Le texte de la réponse suit. Les lignes `~ …` qui l'entourent ne s'affichent pas : laisse-les en place.
 
-Les paires sont essayées dans l'ordre du fichier : quand le joueur envoie trois mots, la première paire qui correspond gagne, puis le troisième mot est raconté seul.
+Les paires sont essayées dans l'ordre du fichier : si deux secteurs consultés ensemble forment une paire écrite pas encore entendue, celle-ci est jouée ; sinon chaque secteur est raconté seul.
 
 Pour **ajouter une paire**, il faut lui donner un nom dans `LIST Paires`, ajouter sa réponse dans `=== reponse ===` et l'ajouter aussi dans `=== function a_un_lien(nom_a, nom_b) ===` pour que le jeu détecte le lien quand le joueur pose les deux mots. Le plus simple est de copier une paire existante et de changer les deux mots et le nom (par exemple `P_IC`) aux endroits correspondants.
 
@@ -163,7 +162,7 @@ Tout en haut du fichier, chaque ligne `# nom: texte` règle un texte fixe de l'�
 | `# lieu:` | En haut à gauche pendant la partie. |
 | `# bandeau:` | Le titre du rapport, dans le volet qui s'ouvre avec le bouton « Rapport ». |
 | `# horloge_avant:`, `# horloge_pic:`, `# horloge_calme:` | L'horloge : le texte devant l'heure, le texte à 22 h 02, le texte après. |
-| `# horloge_debut:`, `# horloge_fin:` | Les deux heures aux bouts de la barre du temps, en haut de l'écran (par exemple 14:02 et 22:02). |
+| `# horloge_debut:`, `# horloge_fin:` | Les deux heures aux bouts de la barre du temps, en haut de l'écran (par exemple 16:02 et 22:02). |
 | `# pitch:`, `# regle:` | Les paragraphes de l'écran d'accueil (on peut en mettre plusieurs). |
 | `# bouton:` | Le bouton qui lance la partie. |
 | `# bouton_relire:`, `# bouton_sceller:` | Le bouton d'envoi des mots, aux cycles 1 à 5 puis au cycle 6. |
@@ -221,4 +220,4 @@ Le détail technique de ce que le jeu attend du fichier (fonctions, variables, t
 - En haut du fichier : `titre`, `lieu`, `bandeau`, `horloge_avant`, `horloge_pic`, `horloge_calme`, `horloge_debut`, `horloge_fin`, `orateur_defaut`, `deleste`, `delestes`, `pitch`, `regle`, `bouton`, `bouton_relire`, `bouton_sceller`, `tampon`, `tampon_sceller`, `piste_fin` (`Titre :: indice`, un par fin), `mention`, `mention_fin`, `decor` (sans effet aujourd'hui).
 - Sur une ligne : `plan: fichier.jpg` (tableau d'ouverture plein écran), `cadre: mot` (image-souvenir centrale sur un plan), `surtitre: …` (repère en haut d'un plan), `narration`, `archive: source` (extrait direct d'enregistrement), `memoire: repère` (flash humain), `voix: Nom` (parole directe d'un personnage humain), `usine` (copie d'usine froide avec coupure sonore), `radio: source` / `terre` (transmission balise en cyan), `hesitation` (bref recul optique), `temp: N` (température en °C), `souvenir: mot` (ou `aucun`, image affichée dans l’iris), `ajoute: a, b`, `relu: a, b` (remet ces secteurs à 3 points), `gain_surcharge: N` (ajoute des impulsions au condensateur), `decode: N`, `horloge: HH:MM` (ou `pic`, `calme`), `energie: 0..1` (l'anneau autour de l'iris, la lumière et la chaleur de la nappe sonore), `tempete: 0..1.4` (un grondement), `consigne: …`, `faisceau_rapport` (faisceau d’émission portant les pièces scellées), `faisceau: a, b` (un faisceau de transmission par tag), `fin: …`, `resume: …`, `recap_titre: …` et `recap: …` (blocs de l'écran final ; `@message` y est remplacé par le rapport).
 
-**Ce que le moteur lit ou écrit dans l'Ink** : `vie_initiale`, `vie_relu`, `taille_tampon`, `taille_rapport`, `surcharges_initiales`, `permanents`, `composition` ; il écrit `vivants`, `morts`, `morts_recents`, `envoyes`, `faibles` via les fonctions `moteur_*` (et appelle `moteur_surcharge(nom)` lors d'une décharge du condensateur), et lit `phrase_rapport(nom)`, `provenance(nom)`, `a_un_lien(a, b)` ainsi que le nœud structuré `message_terrien` (`::`, `##`, lignes de contenu). Les choix nommés exactement « tampon » et « corrosion » lui sont réservés ; tout autre choix Ink s'affiche en bouton.
+**Ce que le moteur lit ou écrit dans l'Ink** : `vie_initiale`, `vie_relu`, `taille_tampon`, `taille_rapport`, `surcharges_initiales`, `permanents`, `composition` ; il écrit `vivants`, `morts`, `morts_recents`, `envoyes`, `faibles` via les fonctions `moteur_*` (et appelle `moteur_surcharge(nom)` lors d'une décharge du condensateur et `moteur_triage(source, cible)` lors d'un triage actif), et lit `phrase_rapport(nom)`, `provenance(nom)`, `a_un_lien(a, b)`, `lien_masque(a, b)`, `alerte_rapport(a, b, c)`, `etat_enquete()`, `moteur_paires_dites()`, `moteur_nb_paires()` ainsi que le nœud structuré `message_terrien` (`::`, `##`, lignes de contenu). Les choix nommés exactement « tampon » et « corrosion » lui sont réservés ; tout autre choix Ink s'affiche en bouton.

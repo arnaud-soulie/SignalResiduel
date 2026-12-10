@@ -73,7 +73,7 @@ export function reglerHorloge(t) {
  * Température du moyeu dans la barre d'état (#temp, tag # temp: N et décharges du condensateur).
  * base = nombre en °C (ou null pour masquer), decalageDelta = variation (ex. -2 au condensateur).
  */
-export function reglerTemperature(base = undefined, decalageDelta = 0) {
+export function reglerTemperature(base = undefined, decalageDelta = 0, silencieux = false) {
   const el = $('#temp');
   if (!el) return;
   if (base === null) {
@@ -104,7 +104,7 @@ export function reglerTemperature(base = undefined, decalageDelta = 0) {
   el.setAttribute('aria-label', `Température du moyeu : ${t} degrés`);
   el.classList.toggle('froid', t <= 10 && t > 6);
   el.classList.toggle('glacial', t <= 6);
-  if (decalageDelta < 0) {
+  if (decalageDelta < 0 && !silencieux) {
     el.classList.remove('chute');
     void el.offsetWidth;
     el.classList.add('chute');

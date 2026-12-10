@@ -1,6 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { creerLexique, decouperListe, extraireHoraires, lireTags, normaliser, segmenter } from '../src/moteur/texte.js';
+import {
+  analyserAlerte,
+  creerLexique,
+  decouperListe,
+  empreinte,
+  extraireHoraires,
+  lireTags,
+  normaliser,
+  segmenter,
+} from '../src/moteur/texte.js';
 
 test('normaliser unifie les accents et retire les espaces', () => {
   assert.equal(normaliser('  été '), 'été');
@@ -55,4 +64,22 @@ test('extraireHoraires : repères horaires français, secondes en chiffres ou le
     { label: '16 h 02', ordre: 16 * 3600 + 2 * 60 },
     { label: '22 h 02', ordre: 22 * 3600 + 2 * 60 },
   ]);
+});
+
+test('analyserAlerte : restreint strictement le niveau à CRIT/WARN/INFO (anti-XSS)', () => {
+  assert.deepEqual(analyserAlerte('CRIT::ordre transgressé'), { niveau: 'CRIT', texte: 'ordre transgressé' });
+  assert.deepEqual(analyserAlerte('warn::attention'), { niveau: 'WARN', texte: 'attention' });
+  assert.deepEqual(analyserAlerte('Message simple'), { niveau: 'INFO', texte: 'Message simple' });
+  assert.deepEqual(analyserAlerte('x"><img src=x onerror=alert(1)>::piège'), {
+    niveau: 'INFO',
+    texte: 'piège',
+  });
+  assert.equal(analyserAlerte(''), null);
+  assert.equal(analyserAlerte('CRIT::   '), null);
+});
+
+test('empreinte : déterministe et sensible aux modifications du contenu', () => {
+  assert.equal(empreinte('abc'), empreinte('abc'));
+  assert.notEqual(empreinte('abc'), empreinte('abd'));
+  assert.match(empreinte('signal-residuel'), /^[0-9a-f]{16}$/);
 });

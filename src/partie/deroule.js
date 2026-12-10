@@ -92,6 +92,10 @@ export function reinitialiser() {
   etat.picMaintenant = false;
   etat.calme = false;
   etat.consigne = '';
+  etat.energieBase = 1;
+  etat.decalageEnergie = 0;
+  etat.derniersRelus = [];
+  etat.piecesScellees = [];
   etat.horlogeActuelle = '';
   etat.derniereLigne = null;
   ambiance.energie = 1;
@@ -122,6 +126,47 @@ export function reinitialiser() {
   reglerHorloge('');
 }
 
+/** Enregistre l'état courant de la partie (appelé aux étapes clés ainsi qu'après un condensateur ou un triage). */
+export function sauvegarderPartieEnCours(pourScelle = false) {
+  if (!etat.story || !etat.histoire || !etat.memoire) return;
+  const story = etat.story;
+  const comp = enComposition(story);
+  let cycleCourant = 0;
+  try {
+    cycleCourant = Number(story.variablesState.$('cycle')) || 0;
+  } catch {
+    cycleCourant = 0;
+  }
+  const instantane = {
+    sig: signatureHistoire(etat.histoire),
+    heure: etat.horlogeActuelle || etat.histoire.habillage.horlogeDebut || '',
+    cycle: cycleCourant,
+    composition: comp,
+    storyJson: story.state.ToJson(),
+    memoire: etat.memoire.exporter(),
+    journal: exporterJournal(),
+    decodes: exporterMessage(),
+    derniersRelus: etat.derniersRelus.slice(),
+    piecesScellees: etat.piecesScellees.slice(),
+    ui: {
+      horloge: etat.horlogeActuelle,
+      tempBase: etat.tempBase,
+      decalageTemp: etat.decalageTemp,
+      energieBase: etat.energieBase,
+      decalageEnergie: etat.decalageEnergie,
+      energie: ambiance.energie,
+      soi: ambiance.soi,
+      consigne: etat.consigne,
+      picMaintenant: etat.picMaintenant,
+      calme: etat.calme,
+      souvenir: ambiance.souvenir?.w || null,
+      derniereLigne: etat.derniereLigne,
+    },
+  };
+  sauvegarderEnCours(instantane);
+  if (pourScelle) sauvegarderScelle(instantane);
+}
+
 /** Joue une partie (depuis le début, ou depuis un instantané sauvegardé). */
 export async function jouer(reprise = null, surFin = null) {
   reinitialiser();
@@ -129,8 +174,6 @@ export async function jouer(reprise = null, surFin = null) {
   const lexique = etat.histoire.lexique;
   let fin = '';
   let resume = '';
-  let derniersRelus = [];
-  let piecesScellees = [];
   const recap = [];
 
   if (reprise && reprise.storyJson) {
@@ -140,19 +183,27 @@ export async function jouer(reprise = null, surFin = null) {
       restaurerNuage();
       importerMessage(reprise.decodes);
       importerJournal(reprise.journal);
+      etat.derniersRelus = Array.isArray(reprise.derniersRelus) ? reprise.derniersRelus.map(String) : [];
+      etat.piecesScellees = Array.isArray(reprise.piecesScellees) ? reprise.piecesScellees.map(String) : [];
       const ui = reprise.ui || {};
       etat.horlogeActuelle = ui.horloge || '';
       etat.picMaintenant = !!ui.picMaintenant;
       etat.calme = !!ui.calme;
       etat.consigne = ui.consigne || '';
-      ambiance.energie = Number.isFinite(+ui.energie) ? +ui.energie : 0.6;
+      etat.energieBase = Number.isFinite(+ui.energieBase)
+        ? +ui.energieBase
+        : Number.isFinite(+ui.energie)
+          ? +ui.energie
+          : 0.6;
+      etat.decalageEnergie = Number.isFinite(+ui.decalageEnergie) ? +ui.decalageEnergie : 0;
+      ambiance.energie = Math.max(0, Math.min(1, etat.energieBase + etat.decalageEnergie));
       ambiance.soi = Number.isFinite(+ui.soi) ? +ui.soi : 1;
       dessinerAnneau(ambiance.energie);
       reglerAmbianceSonore(ambiance.energie);
       reglerHorloge(etat.horlogeActuelle);
       if (ui.tempBase !== null && ui.tempBase !== undefined) {
-        reglerTemperature(ui.tempBase, 0);
-        if (ui.decalageTemp) reglerTemperature(undefined, ui.decalageTemp);
+        reglerTemperature(ui.tempBase, 0, true);
+        if (ui.decalageTemp) reglerTemperature(undefined, ui.decalageTemp, true);
       }
       if (ui.souvenir) {
         const o = etat.memoire.mot(ui.souvenir);
@@ -199,10 +250,12 @@ export async function jouer(reprise = null, surFin = null) {
           ambiance.eclat = 1;
           grondement(ambiance.tempete);
         } else if (k === 'energie') {
-          ambiance.energie = Math.max(0, Math.min(1, +v));
+          etat.energieBase = Math.max(0, Math.min(1, +v));
+          if (etat.energieBase >= 0.7) etat.decalageEnergie = 0;
+          ambiance.energie = Math.max(0.12, Math.min(1, etat.energieBase + etat.decalageEnergie));
           dessinerAnneau(ambiance.energie);
           reglerAmbianceSonore(ambiance.energie);
-          if (ambiance.energie >= 0.7) {
+          if (etat.energieBase >= 0.7) {
             arreterBalise();
             if (etat.calme) lancerEpilogueSonore();
           }
@@ -275,7 +328,7 @@ export async function jouer(reprise = null, surFin = null) {
           ]);
         } else if (k === 'faisceau_rapport') {
           ambiance.souvenir = null;
-          await faisceaux([piecesScellees.length ? piecesScellees : ['R7-1402']]);
+          await faisceaux([etat.piecesScellees.length ? etat.piecesScellees : ['R7-1402']]);
         }
       }
       rafraichirEnquete();
@@ -294,47 +347,18 @@ export async function jouer(reprise = null, surFin = null) {
     const choixCorrosion = choix.find((c) => c.text === 'corrosion');
 
     if (choixTampon) {
-      // Sauvegarde automatique déterministe au début de chaque consultation (et marque-page du scellé au cycle 6).
+      // Sauvegarde automatique au début de chaque consultation (et marque-page du scellé au cycle 6).
       const comp = enComposition(story);
-      let cycleCourant = 0;
-      try {
-        cycleCourant = Number(story.variablesState.$('cycle')) || 0;
-      } catch {
-        cycleCourant = 0;
-      }
-      const instantane = {
-        sig: signatureHistoire(etat.histoire),
-        heure: etat.horlogeActuelle || etat.histoire.habillage.horlogeDebut || '',
-        cycle: cycleCourant,
-        composition: comp,
-        storyJson: story.state.ToJson(),
-        memoire: etat.memoire.exporter(),
-        journal: exporterJournal(),
-        decodes: exporterMessage(),
-        ui: {
-          horloge: etat.horlogeActuelle,
-          tempBase: etat.tempBase,
-          decalageTemp: etat.decalageTemp,
-          energie: ambiance.energie,
-          soi: ambiance.soi,
-          consigne: etat.consigne,
-          picMaintenant: etat.picMaintenant,
-          calme: etat.calme,
-          souvenir: ambiance.souvenir?.w || null,
-          derniereLigne: etat.derniereLigne,
-        },
-      };
-      sauvegarderEnCours(instantane);
-      if (comp) sauvegarderScelle(instantane);
+      sauvegarderPartieEnCours(comp);
 
       // Le joueur consulte des secteurs ; Ink les reçoit par moteur_vider puis moteur_envoyer(mot).
       $('#you').textContent = '';
       const relus = await attendreRelecture();
       const etaitComposition = enComposition(story);
-      derniersRelus = relus;
+      etat.derniersRelus = relus.map((o) => o.w);
       noterRappel(relus);
       if (etaitComposition) {
-        piecesScellees = relus.map((o) => o.w);
+        etat.piecesScellees = relus.map((o) => o.w);
         mettreAJourDossierRapport(relus, true);
       }
       $('#you').textContent = '▸ ' + relus.map((o) => o.w).join(' · ');
@@ -351,10 +375,12 @@ export async function jouer(reprise = null, surFin = null) {
       relus.forEach((o) => story.EvaluateFunction('moteur_envoyer', [o.w]));
       await attendre(500);
       story.ChooseChoiceIndex(choixTampon.index);
+      // Persiste aussitôt la consultation engagée pour empêcher l'annulation par rechargement de page.
+      if (!etaitComposition) sauvegarderPartieEnCours(false);
     } else if (choixCorrosion) {
       // Fin du cycle : les secteurs non consultés se délèstent ; Ink apprend les pertes par moteur_mort(mot).
-      const morts = await corroder(derniersRelus, etat.picMaintenant);
-      derniersRelus = [];
+      const morts = await corroder(etat.derniersRelus, etat.picMaintenant);
+      etat.derniersRelus = [];
       $('#you').textContent = '';
       morts.forEach((o) => story.EvaluateFunction('moteur_mort', [o.w]));
       signalerFaibles(story, etat.memoire);
@@ -368,6 +394,7 @@ export async function jouer(reprise = null, surFin = null) {
         await attendreToucher();
       }
       story.ChooseChoiceIndex(choixCorrosion.index);
+      sauvegarderPartieEnCours(false);
     } else {
       $('#you').textContent = '';
       const idx = await choisir(choix);
@@ -377,6 +404,7 @@ export async function jouer(reprise = null, surFin = null) {
         $('#you').textContent = '▸ ' + choisi.text;
       }
       story.ChooseChoiceIndex(idx);
+      sauvegarderPartieEnCours(false);
     }
   }
 
@@ -391,7 +419,7 @@ export async function jouer(reprise = null, surFin = null) {
     }
     const paires = decouperListe(evaluer(story, 'moteur_paires_dites', [], ''));
     const totalPaires = Number(evaluer(story, 'moteur_nb_paires', [], 28)) || 28;
-    enregistrerPartie({ fin, pieces: piecesScellees, paires, totalPaires, totalFins: 5, ramenee });
+    enregistrerPartie({ fin, pieces: etat.piecesScellees, paires, totalPaires, totalFins: 5, ramenee });
     effacerSauvegardeEnCours();
   }
   if (surFin) surFin();
@@ -432,10 +460,10 @@ export async function jouer(reprise = null, surFin = null) {
 }
 
 /** La corrosion, à l'écran : les secteurs perdus se délèstent d'abord un par un, puis les survivants perdent en tension. */
-async function corroder(relus, pic) {
+async function corroder(relusCles, pic) {
   const phaseAvant = etat.phase;
   etat.phase = 'corrode';
-  const mourants = etat.memoire.corroder(relus.map((o) => o.w));
+  const mourants = etat.memoire.corroder(relusCles);
   if (mourants.length) {
     ambiance.eclat = 1;
     await attendre(500);

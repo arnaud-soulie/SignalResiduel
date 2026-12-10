@@ -116,9 +116,44 @@ test('transferer (triage actif) : déleste un secteur non permanent pour stabili
   assert.equal(m.mot('cuve').v, 3);
   // cuve est déjà à vieRelu=3 : impossible de transférer encore vers cuve
   assert.equal(m.transferer('sas', 'cuve'), null);
+  // Un seul triage par cycle : même sur un autre secteur affaibli, un deuxième transfert est refusé avant corrosion
+  assert.equal(m.triageDisponible(), false);
+  m.ajouter('carnet');
+  assert.equal(m.transferer('sas', 'carnet'), null);
+
+  // Corrosion de fin de cycle : cuve (stabilisé par triage ce cycle) reste à 3 ; le triage se réarme ensuite
+  m.corroder([]);
+  assert.equal(m.mot('cuve').v, 3, 'un secteur stabilisé par triage résiste à la corrosion du même cycle');
+  assert.equal(m.mot('sas').v, 1);
+  assert.equal(m.mot('carnet').v, 1);
+  assert.equal(m.triageDisponible(), true);
+  // Un secteur déjà condamné (v=1) ne peut pas servir de source de triage
+  assert.equal(m.transferer('sas', 'carnet'), null);
+  // En revanche un secteur viable (cuve, v=3) peut être sacrifié pour sauver carnet (v=1)
+  const res2 = m.transferer('cuve', 'carnet');
+  assert.ok(res2);
+  assert.equal(m.mot('carnet').v, 3);
 });
 
-test('exporter / importer : restaure exactement les vies, les morts, l’ordre du nuage et les surcharges', () => {
+test('surcharger protège le secteur contre la corrosion du cycle courant', () => {
+  const m = creerMemoire({
+    lexique: creerLexique(['sas', 'cuve', 'MNÉMÉ'], ['Lise']),
+    permanents: new Set(['MNÉMÉ']),
+    vieInitiale: 2,
+    vieRelu: 3,
+    surcharges: 1,
+  });
+  ['sas', 'cuve', 'MNÉMÉ'].forEach((k) => m.ajouter(k));
+  assert.ok(m.surcharger('cuve'));
+  m.corroder(['sas']);
+  assert.equal(m.mot('cuve').v, 3, 'cuve surchargé reste à 3 après la corrosion du cycle');
+  assert.equal(m.mot('sas').v, 3);
+  // Au cycle suivant, sans nouvelle consultation, cuve reperd normalement 1 point
+  m.corroder(['sas']);
+  assert.equal(m.mot('cuve').v, 2);
+});
+
+test('exporter / importer : restaure exactement les vies, les morts, l’ordre du nuage, les surcharges et borne les valeurs aberrantes', () => {
   const m1 = creerMemoire({
     lexique: creerLexique(['sas', 'cuve', 'MNÉMÉ'], ['Lise']),
     permanents: new Set(['MNÉMÉ']),
@@ -148,4 +183,33 @@ test('exporter / importer : restaure exactement les vies, les morts, l’ordre d
     m2.nuage.map((o) => o.w),
     ['sas', 'cuve', 'MNÉMÉ'],
   );
+
+  // Valeurs falsifiées dans localStorage : bornées et dédupliquées
+  const m3 = creerMemoire({
+    lexique: creerLexique(['sas', 'cuve', 'MNÉMÉ'], ['Lise']),
+    permanents: new Set(['MNÉMÉ']),
+    vieInitiale: 2,
+    vieRelu: 3,
+    surcharges: 0,
+  });
+  m3.importer({
+    mots: [
+      { w: 'sas', v: 999, alive: true, in: true },
+      { w: 'cuve', v: -5, alive: true, in: true },
+      { w: 'MNÉMÉ', v: 0, alive: false, in: true },
+    ],
+    nuage: ['sas', 'sas', 'MNÉMÉ', 'cuve'],
+    surcharges: 999,
+  });
+  assert.equal(m3.mot('sas').v, 3, 'vie bornée à vieRelu');
+  assert.equal(m3.mot('cuve').v, 0, 'vie bornée à 0');
+  assert.equal(m3.mot('cuve').alive, false, 'mot à 0 forcé mort');
+  assert.equal(m3.mot('MNÉMÉ').alive, true, 'permanent toujours vivant');
+  assert.equal(m3.mot('MNÉMÉ').v, 3);
+  assert.deepEqual(
+    m3.nuage.map((o) => o.w),
+    ['sas', 'MNÉMÉ'],
+    'nuage dédupliqué et expurgé des morts',
+  );
+  assert.equal(m3.surchargesRestantes(), 10, 'surcharges plafonnées');
 });

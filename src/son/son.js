@@ -250,6 +250,7 @@ export function lancerEpilogueSonore() {
 export function arreterSonPartie() {
   clearTimeout(silenceTimer);
   silenceTimer = 0;
+  reglerFroidSonore(0);
   arreterBalise();
   arreterSouffleBande();
   arreterTensionScelle();

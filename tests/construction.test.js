@@ -18,6 +18,7 @@ test('la page fabriquée est autonome : pas d’import de module, histoire inté
   assert.doesNotMatch(page, /<link rel="stylesheet" href="styles\//);
   assert.match(page, /<script type="text\/x-ink" id="histoire">\n[\s\S]*LIST\s+Cles/);
   assert.match(page, /src="lib\/ink-full\.js"/);
+  assert.match(page, /integrity="sha384-[A-Za-z0-9+/=]+" crossorigin="anonymous"/, 'fallback CDN protégé par SRI');
 });
 
 test('les décors de src/images/ sont recopiés dans jeu/images/ (sinon : npm run construire)', () => {

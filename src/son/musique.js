@@ -75,6 +75,7 @@ function creerVoix(theme) {
     majEtatAudible();
   });
   el.addEventListener('ended', () => {
+    const etaitArrete = v.arreterALaFin;
     v.enLecture = false;
     v.gain = 0;
     v.cible = 0;
@@ -88,7 +89,7 @@ function creerVoix(theme) {
         fixerFondu(v, 0, 1, 3500);
         lancerLecture(v);
       }, PAUSE_EPILOGUE_MS);
-    } else if (theme === 'veille' && themeActif === 'veille' && !enPauseVisibilite && !v.croise && !v.arreterALaFin) {
+    } else if (theme === 'veille' && themeActif === 'veille' && !enPauseVisibilite && !v.croise && !etaitArrete) {
       // Filet de sécurité si le fondu croisé n'a pas eu lieu (durée non encore connue).
       v.el.currentTime = 0;
       v.croise = false;

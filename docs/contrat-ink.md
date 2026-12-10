@@ -13,16 +13,16 @@ Ce fichier décrit ce que le jeu (`src/`) attend de l'histoire (`histoire/signal
 | `VAR vie_initiale`, `VAR vie_relu` | Vie d'un mot à son arrivée, et après une relecture. | `src/moteur/histoire.js` |
 | `VAR taille_tampon` | Nombre de secteurs par consultation aux cycles d'enquête (6 au plus). | idem |
 | `VAR taille_rapport` | Facultatif : nombre de pièces jointes au tour du scellé (`composition = true`), défaut `taille_tampon`. | idem |
-| `VAR surcharges_initiales` | Nombre d'impulsions du condensateur de secours disponibles dans la partie (facultatif, défaut `0`). Permet de remonter un mot affaibli à `vie_relu` sans consommer de rappel. | idem |
+| `VAR surcharges_initiales` | Nombre d'impulsions du condensateur de secours disponibles dans la partie (facultatif, défaut `0`). Permet de remonter un mot affaibli à `vie_relu` (protégé de la corrosion de fin du cycle courant) sans consommer de rappel. | idem |
 | `moteur_permanents()` | Les mots qui ne s'usent jamais (facultatif). | idem |
-| `VAR composition` | `true` pendant le tour du rapport : le bouton devient « Sceller » et `phrase_rapport(nom)` s'affiche au-dessus des cases de rappel (et en prévisualisation dans le volet Rapport). | `src/moteur/histoire.js` (`enComposition`) |
+| `VAR composition` | `true` pendant le tour du rapport : le bouton devient « Maintenir · `<bouton_sceller>` » (maintien 1,55 s) et `phrase_rapport(nom)` s'affiche au-dessus des cases de rappel (et en prévisualisation dans le volet Rapport). | `src/moteur/histoire.js` (`enComposition`) |
 | `phrase_rapport(nom)` | Phrase ajoutée au rapport par un mot scellé. | `src/interface/lexique.js`, `src/interface/message.js` |
 | `provenance(nom)` | Légende d'un mot, affichée quand on le touche. | `src/interface/lexique.js` |
 | `a_un_lien(a, b)` | Facultatif : renvoie une valeur vraie (`1` / `true`) si les deux mots forment une paire écrite non encore révélée dans `reponse`. Permet l'indicateur de synergie sur le pupitre et l'orbite. | `src/interface/lexique.js`, `src/interface/orbite.js` |
 | `lien_masque(a, b)` | Facultatif : renvoie `1` si les deux secteurs forment une piste que MNÉMÉ tente de dissimuler à l’interface avant son aveu (le fil de synergie s’allume puis s’efface tout en laissant la consultation manuelle active). | `src/interface/lexique.js` |
 | `alerte_rapport(a, b, c)` | Facultatif : renvoie l’avis réglementaire en direct du formulaire pour jusqu’à 3 pièces sélectionnées au cycle 6, au format `CRIT::…`, `WARN::…` ou `INFO::…`. | `src/interface/lexique.js`, `src/interface/message.js` |
 | `etat_enquete()` | Facultatif : renvoie la frise d’enquête structurée (entrées `heure::statut::texte` ou `heure::statut::texte::source1,source2` séparées par `;;`, où `statut` vaut `fait`, `resolu`, `inconnu` ou `anomalie` et les sources facultatives s’affichent en micro-puces cliquables) pour l’onglet Chronologie du Journal. | `src/interface/journal.js` |
-| `moteur_paires_dites()`, `moteur_nb_paires()` | Facultatif : liste des paires découvertes et nombre total de familles de croisements (pour les Archives locales R7-1402). | `src/interface/archives.js`, `src/partie/deroule.js` |
+| `moteur_paires_dites()`, `moteur_nb_paires()` | Facultatif : liste des familles de croisements découvertes (normalisées sur les 28 familles canoniques) et nombre total de familles de croisements (pour les Archives locales R7-1402). | `src/interface/archives.js`, `src/partie/deroule.js` |
 | `=== message_terrien ===` | Le texte structuré du rapport officiel (volet « Rapport »), ligne par ligne. Les lignes commençant par `:: ` sont des métadonnées d'en-tête ; celles commençant par `\#\# ` (échappées en Ink pour ne pas être lues comme tags `#`) sont des titres de section ; les autres apparaissent en attente de compilation jusqu'au `# decode: N` (où `N` numérote les lignes de contenu à partir de 1). Les `[mot]` dans les lignes de contenu passent en rose barré (`délesté`) si leur secteur mémoire s'éteint. | `src/moteur/histoire.js`, `src/interface/message.js` |
 
 ## Ce que le moteur écrit dans l'histoire
@@ -33,7 +33,7 @@ Ce fichier décrit ce que le jeu (`src/`) attend de l'histoire (`histoire/signal
 | `moteur_mort(nom)` | Un mot vient de mourir à la corrosion. |
 | `moteur_vider_faibles()` puis `moteur_faible(nom)` | Après chaque corrosion, chaque `# relu` et chaque surcharge : les mots qui n'ont plus qu'un point. |
 | `moteur_surcharge(nom)` | Facultatif : appelé quand le joueur utilise le condensateur de secours sur un mot affaibli. |
-| `moteur_triage(source, cible)` | Facultatif : appelé quand le joueur déleste volontairement un secteur (`source`) pour transférer sa tension vers `cible`. |
+| `moteur_triage(source, cible)` | Facultatif : appelé quand le joueur déleste volontairement un secteur viable (`source`, vie ≥ 2, 1 fois par cycle maximum) pour transférer sa tension vers `cible` (protégé de la corrosion de fin du cycle courant). |
 
 ## Choix réservés
 
@@ -72,7 +72,7 @@ Ce fichier décrit ce que le jeu (`src/`) attend de l'histoire (`histoire/signal
 | `decode: N` | La N-ième ligne de contenu de `message_terrien` se compile et devient lisible dans le volet Rapport. |
 | `horloge: HH:MM`, `horloge: pic`, `horloge: calme` | L’horloge de l’en-tête. Pendant `pic`, le délestage s’accélère. |
 | `energie: 0..1` | Énergie du relais : les arcs allumés de l’anneau autour de l’iris ; assombrit le décor et l’iris. |
-| `tempete: 0..1.4` | Force de la tempête (traînées, souffle). |
+| `tempete: 0..1.4` | Force de la tempête (grondement sonore et bref éclair ; sans traînées visuelles dans la version actuelle). |
 | `consigne: texte` | Remplace la consigne du prochain tour du joueur. |
 | `faisceaux` | Deux faisceaux : mots-clés vivants et souvenirs vivants. |
 | `faisceau_rapport` | Émet un faisceau radio centré portant les pièces jointes scellées au cycle 6, pendant que le nuage s’efface. |

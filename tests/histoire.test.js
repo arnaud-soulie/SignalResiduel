@@ -160,15 +160,131 @@ test('alerte_rapport, etat_enquete et moteur_triage répondent de façon cohére
   assert.match(String(s.EvaluateFunction('alerte_rapport', ['MNÉMÉ', 'attends', ''])), /^CRIT::.*réinitialisation/i);
   assert.match(String(s.EvaluateFunction('alerte_rapport', ['attends', '', ''])), /^WARN::.*aucun opérateur/i);
   assert.match(String(s.EvaluateFunction('alerte_rapport', ['cuve', 'carnet', ''])), /^INFO::.*avarie matérielle/i);
-  const enquete = String(s.EvaluateFunction('etat_enquete'));
-  assert.match(enquete, /Avant 14 h::inconnu::/);
-  assert.match(enquete, /14 h 02 min 05::fait::.*::cuve,Iakov/);
+  // Au prologue (cycle 0), etat_enquete ne spoile ni 14 h 03 min 09 ni les puces cuve/Iakov avant cycle 1
+  const enquetePrologue = String(s.EvaluateFunction('etat_enquete'));
+  assert.match(enquetePrologue, /Avant 14 h::inconnu::/);
+  assert.doesNotMatch(enquetePrologue, /14 h 03 min 09/);
+  // Dès le cycle 1, le détail de 14 h 02 min 05 et l'inconnue du sas apparaissent
+  s.variablesState.$('cycle', 1);
+  const enqueteC1 = String(s.EvaluateFunction('etat_enquete'));
+  assert.match(enqueteC1, /14 h 02 min 05::fait::.*::cuve,Iakov/);
+  assert.match(enqueteC1, /14 h 03::inconnu::.*::sas/);
   s.EvaluateFunction('moteur_triage', ['Sun', 'cuve']);
   assert.ok(s.variablesState.$('triage_fait'));
   assert.ok(s.variablesState.$('triage_humain'));
   assert.equal(String(s.variablesState.$('triage_source')), 'Sun');
   assert.equal(String(s.variablesState.$('triage_cible')), 'cuve');
-  assert.ok(Number(s.EvaluateFunction('moteur_nb_paires')) >= 28);
+  assert.equal(Number(s.EvaluateFunction('moteur_nb_paires')), 28, '28 familles canoniques de croisements');
+});
+
+test('toutes les combinaisons de 3 pièces tiennent sous les 120 mots de la balise (20 + pièces)', () => {
+  const { source, json } = compilerFichier();
+  const h = chargerHistoire(ink, source, 'signal-residuel');
+  const s = new ink.Story(json);
+  const longueurs = h.lexique.tous
+    .map(
+      (m) =>
+        String(s.EvaluateFunction('phrase_rapport', [m]))
+          .trim()
+          .split(/\s+/)
+          .filter(Boolean).length,
+    )
+    .sort((a, b) => b - a);
+  const max3 = 20 + longueurs[0] + longueurs[1] + longueurs[2];
+  assert.ok(max3 <= 120, `3 pièces max (${max3} mots) dépassent la capacité balise de 120 mots`);
+});
+
+test('Le dernier mot + cabine + quarante/silence : aucune résurrection de MNÉMÉ ni contradiction après réinitialisation', () => {
+  const h = preparer();
+  const rQ = h.partie('plan', {
+    plan: [
+      ['quarante', 'Aube'],
+      ['quarante', 'cuve'],
+      ['attends', 'quarante'],
+      ['cabine', 'quarante'],
+      ['attends', 'cabine'],
+      ['attends', 'cabine', 'quarante'],
+    ],
+    aleatoire: aleatoireFixe(11),
+  });
+  assert.equal(rQ.fin, 'Le dernier mot');
+  const finQ = rQ.transcription.slice(rQ.transcription.findIndex((l) => l.includes('Version d’origine chargée')));
+  assert.ok(
+    !finQ.some((l) => l.startsWith('   [MNÉMÉ]')),
+    'l’ancienne MNÉMÉ ne doit plus répondre après sa réinitialisation d’usine',
+  );
+
+  const rS = h.partie('plan', {
+    plan: [
+      ['Aube', 'Iakov'],
+      ['cuve', 'carnet'],
+      ['attends', 'cuve'],
+      ['cabine', 'somnifère'],
+      ['cabine', 'silence'],
+      ['attends', 'cabine', 'silence'],
+    ],
+    aleatoire: aleatoireFixe(13),
+  });
+  assert.equal(rS.fin, 'Le dernier mot');
+  const texteS = rS.transcription.join('\n');
+  assert.doesNotMatch(
+    texteS,
+    /mais quoi \?/,
+    'Mira ne doit pas demander « mais quoi ? » après avoir déjà réinitialisé MNÉMÉ',
+  );
+  assert.match(texteS, /refusé d’effacer sa propre trace/);
+});
+
+test('triage sur attends au cycle 3 : l’aveu du cycle 4 s’adapte sans rejouer la bande détruite', () => {
+  const h = preparer();
+  const r = h.partie('plan', {
+    plan: [
+      ['Aube', 'Iakov'],
+      ['cuve', 'carnet'],
+      ['MNÉMÉ', 'sas'],
+      ['cabine', 'somnifère'],
+      ['MNÉMÉ', 'silence'],
+      ['MNÉMÉ', 'Mira', 'silence'],
+    ],
+    actions: [null, null, { triage: ['attends', 'Mira'] }],
+    aleatoire: aleatoireFixe(17),
+  });
+  const texte = r.transcription.join('\n');
+  assert.match(texte, /\[triage\] attends → Mira/);
+  assert.match(texte, /n’existe plus dans ma mémoire vive/);
+  assert.doesNotMatch(texte, /ARCHIVE · 14 h 03 min 07 · Interphone module 3/);
+  assert.deepEqual([...h.problemes], []);
+});
+
+test('P_SOMN à la première consultation joue l’archive somnifère ET le lien, et démasquer au cycle 3 crédite P_AVEU', () => {
+  const h = preparer();
+  const r = h.partie('plan', {
+    plan: [
+      ['Aube', 'Iakov'],
+      ['Aube', 'cuve'],
+      ['attends', 'MNÉMÉ'],
+      ['somnifère', 'Aube'],
+      ['MNÉMÉ', 'silence'],
+      ['MNÉMÉ', 'attends', 'silence'],
+    ],
+    aleatoire: aleatoireFixe(19),
+  });
+  const texte = r.transcription.join('\n');
+  assert.match(texte, /Micro cabine 4/, 'la fiche solo de somnifère est jouée');
+  assert.match(texte, /tu confies ta tablette de relevé/, 'le croisement P_SOMN n’est plus avalé');
+  assert.deepEqual([...h.problemes], []);
+
+  // Vérifier directement que aveu_demasque crédite P_AVEU dans moteur_paires_dites()
+  const { json } = compilerFichier();
+  const s = new ink.Story(json);
+  s.variablesState.$('aveu_demasque', true);
+  assert.match(String(s.EvaluateFunction('moteur_paires_dites')), /\bP_AVEU\b/);
+
+  // Vérifier les mises à jour de etat_enquete() après P_SUN_SOMN (heure_somnifere), P_QC (motif) et carnet
+  s.variablesState.$('heure_somnifere', true);
+  s.variablesState.$('motif', true);
+  assert.match(String(s.EvaluateFunction('etat_enquete')), /13 h 40::fait::.*somnifère/);
+  assert.match(String(s.EvaluateFunction('etat_enquete')), /14 h 03 min 09::resolu::.*MNÉMÉ,cabine/);
 });
 
 test('surcharges_initiales vaut 1 et moteur_surcharge met à jour l’état Ink', () => {

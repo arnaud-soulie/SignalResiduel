@@ -18,6 +18,12 @@ export function creerMemoire({ lexique, permanents = new Set(), vieInitiale, vie
   /** Nombre d'impulsions du condensateur de secours restantes. */
   let restant = Math.max(0, Math.floor(+surcharges || 0));
 
+  /** Un seul triage actif autorisé par cycle (remis à zéro après chaque corrosion). */
+  let triageFaitCeCycle = false;
+
+  /** Secteurs stabilisés dans le cycle courant (condensateur ou triage) : protégés de la corrosion de fin de cycle. */
+  const proteges = new Set();
+
   /** Les mots vivants présents dans le nuage, dans leur ordre d'arrivée. */
   const nuage = [];
 
@@ -29,14 +35,16 @@ export function creerMemoire({ lexique, permanents = new Set(), vieInitiale, vie
     mot: (k) => mots.get(k),
     estDansNuage: (k) => nuage.some((o) => o.w === k),
     surchargesRestantes: () => restant,
+    triageDisponible: () => !triageFaitCeCycle,
 
-    /** Utilise le condensateur de secours sur un mot affaibli du nuage : le remonte à vieRelu. */
+    /** Utilise le condensateur de secours sur un mot affaibli du nuage : le remonte à vieRelu pour ce cycle. */
     surcharger(k) {
       if (restant <= 0) return null;
       const o = mots.get(k);
       if (!o || !o.alive || !o.in || permanents.has(k) || o.v >= vieRelu) return null;
       restant -= 1;
       o.v = vieRelu;
+      proteges.add(k);
       return o;
     },
 
@@ -48,20 +56,24 @@ export function creerMemoire({ lexique, permanents = new Set(), vieInitiale, vie
     },
 
     /**
-     * Triage actif : déleste volontairement un secteur non permanent (sourceCle) pour stabiliser
-     * immédiatement un autre secteur affaibli (cibleCle) à vieRelu. Renvoie { source, cible } ou null.
+     * Triage actif (une fois par cycle) : déleste volontairement un secteur non permanent encore viable
+     * (v >= 2, afin d'empêcher de recycler gratuitement un secteur déjà condamné à 1 point) pour stabiliser
+     * immédiatement un autre secteur affaibli (cibleCle) à vieRelu pour ce cycle. Renvoie { source, cible } ou null.
      */
     transferer(sourceCle, cibleCle) {
-      if (!sourceCle || !cibleCle || sourceCle === cibleCle) return null;
+      if (triageFaitCeCycle || !sourceCle || !cibleCle || sourceCle === cibleCle) return null;
       const source = mots.get(sourceCle);
       const cible = mots.get(cibleCle);
       if (!source || !cible || !source.alive || !cible.alive || !source.in || !cible.in) return null;
       if (permanents.has(sourceCle) || permanents.has(cibleCle)) return null;
-      if (cible.v >= vieRelu) return null;
+      if (source.v < 2 || cible.v >= vieRelu) return null;
+      triageFaitCeCycle = true;
       source.alive = false;
+      proteges.delete(sourceCle);
       const idx = nuage.indexOf(source);
       if (idx >= 0) nuage.splice(idx, 1);
       cible.v = vieRelu;
+      proteges.add(cibleCle);
       return { source, cible };
     },
 
@@ -91,18 +103,21 @@ export function creerMemoire({ lexique, permanents = new Set(), vieInitiale, vie
       const mourants = [];
       for (const o of nuage) {
         if (!o.alive) continue;
-        if (permanents.has(o.w) || relusSet.has(o.w)) o.v = vieRelu;
+        if (permanents.has(o.w) || relusSet.has(o.w) || proteges.has(o.w)) o.v = vieRelu;
         else {
           o.v = Math.max(0, o.v - 1);
           if (o.v === 0) mourants.push(o);
         }
       }
+      proteges.clear();
+      triageFaitCeCycle = false;
       return mourants;
     },
 
     /** Le mot meurt et quitte le nuage. */
     tuer(o) {
       o.alive = false;
+      proteges.delete(o.w);
       const i = nuage.indexOf(o);
       if (i >= 0) nuage.splice(i, 1);
     },
@@ -118,30 +133,52 @@ export function creerMemoire({ lexique, permanents = new Set(), vieInitiale, vie
         mots: [...mots.values()].map(({ w, v, alive, in: dans }) => ({ w, v, alive, in: dans })),
         nuage: nuage.map((o) => o.w),
         surcharges: restant,
+        triageFaitCeCycle,
+        proteges: [...proteges],
       };
     },
 
-    /** Restaure la mémoire vive et le condensateur à partir d'un instantané exporté. */
+    /** Restaure la mémoire vive et le condensateur à partir d'un instantané exporté (avec bornage strict). */
     importer(snap) {
       if (!snap || !Array.isArray(snap.mots)) return false;
       for (const s of snap.mots) {
+        if (!s || typeof s !== 'object') continue;
         const o = mots.get(s.w);
         if (!o) continue;
-        o.v = Number.isFinite(+s.v) ? +s.v : o.v;
-        o.alive = !!s.alive;
-        o.in = !!s.in;
+        if (permanents.has(o.w)) {
+          o.v = vieRelu;
+          o.alive = true;
+          o.in = !!s.in;
+        } else {
+          const v = Number(s.v);
+          o.v = Number.isFinite(v) ? Math.max(0, Math.min(vieRelu, Math.floor(v))) : o.v;
+          o.alive = !!s.alive && o.v > 0;
+          o.in = !!s.in;
+        }
       }
       nuage.length = 0;
+      const vus = new Set();
       if (Array.isArray(snap.nuage)) {
         for (const w of snap.nuage) {
+          if (vus.has(w)) continue;
           const o = mots.get(w);
           if (o && o.alive) {
+            vus.add(w);
             o.in = true;
             nuage.push(o);
           }
         }
       }
-      if (Number.isFinite(+snap.surcharges) && +snap.surcharges >= 0) restant = Math.floor(+snap.surcharges);
+      const sur = Number(snap.surcharges);
+      if (Number.isFinite(sur) && sur >= 0) restant = Math.min(10, Math.floor(sur));
+      triageFaitCeCycle = !!snap.triageFaitCeCycle;
+      proteges.clear();
+      if (Array.isArray(snap.proteges)) {
+        for (const w of snap.proteges) {
+          const o = mots.get(w);
+          if (o && o.alive && o.in && !permanents.has(w)) proteges.add(w);
+        }
+      }
       return true;
     },
   };

@@ -24,8 +24,8 @@ export function preparer(fichier) {
   );
   const vieInitiale = +s0.variablesState.$('vie_initiale') || 2;
   const vieRelu = +s0.variablesState.$('vie_relu') || 3;
-  const tampon = +s0.variablesState.$('taille_tampon') || 3;
-  const tamponRapport = +s0.variablesState.$('taille_rapport') || tampon;
+  const tampon = Math.min(6, +s0.variablesState.$('taille_tampon') || 3);
+  const tamponRapport = Math.min(6, +s0.variablesState.$('taille_rapport') || tampon);
   const rawSurcharges = +s0.variablesState.$('surcharges_initiales');
   const surcharges = Number.isFinite(rawSurcharges) && rawSurcharges >= 0 ? Math.floor(rawSurcharges) : 0;
   let permanents = new Set();
@@ -45,9 +45,10 @@ export function preparer(fichier) {
 
   /**
    * Une partie. strategie : 'hasard', 'cles', 'souvenirs', 'prefere' (avec options.prefere) ou 'plan' (avec options.plan).
+   * actions : optionnel, tableau par tour ({ surcharger: 'mot' | ['a','b'], triage: ['source', 'cible'] }) pour tester condensateur et triage.
    * aleatoire : fonction qui renvoie un nombre entre 0 et 1 (Math.random par défaut).
    */
-  function partie(strategie, { plan = [], prefere = [], aleatoire = Math.random } = {}) {
+  function partie(strategie, { plan = [], prefere = [], actions = [], aleatoire = Math.random } = {}) {
     const s = nouvelle();
     s.onError = (m, t) => {
       if (t === 2) problemes.add('Erreur Ink : ' + m);
@@ -126,7 +127,42 @@ export function preparer(fichier) {
       const t = choix.find((c) => c.text === 'tampon');
       const c = choix.find((c) => c.text === 'corrosion');
       if (t) {
-        const cap = enComposition(s) ? tamponRapport : tampon;
+        const comp = enComposition(s);
+        const cap = comp ? tamponRapport : tampon;
+        const actionTour = !comp ? actions[tour] : null;
+        if (actionTour) {
+          const surcharges = Array.isArray(actionTour.surcharger)
+            ? actionTour.surcharger
+            : actionTour.surcharger
+              ? [actionTour.surcharger]
+              : [];
+          for (const motBrut of surcharges) {
+            const k = cle(motBrut);
+            if (k && memoire.surcharger(k)) {
+              try {
+                s.EvaluateFunction('moteur_surcharge', [k]);
+              } catch {
+                // histoire sans moteur_surcharge
+              }
+              signalerFaibles(s, memoire);
+              transcription.push('   [condensateur] ' + k);
+            }
+          }
+          if (Array.isArray(actionTour.triage) && actionTour.triage.length === 2) {
+            const src = cle(actionTour.triage[0]);
+            const dst = cle(actionTour.triage[1]);
+            const res = src && dst ? memoire.transferer(src, dst) : null;
+            if (res) {
+              try {
+                s.EvaluateFunction('moteur_triage', [res.source.w, res.cible.w]);
+              } catch {
+                // histoire sans moteur_triage
+              }
+              signalerFaibles(s, memoire);
+              transcription.push(`   [triage] ${res.source.w} → ${res.cible.w}`);
+            }
+          }
+        }
         const vivants = memoire.nuage.map((o) => o.w).sort(() => aleatoire() - 0.5);
         const n = 1 + Math.floor(aleatoire() * cap);
         const ordre =

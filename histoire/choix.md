@@ -1,5 +1,7 @@
 # Signal Résiduel : les choix de la nouvelle histoire
 
+> **Archive de genèse (v3) :** ce document retrace la création initiale de « Le témoin » (v3 : 4 fins, 20 paires, 3 rappels par cycle). Pour la version actuelle du jeu (5 fins, 28 familles de croisements, 2 secteurs par cycle en enquête et 3 au scellé, condensateur et triage actif), voir [`bible.md`](bible.md) et [`signal-residuel.ink`](signal-residuel.ink).
+
 Ce document explique la v3 de l'histoire, « Le témoin, sur le relais », et comment elle a été travaillée. Le script jouable est `signal-residuel.ink` ; les faits, les chiffres et les personnages sont dans `bible.md`. Une partie dure environ 10 minutes.
 
 ## 1. Ce qui n'allait pas dans la v2

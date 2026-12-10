@@ -100,8 +100,9 @@ export async function fabriquerPage() {
   const liens = [...page.matchAll(/<link rel="stylesheet" href="(styles\/[^"]+)">\n/g)];
   if (!liens.length) throw new Error('src/index.html : aucune feuille de style trouvée');
   const css = liens.map((m) => fs.readFileSync(path.join(SRC, m[1]), 'utf8').trim()).join('\n');
-  page = page.replace(liens[0][0], `<style>\n${css}\n</style>\n`);
-  for (const m of liens.slice(1)) page = page.replace(m[0], '');
+  if (/<\/style/i.test(css)) throw new Error('Les styles ne doivent pas contenir « </style ».');
+  page = remplacerUneFois(page, liens[0][0], `<style>\n${css}\n</style>\n`);
+  for (const m of liens.slice(1)) page = remplacerUneFois(page, m[0], '');
 
   // Le code : src/main.js et tout ce qu'il importe, en un seul script.
   const resultat = await esbuild.build({

@@ -36,6 +36,7 @@ export function installerVisuel() {
 /** Nouvelle partie : MNÉMÉ redevient entière tout de suite. */
 export function reinitialiserVisuel() {
   soiLisse = 1;
+  energieLisse = 1;
   froidLisse = 0;
   ambiance.souvenir = null;
   faisceaux.length = 0;

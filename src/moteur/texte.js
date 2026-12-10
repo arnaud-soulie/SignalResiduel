@@ -134,3 +134,33 @@ export function extraireHoraires(texte) {
   }
   return resultats;
 }
+
+const NIVEAUX_ALERTE = new Set(['CRIT', 'WARN', 'INFO']);
+
+/**
+ * Analyse la réponse de alerte_rapport() (« CRIT::… », « WARN::… » ou « INFO::… »).
+ * Restreint strictement le niveau à une liste blanche pour éviter toute injection d'attribut HTML.
+ */
+export function analyserAlerte(brut) {
+  const propre = String(brut || '').trim();
+  if (!propre) return null;
+  const i = propre.indexOf('::');
+  if (i < 0) return { niveau: 'INFO', texte: propre };
+  const brutNiveau = propre.slice(0, i).trim().toUpperCase();
+  const niveau = NIVEAUX_ALERTE.has(brutNiveau) ? brutNiveau : 'INFO';
+  const texte = propre.slice(i + 2).trim();
+  return texte ? { niveau, texte } : null;
+}
+
+/** Empreinte courte déterministe (double FNV-1a 32 bits en hexadécimal) pour identifier un texte ou un JSON Ink. */
+export function empreinte(texte) {
+  const s = String(texte || '');
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b9;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+    h2 = Math.imul(h2 ^ ((c + i) & 0xffff), 0x85ebca6b) >>> 0;
+  }
+  return h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+}

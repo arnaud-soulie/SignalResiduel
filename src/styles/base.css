@@ -141,23 +141,6 @@ body:not([data-ecran='jeu']) #givre {
   box-shadow: inset 0 0 0 1px var(--bord);
 }
 
-/* Les glyphes « terriens » (message pas encore décodé, mots perdus) */
-.gc {
-  display: inline-block;
-  width: 0.62em;
-  height: 1.05em;
-  vertical-align: -0.2em;
-}
-.gc svg {
-  width: 100%;
-  height: 100%;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 1.05;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
 @keyframes arrive {
   from {
     opacity: 0;

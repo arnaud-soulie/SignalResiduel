@@ -4,7 +4,7 @@ Signal Résiduel est un jeu narratif web, en français, pour mobile et PC. L'his
 
 ## Règles d'or
 
-1. **Le jeu doit rester jouable en double-cliquant `jeu/index.html`**, sans serveur ni installation, sur PC et sur téléphone. Le dossier `jeu/` se partage en entier (la page, `lib/` et `images/`).
+1. **Le jeu doit rester jouable en double-cliquant `jeu/index.html`**, sans serveur ni installation, sur PC et sur téléphone. Le dossier `jeu/` se partage en entier (la page, `lib/`, `images/` et `audio/`).
 2. **Ne jamais modifier `jeu/index.html` à la main.** Il est fabriqué par `npm run construire` à partir de `src/` et de `histoire/`. Après toute modification de `src/` ou de `histoire/signal-residuel.ink`, relancer `npm run construire` et enregistrer le résultat dans le même commit.
 3. **Le texte appartient à l'histoire, pas au code.** Toute phrase que le joueur lit vient de `histoire/signal-residuel.ink` (sauf quelques libellés techniques par défaut). Ne pas écrire de texte narratif dans `src/`.
 4. **Avant de proposer une PR : `npm run verifier`** (lint, mise en forme, tests). La vérification automatique sur GitHub fait la même chose.
@@ -32,10 +32,10 @@ Le code est découpé pour que plusieurs agents travaillent en même temps sans 
 | **Histoire** | `histoire/signal-residuel.ink` | Tout le texte, les mots, les fins. | non |
 | **Moteur (règles)** | `src/moteur/` | `texte.js` (crochets, tags, lexique), `memoire.js` (vie et mort des mots), `histoire.js` (compilation Ink, réglages, habillage). Pur : aucun accès à la page, testé sous Node, partagé avec le simulateur. | non |
 | **Déroulé** | `src/partie/deroule.js` | Le chef d'orchestre : lit l'Ink ligne à ligne, applique les tags et les choix, appelle les autres zones. | via les autres zones |
-| **Interface** | `src/interface/` | `parole.js` (texte tapé, toucher pour continuer, choix), `lexique.js` (mots en orbite, cases de rappel, mort d'un mot), `orbite.js` (taille de l'iris, place des mots, fils, anneau d'énergie), `message.js` (le rapport en glyphes, décodé ligne à ligne), `rapport.js` (le volet du rapport), `ecrans.js` (titre, fin, horloge, erreurs), `glyphes.js`. | oui |
+| **Interface** | `src/interface/` | `parole.js` (texte tapé, registres vocaux, choix), `lexique.js` (secteurs en orbite, tampon, condensateur, triage, maintien pour sceller), `orbite.js` (taille de l'iris, place des mots, fils, anneau d'énergie), `message.js` (rapport structuré R7-1402 décodé ligne à ligne et dossier de pièces), `rapport.js` (volet du rapport), `journal.js` (chronologie d’enquête et notes), `ouverture.js` (séquence plein écran `# plan:`), `archives.js` (Archives R7-1402 en `localStorage`), `sauvegarde.js` (reprise auto, marque-page scellé, vitesse), `ecrans.js` (titre, fin, horloge, température, erreurs). | oui |
 | **Visuel** | `src/visuel/` | `effets.js` (étincelles, éclats, faisceaux, boucle d'animation qui transmet l'ambiance à la page), `souvenir.js` (le souvenir dans l'iris, abîmé selon la vie du mot), `images-souvenirs.js` (fabriqué, voir Images). | canvas, variables CSS |
-| **Images** | `src/images/` | Les décors (`titre.jpg`, `noyau.jpg`, `fin.jpg`, `iris.jpg`), recopiés dans `jeu/images/` par `npm run construire`. `souvenirs/` : un souvenir par mot (nommé comme le mot, sans accent), en 480 × 320, embarqué par `node outils/images-en-js.js src/images/souvenirs src/visuel/images-souvenirs.js IMAGES_SOUVENIRS --module`. | — |
-| **Son** | `src/son/son.js` | Nappe, bips, tempête, mort d'un mot (Web Audio, synthétisé). | bouton son |
+| **Images** | `src/images/` | Les décors (`titre.jpg`, `noyau.jpg`, `fin.jpg`, `iris.jpg`, `intro-*.jpg`), recopiés dans `jeu/images/` par `npm run construire`. `souvenirs/` : un souvenir par mot (nommé comme le mot, sans accent), en 480 × 320, embarqué par `node outils/images-en-js.js src/images/souvenirs src/visuel/images-souvenirs.js IMAGES_SOUVENIRS --module`. | — |
+| **Son** | `src/son/`, `src/audio/` | `son.js` (nappe, bourdonnement d’usine, bips, balise, condensateur, mort d'un mot en Web Audio), `musique.js` (thèmes `veille.mp3` et `epilogue.mp3` en fondu croisé, recopiés dans `jeu/audio/` par `npm run construire`). | bouton son |
 | **Styles** | `src/styles/` | `base.css` (couleurs, police, animations), `jeu.css` (écran de jeu, téléphone), `ecrans.css` (titre, fin, erreurs). | — |
 | **Structure de page** | `src/index.html` | Le squelette HTML. Les identifiants (`#speech`, `#cloud`…) sont utilisés par l'interface et les styles : les renommer partout à la fois. | — |
 | **Démarrage** | `src/main.js`, `src/etat.js`, `src/utilitaires.js` | Chargement de l'histoire, boutons, état partagé. | — |
@@ -71,7 +71,7 @@ etat.js : état partagé (partie en cours, ambiance lue par le visuel et le son)
 - Noms et commentaires en français. Fonctions courtes, une responsabilité par fichier.
 - Mise en forme : Prettier (`npm run format`). Lint : ESLint (`npm run lint`).
 - Pas de texte narratif dans le code ; pas de valeur réglable de l'histoire dans le code (la mettre en `VAR` dans l'Ink et l'ajouter au contrat).
-- Le rendu doit rester identique sur téléphone (≤ 600 px de large, tactile) et sur PC. Vérifier les deux pour tout changement d'interface ou de style (`npm run test:navigateur`, ou `npm run dev` et l'émulation mobile du navigateur).
+- Le rendu doit rester identique sur téléphone (≤ 760 px de large, tactile) et sur PC. Vérifier les deux pour tout changement d'interface ou de style (`npm run test:navigateur`, ou `npm run dev` et l'émulation mobile du navigateur).
 - Messages de commit en français, à l'impératif ou descriptifs, une idée par commit.
 
 ## Vérifier un changement

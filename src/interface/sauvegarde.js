@@ -1,5 +1,6 @@
 // Persistance locale légère (hors ligne) : vitesse de lecture, sauvegarde automatique en cours
 // et marque-page du dernier scellé (cycle 6) pour rejouer d'autres fins sans tout recommencer.
+import { empreinte } from '../moteur/texte.js';
 
 const CLE_VITESSE = 'signal-residuel:vitesse:v1';
 const CLE_EN_COURS = 'signal-residuel:reprise:v1';
@@ -53,12 +54,13 @@ export function alternerVitesse() {
   return reglerVitesse(VITESSES[(i + 1) % VITESSES.length]);
 }
 
-/** Empreinte courte de l'histoire chargée pour éviter de charger une sauvegarde d'une autre histoire. */
+/** Empreinte complète de l'histoire chargée (titre, lexique et JSON compilé) pour éviter de charger une sauvegarde incompatible. */
 export function signatureHistoire(histoire) {
   if (!histoire) return '';
   const mots = histoire.lexique?.tous?.join(',') || '';
   const titre = histoire.habillage?.titre || '';
-  return `${titre}|${histoire.lexique?.tous?.length || 0}|${mots}`;
+  const hashJson = empreinte(histoire.json || '');
+  return `${titre}|${histoire.lexique?.tous?.length || 0}|${mots}|${hashJson}`;
 }
 
 export function sauvegarderEnCours(snap) {
@@ -67,7 +69,7 @@ export function sauvegarderEnCours(snap) {
 
 export function lireSauvegardeEnCours(sig) {
   const snap = lireJson(CLE_EN_COURS);
-  if (!snap || !snap.storyJson || (sig && snap.sig && snap.sig !== sig)) return null;
+  if (!snap || !snap.storyJson || (sig && snap.sig !== sig)) return null;
   return snap;
 }
 
@@ -81,7 +83,7 @@ export function sauvegarderScelle(snap) {
 
 export function lireSauvegardeScelle(sig) {
   const snap = lireJson(CLE_SCELLE);
-  if (!snap || !snap.storyJson || (sig && snap.sig && snap.sig !== sig)) return null;
+  if (!snap || !snap.storyJson || (sig && snap.sig !== sig)) return null;
   return snap;
 }
 

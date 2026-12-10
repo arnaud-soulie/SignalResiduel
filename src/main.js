@@ -18,12 +18,14 @@ import {
   lireVitesse,
   signatureHistoire,
 } from './interface/sauvegarde.js';
-import { jouer, reinitialiser } from './partie/deroule.js';
+import { jouer, reinitialiser, sauvegarderPartieEnCours } from './partie/deroule.js';
 import { arreterSonPartie, demarrerSon, installerSon } from './son/son.js';
 import { installerVisuel } from './visuel/effets.js';
 
 /** Servie par un serveur (npm run dev), la page lit directement ce fichier ; sinon, la copie intégrée à la page. */
 const FICHIER_HISTOIRE = '../histoire/signal-residuel.ink';
+const TAILLE_MAX_FICHIER = 5 * 1024 * 1024;
+let partieEnCours = false;
 
 const LIBELLES_VITESSE = {
   normal: 'normal',
@@ -65,11 +67,16 @@ function rafraichirReprise() {
 }
 
 function lancerPartie(reprise = null) {
-  if (!etat.histoire) return;
+  if (!etat.histoire || partieEnCours) return;
+  partieEnCours = true;
   $('#start').hidden = true;
   $('#end').hidden = true;
   demarrerSon();
-  jouer(reprise, rafraichirReprise).catch(erreurDePartie);
+  jouer(reprise, rafraichirReprise)
+    .catch(erreurDePartie)
+    .finally(() => {
+      partieEnCours = false;
+    });
 }
 
 function rejouerDepuisScelle() {
@@ -132,6 +139,13 @@ async function demarrer() {
 $('#file').onchange = async (e) => {
   const f = e.target.files[0];
   if (!f) return;
+  if (f.size > TAILLE_MAX_FICHIER) {
+    montrerErreur('Fichier trop volumineux', [
+      `Le fichier « ${f.name} » dépasse la limite de ${Math.round(TAILLE_MAX_FICHIER / 1024 / 1024)} Mo.`,
+    ]);
+    e.target.value = '';
+    return;
+  }
   utiliserHistoire(await f.text(), f.name);
   e.target.value = '';
 };
@@ -159,7 +173,7 @@ majBoutonVitesse();
 installerArchives(rejouerDepuisScelle);
 installerOuverture();
 installerParole();
-installerLexique();
+installerLexique(sauvegarderPartieEnCours);
 installerMessage();
 installerOrbite();
 installerRapport();

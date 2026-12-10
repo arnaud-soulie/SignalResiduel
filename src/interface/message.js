@@ -37,10 +37,35 @@ export function installerMessage() {
 
 function rendreRefCliquable(ref) {
   if (!ref) return;
+  ref.classList.remove('attente');
   ref.classList.add('k');
   ref.setAttribute('role', 'button');
   ref.setAttribute('tabindex', '0');
   ref.title = 'Cliquer pour localiser ou poser ce secteur';
+}
+
+function rendreRefEnAttente(ref) {
+  if (!ref) return;
+  ref.classList.remove('k');
+  ref.classList.add('attente');
+  ref.removeAttribute('role');
+  ref.removeAttribute('tabindex');
+  ref.title = 'Secteur mémoire pas encore ouvert';
+}
+
+/** Active les références déjà compilées dans le rapport lorsque le secteur entre dans le nuage. */
+export function activerRefRapport(cle) {
+  if (!cle) return;
+  const lignes = $('#lines');
+  if (!lignes) return;
+  for (const ref of lignes.querySelectorAll('.rapport-ligne.on .ref-mot.attente')) {
+    if (ref.dataset.k !== cle) continue;
+    rendreRefCliquable(ref);
+    ref.querySelectorAll('.c').forEach((c) => {
+      c.classList.remove('attente');
+      c.classList.add('k');
+    });
+  }
 }
 
 /** Construit le dossier structuré (métadonnées, titres de section et lignes en attente de compilation). */
@@ -143,15 +168,19 @@ export async function decoder(i) {
       const k = c.dataset.k;
       if (!k) return;
       const ref = c.closest('.ref-mot');
-      if (!etat.memoire.mot(k).alive) {
+      const o = etat.memoire?.mot(k);
+      if (o && !o.alive) {
         c.classList.add('dead');
         if (ref) {
           ref.classList.add('dead');
           ref.title = 'Secteur mémoire délesté — preuve source hors ligne';
         }
-      } else {
+      } else if (o && o.in) {
         c.classList.add('k');
         rendreRefCliquable(ref);
+      } else {
+        c.classList.add('attente');
+        rendreRefEnAttente(ref);
       }
     }, delai);
   });
@@ -194,9 +223,12 @@ export function importerMessage(indices = []) {
           ref.classList.add('dead');
           ref.title = 'Secteur mémoire délesté — preuve source hors ligne';
         }
-      } else {
+      } else if (o && o.in) {
         c.classList.add('k');
         rendreRefCliquable(ref);
+      } else {
+        c.classList.add('attente');
+        rendreRefEnAttente(ref);
       }
     });
   }
@@ -220,12 +252,15 @@ export function mettreAJourDossierRapport(motsSelectionnes = [], scelle = false,
 
   const motsPieces = pieces.reduce((acc, p) => acc + p.phrase.split(/\s+/).filter(Boolean).length, 0);
   const capacite = 120;
-  const totalMots = 35 + motsPieces;
+  // L'en-tête structuré compressé de la balise occupe 20 mots ; le reste porte jusqu'à 3 pièces jointes (max 117 / 120).
+  const totalMots = 20 + motsPieces;
   const pct = Math.min(100, Math.round((totalMots / capacite) * 100));
 
+  const niveauBrut = String(alerte?.niveau || 'info').toLowerCase();
+  const niveauCls = ['crit', 'warn', 'info'].includes(niveauBrut) ? niveauBrut : 'info';
   const blocAlerte =
     alerte && alerte.texte
-      ? `<div class="dossier-alerte dossier-alerte-${alerte.niveau.toLowerCase()}">${echapper(alerte.texte)}</div>`
+      ? `<div class="dossier-alerte dossier-alerte-${niveauCls}">${echapper(alerte.texte)}</div>`
       : '';
 
   dossier.innerHTML =
@@ -238,7 +273,7 @@ export function mettreAJourDossierRapport(motsSelectionnes = [], scelle = false,
           .join('')}</ul>`
       : '<p class="dossier-vide">Aucune pièce sélectionnée</p>') +
     `<div class="dossier-jauge${totalMots > capacite ? ' surcharge' : ''}">` +
-    `<div class="dossier-jauge-info"><span>Balise 0,2 bit/s</span><span>${totalMots} / ${capacite} mots</span></div>` +
+    `<div class="dossier-jauge-info"><span>Balise 0,2 bit/s (en-tête codé + pièces)</span><span>${totalMots} / ${capacite} mots</span></div>` +
     `<div class="dossier-barre"><i style="width:${pct}%"></i></div>` +
     `</div>`;
 }
@@ -252,14 +287,14 @@ export function lettresDuMot(k) {
 export function corrompre(lettres) {
   const refs = new Set();
   lettres.forEach((c) => {
-    c.classList.remove('k');
+    c.classList.remove('k', 'attente');
     c.classList.add('dead', 'flash');
     if (c.closest('.rapport-ligne')?.classList.contains('on')) c.textContent = c.dataset.ch;
     const ref = c.closest('.ref-mot');
     if (ref) refs.add(ref);
   });
   refs.forEach((ref) => {
-    ref.classList.remove('k');
+    ref.classList.remove('k', 'attente');
     ref.classList.add('dead', 'flash');
     ref.removeAttribute('role');
     ref.removeAttribute('tabindex');

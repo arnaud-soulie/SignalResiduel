@@ -22,6 +22,14 @@ export const etat = {
   tempBase: null,
   /** Perte cumulée en °C causée par les décharges du condensateur de secours. */
   decalageTemp: 0,
+  /** Énergie de base du relais (tag # energie), avant pertes cumulées du condensateur. */
+  energieBase: 1,
+  /** Perte cumulée d'énergie causée par les décharges du condensateur (remise à 0 au retour du réacteur). */
+  decalageEnergie: 0,
+  /** Clés des secteurs consultés au cycle courant (pour la corrosion et la reprise). */
+  derniersRelus: [],
+  /** Clés des pièces jointes scellées au cycle 6 (pour le faisceau et les archives). */
+  piecesScellees: [],
   /** Dernière valeur transmise à # horloge (pour les instantanés de sauvegarde). */
   horlogeActuelle: '',
   /** Dernière ligne affichée à l'écran ({ texte, mode, orateur }, pour restaurer le pupitre). */
