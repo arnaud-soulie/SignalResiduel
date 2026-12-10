@@ -593,6 +593,107 @@
   font-size: 18px;
 }
 
+@media (max-aspect-ratio: 3 / 4) {
+  /* En portrait (téléphone / tablette verticale), les plans 16:9 s’affichent en entier
+     dans un cadre cinéma pleine largeur, avec le texte dessous sans jamais rogner ni masquer la scène. */
+  #ouverture:not([hidden]) {
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    align-content: stretch;
+    background: radial-gradient(ellipse 95% 42% at 50% 30%, rgba(72, 134, 168, 0.16), transparent 72%), var(--ciel);
+  }
+  #ouverture .barre-ouverture {
+    position: relative;
+    left: auto;
+    right: auto;
+    top: auto;
+    grid-row: 1;
+    padding: max(18px, env(safe-area-inset-top)) 18px 12px;
+  }
+  #ouverture .surtitre {
+    line-height: 1.35;
+  }
+  #ouverture .plans {
+    position: relative;
+    inset: auto;
+    grid-row: 2;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    margin-top: clamp(14px, 6dvh, 52px);
+    background: #04070d;
+    border-top: 1px solid rgba(214, 232, 248, 0.14);
+    border-bottom: 1px solid rgba(214, 232, 248, 0.14);
+    box-shadow: 0 22px 54px -18px rgba(0, 0, 0, 0.88);
+  }
+  #ouverture .plans::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    box-shadow:
+      inset 0 18px 28px -12px rgba(6, 10, 18, 0.62),
+      inset 0 -22px 32px -12px rgba(6, 10, 18, 0.72);
+  }
+  #ouverture .plan {
+    inset: -2%;
+    width: 104%;
+    height: 104%;
+    object-fit: cover;
+    object-position: center;
+  }
+  #ouverture .plan.derive-a {
+    animation: derive-plan-portrait-a 18s ease-out forwards;
+  }
+  #ouverture .plan.derive-b {
+    animation: derive-plan-portrait-b 18s ease-out forwards;
+  }
+  #ouverture .voile-ouverture {
+    display: none;
+  }
+  #ouverture .legende-ouverture {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    grid-row: 3;
+    width: min(760px, 100%);
+    margin-inline: auto;
+    align-content: start;
+    gap: 14px;
+    padding: clamp(20px, 4dvh, 36px) 20px max(24px, env(safe-area-inset-bottom));
+    overflow-y: auto;
+  }
+  #ouverture #ov-texte {
+    font-size: clamp(17px, 4.4vw, 20px);
+    line-height: 1.54;
+    text-shadow: none;
+  }
+  #ouverture .cadre-optique {
+    top: 32%;
+    width: min(380px, 84vw);
+  }
+  #decor-fin {
+    object-position: 63% 34%;
+  }
+}
+@keyframes derive-plan-portrait-a {
+  from {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.035) translate3d(-0.8%, -0.4%, 0);
+  }
+}
+@keyframes derive-plan-portrait-b {
+  from {
+    transform: scale(1.03) translate3d(0.6%, -0.3%, 0);
+  }
+  to {
+    transform: scale(1) translate3d(-0.5%, 0.4%, 0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   #ouverture .plan.derive-a,
   #ouverture .plan.derive-b,
