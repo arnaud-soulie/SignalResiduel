@@ -222,14 +222,48 @@
   color: var(--rose-pale);
 }
 .meta-titre {
+  width: 100%;
+  margin-top: 6px;
+}
+.meta-titre > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  cursor: pointer;
+  font: 400 11px/1.4 var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--terne);
+  opacity: 0.62;
+  padding: 4px 0;
+  transition:
+    opacity 0.2s,
+    color 0.2s;
+}
+.meta-titre > summary::-webkit-details-marker {
+  display: none;
+}
+.meta-titre > summary::before {
+  content: '▸';
+  font-size: 10px;
+  transition: transform 0.2s ease;
+}
+.meta-titre[open] > summary::before {
+  transform: rotate(90deg);
+}
+.meta-titre > summary:hover,
+.meta-titre[open] > summary {
+  opacity: 1;
+  color: var(--pale);
+}
+.meta-titre-corps {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 16px;
-  margin-top: 4px;
-  padding-top: 12px;
+  margin-top: 8px;
+  padding-top: 10px;
   border-top: 1px solid rgba(214, 232, 248, 0.09);
-  width: 100%;
 }
 
 /* ---------- Boutons des écrans ---------- */

@@ -3,7 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#060a12">
 <title>Signal Résiduel</title>
+<meta name="description" content="Jeu narratif de SF intimiste : relais radio dans un bloc de glace errant, à trois années-lumière de tout secours. Avec MNÉMÉ, compose le rapport R7-1402 avant la coupure de 22 h 02.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23060a12'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%2384d8c8' stroke-opacity='.28' stroke-width='2'/%3E%3Cpath d='M32 10A22 22 0 1 1 11.4 39.6' fill='none' stroke='%2384d8c8' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%2372bad6' fill-opacity='.28' stroke='%2384d8c8' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='3.5' fill='%23edf4fa'/%3E%3Ccircle cx='13' cy='43' r='3' fill='%23e68fa8'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Signal Résiduel">
+<meta property="og:title" content="Signal Résiduel — Relais 7 · Thulé">
+<meta property="og:description" content="Relais radio creusé dans un bloc de glace errant. Deux heures après un accident, seule MNÉMÉ a tout enregistré — mais sa mémoire vive s’éteint à 22 h 02.">
+<meta property="og:url" content="https://arnaud-soulie.github.io/SignalResiduel/">
+<meta property="og:image" content="https://arnaud-soulie.github.io/SignalResiduel/images/titre.jpg">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="900">
+<meta property="og:image:alt" content="Relais radio Thulé ancré dans la glace sous les étoiles">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Signal Résiduel — Relais 7 · Thulé">
+<meta name="twitter:description" content="Jeu narratif de SF intimiste. Seule MNÉMÉ a tout enregistré — mais ses batteries délestent sa mémoire vive jusqu’à 22 h 02.">
+<meta name="twitter:image" content="https://arnaud-soulie.github.io/SignalResiduel/images/titre.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script src="../jeu/lib/ink-full.js"></script>
@@ -78,10 +95,13 @@
     <small id="sM"></small>
   </div>
   <section id="archives-titre" hidden aria-label="Archives R7-1402"></section>
-  <div class="meta-titre">
-    <label class="load">Charger une autre histoire (.ink ou .json d’Inky)<input type="file" id="file" accept=".ink,.json,text/plain,application/json"></label>
-    <span id="src">Histoire : chargement…</span>
-  </div>
+  <details class="meta-titre">
+    <summary>Atelier · charger un fichier .ink</summary>
+    <div class="meta-titre-corps">
+      <label class="load">Charger une autre histoire (.ink ou .json d’Inky)<input type="file" id="file" accept=".ink,.json,text/plain,application/json"></label>
+      <span id="src">Histoire : chargement…</span>
+    </div>
+  </details>
 </div></div>
 <div class="ov" id="ouverture" hidden aria-label="Ouverture">
   <div class="plans" aria-hidden="true">
@@ -107,7 +127,7 @@
   <div class="actions-fin">
     <button class="big primaire" id="again">Recommencer</button>
     <button class="big discret" id="rejouer-scelle-fin" type="button" hidden>Rejouer depuis le scellé</button>
-    <button class="big discret" id="back">Autre histoire</button>
+    <button class="big discret" id="back">Écran titre</button>
   </div>
   <small id="eM"></small>
 </div></div>
